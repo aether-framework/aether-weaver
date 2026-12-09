@@ -238,7 +238,7 @@ public final class Weaver {
     }
 
     /** The weaver version, written into every weave record and printed by the explain report. */
-    static final String VERSION = "0.1.2";
+    static final String VERSION = "0.1.3";
 
     /**
      * Every kind this release declares, in one place.
