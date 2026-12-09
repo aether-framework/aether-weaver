@@ -13,6 +13,23 @@ reads it out of this file, so there is one copy of it and it cannot drift.
 
 Nothing yet.
 
+## [0.1.3] - 2026-12-09
+
+### Fixed
+
+- **Type annotations inside a method body now follow the code they describe.** A type annotation
+  on a local variable, a cast, an `instanceof`, a `new` or a method reference names its target by
+  bytecode offset, and one on a `catch` parameter by exception-table index. The Class-File API
+  treats both attributes as unstable and copies them byte for byte into a transformed body, so
+  after an injection they kept the offsets of the body as it was before. The annotation then
+  described the wrong instructions — silently — or, where an offset landed inside an injected
+  instruction, made the class unreadable: verification failed with `AW4090` (`Bytecode offset out
+  of range`), and under `onError=fail` the class could not be loaded at all. Injection, member
+  merging, extension call rewriting and class remapping now rebuild these attributes from their
+  labels, and a `catch` parameter's annotation is pointed at its handler's entry after the
+  exception table has been cut around injected code. Found weaving `SimpleTerminalConsole.start()`
+  from terminalconsoleappender, whose local `terminal` carries a Checker Framework `@Nullable`.
+
 ## [0.1.2] - 2026-12-09
 
 ### Added
@@ -184,7 +201,8 @@ Stated here because a first release that hides its edges is worse than one that 
 - **There is no Gradle plugin.** A Gradle build can declare and compile-check weaves; applying them
   means the agent or the runtime driver.
 
-[Unreleased]: https://github.com/aether-framework/aether-weaver/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/aether-framework/aether-weaver/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/aether-framework/aether-weaver/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/aether-framework/aether-weaver/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/aether-framework/aether-weaver/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/aether-framework/aether-weaver/releases/tag/v0.1.0
