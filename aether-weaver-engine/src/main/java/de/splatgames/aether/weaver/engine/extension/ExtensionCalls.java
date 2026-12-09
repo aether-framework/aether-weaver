@@ -1,6 +1,7 @@
 package de.splatgames.aether.weaver.engine.extension;
 
 import de.splatgames.aether.weaver.api.manifest.WeaveManifest;
+import de.splatgames.aether.weaver.engine.internal.transform.TypeAnnotationLabels;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -21,6 +22,7 @@ import java.lang.constant.DynamicCallSiteDesc;
 import java.lang.constant.MethodHandleDesc;
 import java.lang.constant.MethodTypeDesc;
 import java.util.Objects;
+import java.util.function.UnaryOperator;
 
 /**
  * Repoints the calls a class makes to a contributed extension at the class that implements it.
@@ -114,6 +116,12 @@ public final class ExtensionCalls {
                             rewritten[0]++;
                             return;
                         }
+                    }
+                    if (TypeAnnotationLabels.isTypeAnnotations(element)) {
+                        // A rewritten invokeinterface is two bytes shorter than the invokestatic
+                        // replacing it, which moves every offset after it.
+                        TypeAnnotationLabels.write(builder, element, UnaryOperator.identity());
+                        return;
                     }
                     builder.with(element);
                 }));

@@ -27,7 +27,9 @@ import java.lang.classfile.attribute.NestHostAttribute;
 import java.lang.classfile.attribute.NestMembersAttribute;
 import java.lang.classfile.attribute.PermittedSubclassesAttribute;
 import java.lang.classfile.attribute.RuntimeInvisibleAnnotationsAttribute;
+import java.lang.classfile.attribute.RuntimeInvisibleTypeAnnotationsAttribute;
 import java.lang.classfile.attribute.RuntimeVisibleAnnotationsAttribute;
+import java.lang.classfile.attribute.RuntimeVisibleTypeAnnotationsAttribute;
 import java.lang.classfile.attribute.SignatureAttribute;
 import java.lang.classfile.instruction.FieldInstruction;
 import java.lang.classfile.instruction.InvokeDynamicInstruction;
@@ -526,6 +528,13 @@ public final class ClassRemapper {
                     localType.slot(), localType.name().stringValue(),
                     mapSignature(Signature.parseFrom(localType.signature().stringValue())),
                     localType.startScope(), localType.endScope());
+
+            // Rebuilt from their labels, since a constant load can change width with the pool.
+            case RuntimeVisibleTypeAnnotationsAttribute annotations ->
+                    TypeAnnotationLabels.write(cb, annotations, UnaryOperator.identity());
+
+            case RuntimeInvisibleTypeAnnotationsAttribute annotations ->
+                    TypeAnnotationLabels.write(cb, annotations, UnaryOperator.identity());
 
             default -> cb.with(element);
         }

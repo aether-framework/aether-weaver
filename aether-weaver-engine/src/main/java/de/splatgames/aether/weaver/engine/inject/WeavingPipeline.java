@@ -27,6 +27,7 @@ import de.splatgames.aether.weaver.engine.inject.point.PointResolver;
 import de.splatgames.aether.weaver.engine.inject.point.Targets;
 import de.splatgames.aether.weaver.engine.internal.transform.FrameSupport;
 import de.splatgames.aether.weaver.engine.internal.transform.LocalTable;
+import de.splatgames.aether.weaver.engine.internal.transform.TypeAnnotationLabels;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -45,6 +46,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.UnaryOperator;
 
 /**
  * Turns a plan for one class into woven bytes.
@@ -670,6 +672,13 @@ public final class WeavingPipeline {
             private final Map<Integer, java.lang.classfile.Label> resume = new LinkedHashMap<>();
 
             /**
+             * The type-annotation attributes held back while ranges are being cut: a {@code catch}
+             * parameter's annotation names its handler by exception-table index, and the indices
+             * are only known once {@link #atEnd} has written the table.
+             */
+            private final List<CodeElement> typeAnnotations = new ArrayList<>();
+
+            /**
              * Offers one element to every emitter and binds the labels a cut range needs.
              *
              * <p>The index is taken before anything else, so an exception-table entry withheld here
@@ -714,7 +723,15 @@ public final class WeavingPipeline {
                     // exactly as the operation did. Forgetting the pause leaves the range whole.
                     this.pause.remove(at);
                 }
-                if (keep) {
+                if (keep && TypeAnnotationLabels.isTypeAnnotations(element)) {
+                    // Rebuilt from its labels: passed through, it would keep the offsets of the
+                    // body before anything was injected.
+                    if (ranges.splits()) {
+                        this.typeAnnotations.add(element);
+                    } else {
+                        TypeAnnotationLabels.write(builder, element, UnaryOperator.identity());
+                    }
+                } else if (keep) {
                     builder.accept(element);
                 }
             }
@@ -726,18 +743,27 @@ public final class WeavingPipeline {
              * handler no injection touched and one whose bounds this body does not resolve. A piece
              * is written only where both of its labels were bound.
              *
+             * <p>The held-back type annotations follow the table: a {@code catch} parameter's
+             * annotation is given the index of its handler's first entry, and is dropped when no
+             * piece of that handler was written.
+             *
              * @param builder where the entries are appended
              */
             @Override
             public void atEnd(final java.lang.classfile.CodeBuilder builder) {
+                final int[] first = new int[this.deferred.size()];
+                int written = 0;
                 for (int ordinal = 0; ordinal < this.deferred.size(); ordinal++) {
                     final ExceptionCatch handler = this.deferred.get(ordinal);
                     final List<ProtectedRanges.Piece> pieces = ranges.piecesOf(ordinal);
+                    first[ordinal] = written;
                     if (pieces.isEmpty()) {
                         builder.exceptionCatch(handler.tryStart(), handler.tryEnd(),
                                 handler.handler(), handler.catchType());
+                        written++;
                         continue;
                     }
+                    final int before = written;
                     for (final ProtectedRanges.Piece piece : pieces) {
                         final java.lang.classfile.Label from = piece.from() == null
                                 ? handler.tryStart()
@@ -748,8 +774,16 @@ public final class WeavingPipeline {
                         if (from != null && to != null) {
                             builder.exceptionCatch(from, to, handler.handler(),
                                     handler.catchType());
+                            written++;
                         }
                     }
+                    if (written == before) {
+                        first[ordinal] = -1;
+                    }
+                }
+                for (final CodeElement attribute : this.typeAnnotations) {
+                    TypeAnnotationLabels.write(builder, attribute, UnaryOperator.identity(),
+                            index -> index < first.length ? first[index] : -1);
                 }
             }
         };
