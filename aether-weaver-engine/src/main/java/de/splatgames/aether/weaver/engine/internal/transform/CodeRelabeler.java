@@ -6,6 +6,8 @@ import java.lang.classfile.CodeBuilder;
 import java.lang.classfile.CodeElement;
 import java.lang.classfile.CodeTransform;
 import java.lang.classfile.Label;
+import java.lang.classfile.attribute.RuntimeInvisibleTypeAnnotationsAttribute;
+import java.lang.classfile.attribute.RuntimeVisibleTypeAnnotationsAttribute;
 import java.lang.classfile.instruction.BranchInstruction;
 import java.lang.classfile.instruction.CharacterRange;
 import java.lang.classfile.instruction.ExceptionCatch;
@@ -180,6 +182,14 @@ public final class CodeRelabeler implements CodeTransform {
             case CharacterRange range -> cb.characterRange(
                     map(range.startScope()), map(range.endScope()),
                     range.characterRangeStart(), range.characterRangeEnd(), range.flags());
+
+            // Type annotations name their targets by offset once written, so they are rebuilt
+            // around this body's labels like every element above.
+            case RuntimeVisibleTypeAnnotationsAttribute annotations ->
+                    TypeAnnotationLabels.write(cb, annotations, this::map);
+
+            case RuntimeInvisibleTypeAnnotationsAttribute annotations ->
+                    TypeAnnotationLabels.write(cb, annotations, this::map);
 
             // Everything else carries no label. A default that forwards rather than throws keeps
             // this forward-compatible with instruction categories a later JDK may add.

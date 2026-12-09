@@ -24,6 +24,11 @@ import javax.tools.StandardLocation;
 import javax.tools.ToolProvider;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.lang.classfile.Attributes;
+import java.lang.classfile.ClassFile;
+import java.lang.classfile.TypeAnnotation;
+import java.lang.classfile.attribute.CodeAttribute;
+import java.lang.classfile.attribute.LocalVariableInfo;
 import java.net.URI;
 import java.net.URL;
 import java.net.URLClassLoader;
@@ -104,6 +109,107 @@ class WeavingClassLoaderTest {
                                 + "would report the difference")
                         .isEqualTo(url(root));
             }
+        }
+
+        @Test
+        @DisplayName("a target whose frames merge types from the roots is woven")
+        void theHierarchyIsResolvedThroughThisLoader(@TempDir final Path work) throws Exception {
+            final Path root = Files.createDirectories(work.resolve("classes"));
+            compile(root, MERGING_SERVICE, SHAPE, CIRCLE, SQUARE, TRACE);
+            manifest(root);
+
+            try (WeavingClassLoader loader = create(root)) {
+                run(loader.loadClass("fx.Service"));
+            }
+
+            assertThat(codes())
+                    .as("the branches of run() join with a Circle on one side and a Square on the "
+                            + "other, so writing its stack maps needs their common supertype. "
+                            + "Those types exist only in the roots; resolved anywhere but through "
+                            + "the defining loader, the class cannot be written")
+                    .isEmpty();
+            assertThat(System.getProperty(MARKER))
+                    .as("a weave that could not be written leaves the class unwoven")
+                    .isEqualTo("yes");
+        }
+
+        @Test
+        @DisplayName("a type annotation on a local variable moves with the variable")
+        void typeAnnotatedLocalsKeepTheirRange(@TempDir final Path work) throws Exception {
+            final Path root = Files.createDirectories(work.resolve("classes"));
+            final Path dump = work.resolve("dump");
+            // Compiled for Java 8 with debug information, which is how the library that showed the
+            // defect was built; the weave itself needs the current API.
+            compileWith(root, List.of("--release", "8", "-g"), ANNOTATED_SERVICE, MAYBE);
+            compile(root, CANCELLING_TRACE);
+            manifest(root, "INSTANCE");
+
+            try (WeavingClassLoader loader = create(root, parent(),
+                    ConfigLayer.builder().dumpDirectory(dump).build().resolve())) {
+                run(loader.loadClass("fx.Service"));
+            }
+            assertThat(System.getProperty(MARKER)).isEqualTo("yes");
+
+            final CodeAttribute code = ClassFile.of()
+                    .parse(Files.readAllBytes(dump.resolve("fx/Service.woven.class")))
+                    .methods().stream()
+                    .filter(method -> method.methodName().equalsString("run"))
+                    .findFirst().orElseThrow()
+                    .findAttribute(Attributes.code()).orElseThrow();
+            final LocalVariableInfo variable = code.findAttribute(Attributes.localVariableTable())
+                    .orElseThrow().localVariables().stream()
+                    .filter(local -> local.name().equalsString("value"))
+                    .findFirst().orElseThrow();
+            final TypeAnnotation.LocalVarTargetInfo annotated = ((TypeAnnotation.LocalVarTarget)
+                    code.findAttribute(Attributes.runtimeVisibleTypeAnnotations())
+                            .orElseThrow().annotations().getFirst().targetInfo())
+                    .table().getFirst();
+
+            assertThat(code.labelToBci(annotated.startLabel()))
+                    .as("the annotation and the variable table describe one variable; code "
+                            + "inserted at HEAD moves both, and an annotation left at its old "
+                            + "offset describes the injected code instead")
+                    .isEqualTo(variable.startPc());
+            assertThat(code.labelToBci(annotated.endLabel()))
+                    .isEqualTo(variable.startPc() + variable.length());
+        }
+
+        @Test
+        @DisplayName("a type annotation on a catch parameter follows its handler into a cut table")
+        void typeAnnotatedCatchParametersKeepTheirHandler(@TempDir final Path work)
+                throws Exception {
+            final Path root = Files.createDirectories(work.resolve("classes"));
+            final Path dump = work.resolve("dump");
+            compileWith(root, List.of("-g"), ANNOTATED_CATCH, MAYBE);
+            compile(root, INVOKE_TRACE);
+            manifest(root, "INSTANCE");
+
+            try (WeavingClassLoader loader = create(root, parent(),
+                    ConfigLayer.builder().dumpDirectory(dump).build().resolve())) {
+                run(loader.loadClass("fx.Service"));
+            }
+
+            final CodeAttribute code = ClassFile.of()
+                    .parse(Files.readAllBytes(dump.resolve("fx/Service.woven.class")))
+                    .methods().stream()
+                    .filter(method -> method.methodName().equalsString("run"))
+                    .findFirst().orElseThrow()
+                    .findAttribute(Attributes.code()).orElseThrow();
+            final int index = ((TypeAnnotation.CatchTarget)
+                    code.findAttribute(Attributes.runtimeVisibleTypeAnnotations())
+                            .orElseThrow().annotations().getFirst().targetInfo())
+                    .exceptionTableIndex();
+
+            assertThat(codes())
+                    .as("the injection before length() sits inside the try, so the table is cut")
+                    .contains("AW1131");
+            assertThat(code.exceptionHandlers())
+                    .as("both handlers cover the call, so each is cut into two entries, and the "
+                            + "second handler's entries move from index 1 to index 2")
+                    .hasSize(4);
+            assertThat(code.exceptionHandlers().get(index).catchType())
+                    .map(type -> type.asInternalName())
+                    .contains("java/lang/IllegalStateException");
         }
 
         @Test
@@ -388,14 +494,23 @@ class WeavingClassLoaderTest {
     }
 
     private static void manifest(final Path root) throws IOException {
+        manifest(root, "STATIC");
+    }
+
+    private static void manifest(final Path root, final String kind) throws IOException {
         final Path file = root.resolve(WeaveManifest.RESOURCE);
         Files.createDirectories(file.getParent());
         Files.writeString(file, ManifestWriter.write(WeaveManifest.of("test",
-                List.of(new WeaveManifest.Weave("fx.Trace", "STATIC", 0, "REQUIRED", "DEFAULT",
+                List.of(new WeaveManifest.Weave("fx.Trace", kind, 0, "REQUIRED", "DEFAULT",
                         List.of(), List.of("fx.Service"), List.of(), List.of())))));
     }
 
     private static void compile(final Path output, final String... sources) {
+        compileWith(output, List.of(), sources);
+    }
+
+    private static void compileWith(final Path output, final List<String> options,
+                                    final String... sources) {
         final JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
         try (StandardJavaFileManager files = compiler.getStandardFileManager(null, null, null)) {
             files.setLocationFromPaths(StandardLocation.CLASS_OUTPUT, List.of(output));
@@ -403,9 +518,11 @@ class WeavingClassLoaderTest {
             for (final String source : sources) {
                 units.add(new Source(pathOf(source), source));
             }
-            assertThat(compiler.getTask(null, files, null,
-                    List.of("-cp", System.getProperty("java.class.path"), "-proc:none"),
-                    null, units).call())
+            final List<String> arguments = new ArrayList<>(
+                    List.of("-cp", System.getProperty("java.class.path") + java.io.File.pathSeparator
+                            + output, "-proc:none"));
+            arguments.addAll(options);
+            assertThat(compiler.getTask(null, files, null, arguments, null, units).call())
                     .as("the fixtures must compile").isTrue();
         } catch (final IOException failed) {
             throw new UncheckedIOException(failed);
@@ -414,7 +531,7 @@ class WeavingClassLoaderTest {
 
     private static String pathOf(final String source) {
         final Matcher pkg = Pattern.compile("(?m)^package (\\S+);").matcher(source);
-        final Matcher type = Pattern.compile("(?m)^public (?:final )?class (\\w+)").matcher(source);
+        final Matcher type = Pattern.compile("(?m)^public (?:final )?(?:class|@interface) (\\w+)").matcher(source);
         assertThat(pkg.find() && type.find()).as("every fixture has a package and a class").isTrue();
         return pkg.group(1).replace('.', '/') + '/' + type.group(1);
     }
@@ -434,6 +551,124 @@ class WeavingClassLoaderTest {
             public class Bystander {
                 public void idle() {
                 }
+            }
+            """;
+
+    private static final String MERGING_SERVICE = """
+            package fx;
+
+            public class Service {
+                public void run() {
+                    final Shape shape = System.nanoTime() > 0 ? new Circle() : new Square();
+                    shape.draw();
+                }
+            }
+            """;
+
+    private static final String SHAPE = """
+            package fx;
+
+            public class Shape {
+                public void draw() {
+                }
+            }
+            """;
+
+    private static final String CIRCLE = """
+            package fx;
+
+            public final class Circle extends Shape {
+            }
+            """;
+
+    private static final String SQUARE = """
+            package fx;
+
+            public final class Square extends Shape {
+            }
+            """;
+
+    private static final String ANNOTATED_SERVICE = """
+            package fx;
+
+            public class Service {
+                public void run() {
+                    try {
+                        final @Maybe String value = System.getProperty("java.version");
+                        if (value != null) {
+                            value.length();
+                        }
+                    } catch (final RuntimeException ignored) {
+                    }
+                }
+            }
+            """;
+
+    private static final String CANCELLING_TRACE = """
+            package fx;
+
+            import de.splatgames.aether.weaver.api.At;
+            import de.splatgames.aether.weaver.api.Inject;
+            import de.splatgames.aether.weaver.api.Point;
+            import de.splatgames.aether.weaver.api.Weave;
+            import de.splatgames.aether.weaver.api.callback.Callback;
+
+            @Weave(targets = "fx.Service")
+            public final class Trace {
+
+                @Inject(method = "run()", at = @At(Point.HEAD))
+                public void onRun(final Callback callback) {
+                    System.setProperty("aether.test.woven", "yes");
+                    callback.cancel();
+                }
+            }
+            """;
+
+    private static final String ANNOTATED_CATCH = """
+            package fx;
+
+            public class Service {
+                public void run() {
+                    try {
+                        System.getProperty("java.version").length();
+                    } catch (final IllegalArgumentException ignored) {
+                        ignored.getMessage();
+                    } catch (final @Maybe IllegalStateException failed) {
+                        failed.getMessage();
+                    }
+                }
+            }
+            """;
+
+    private static final String INVOKE_TRACE = """
+            package fx;
+
+            import de.splatgames.aether.weaver.api.At;
+            import de.splatgames.aether.weaver.api.Inject;
+            import de.splatgames.aether.weaver.api.Point;
+            import de.splatgames.aether.weaver.api.Weave;
+
+            @Weave(targets = "fx.Service")
+            public final class Trace {
+
+                @Inject(method = "run()", at = @At(value = Point.INVOKE, target = "#length"))
+                public void onLength() {
+                    System.setProperty("aether.test.woven", "yes");
+                }
+            }
+            """;
+
+    private static final String MAYBE = """
+            package fx;
+
+            import java.lang.annotation.ElementType;
+            import java.lang.annotation.Retention;
+            import java.lang.annotation.RetentionPolicy;
+            import java.lang.annotation.Target;
+
+            @Target(ElementType.TYPE_USE)
+            @Retention(RetentionPolicy.RUNTIME)
+            public @interface Maybe {
             }
             """;
 
