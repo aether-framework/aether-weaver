@@ -112,13 +112,16 @@ public class WeaveMojo extends AbstractWeaveMojo {
      * the same order and the class list carried by {@code AW2501} can be diffed. An artefact whose
      * file was not resolved, is a directory, or does not end in {@code .jar} is left out.
      *
-     * @param weaver   the weaver that has just been used on the module's own classes
-     * @param listener where the dependency diagnostics go, alongside the directory's own
+     * @param weaver    the weaver that has just been used on the module's own classes
+     * @param listener  where the dependency diagnostics go, alongside the directory's own
+     * @param hierarchy the loader the module's own classes resolved their hierarchy through, which
+     *                  each artefact's loader is given as its parent
      * @return the number of dependency classes written
      */
     @Override
     protected int afterWeaving(@NotNull final Weaver weaver,
-                               @NotNull final DiagnosticListener listener) {
+                               @NotNull final DiagnosticListener listener,
+                               @NotNull final ClassLoader hierarchy) {
         if (!this.weaveDependencies || this.project == null) {
             return 0;
         }
@@ -134,7 +137,8 @@ public class WeaveMojo extends AbstractWeaveMojo {
         // order — the diagnostics list every modified class, and an unstable list is undiffable.
         artefacts.sort(Comparator.comparing(Path::toString));
 
-        return new DependencyWeaver(weaver, output, this.allowSigned, listener).weave(artefacts);
+        return new DependencyWeaver(weaver, output, this.allowSigned, listener, hierarchy)
+                .weave(artefacts);
     }
 
     /**

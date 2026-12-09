@@ -25,6 +25,9 @@ import org.jetbrains.annotations.Nullable;
 import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.net.MalformedURLException;
+import java.net.URL;
+import java.net.URLClassLoader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -55,7 +58,8 @@ import java.util.HashSet;
  *   <li>Returns at debug level when there is neither a weave nor an extension to apply.
  *   <li>Weaves every {@code .class} file under {@link #directory()}, in path order, and writes back
  *       only those the weaver returned new bytes for.
- *   <li>Calls {@link #afterWeaving(Weaver, DiagnosticListener)}, which weaves nothing unless a
+ *   <li>Calls {@link #afterWeaving(Weaver, DiagnosticListener, ClassLoader)}, which weaves nothing
+ *       unless a
  *       subclass overrides it, and then tells the weaver's plugins that weaving is over.
  *   <li>Warns when the plan named more target classes than were woven, prints the explain report
  *       when {@code explain} is set, then logs every collected diagnostic and fails the build when
@@ -67,6 +71,12 @@ import java.util.HashSet;
  * <p>The weaver's class source is {@link ClassSource#ofPath(Path)} over {@link #directory()}, so a
  * class it needs but was never asked to weave is still readable. Files the weaver did not change
  * keep their content and their modification time.
+ *
+ * <p>Stack maps are generated against the hierarchy of the types a method merges, and those are
+ * mostly the module's own. The weaver resolves them through a {@link URLClassLoader} over
+ * {@link #directory()} and every existing entry of {@link #classpathElements()}, with the platform
+ * loader as its parent. It is asked for class-file resources only, so it never defines a class, and
+ * it is closed when the run ends.
  *
  * <p>An {@link IOException} while reading or writing a class file becomes an
  * {@link UncheckedIOException} and escapes the goal rather than a {@link MojoExecutionException}.
@@ -289,7 +299,13 @@ public abstract class AbstractWeaveMojo extends AbstractMojo {
                 .diagnostics(collected)
                 .build();
 
-        final int changed = weave(classes, weaver, collected) + afterWeaving(weaver, collected);
+        final int changed;
+        try (URLClassLoader hierarchy = hierarchyOf(classes)) {
+            changed = weave(classes, weaver, collected, hierarchy)
+                    + afterWeaving(weaver, collected, hierarchy);
+        } catch (final IOException closing) {
+            throw new UncheckedIOException(closing);
+        }
         weaver.finish();
 
         final StatisticsView statistics = weaver.statistics();
@@ -319,13 +335,44 @@ public abstract class AbstractWeaveMojo extends AbstractMojo {
      * reported, so a diagnostic raised here is logged and counted with the rest. This
      * implementation weaves nothing.
      *
-     * @param weaver   the weaver that has just been used on the directory
-     * @param listener the listener the directory's own diagnostics went to
+     * @param weaver    the weaver that has just been used on the directory
+     * @param listener  the listener the directory's own diagnostics went to
+     * @param hierarchy the loader the directory's classes resolved their type hierarchy through,
+     *                  open until this method returns
      * @return the number of further classes written, added to the count reported at the end
      */
     protected int afterWeaving(@NotNull final Weaver weaver,
-                               @NotNull final DiagnosticListener listener) {
+                               @NotNull final DiagnosticListener listener,
+                               @NotNull final ClassLoader hierarchy) {
         return 0;
+    }
+
+    /**
+     * Returns the loader the weaver resolves the type hierarchy of this run's classes through.
+     *
+     * <p>Its entries are {@link #directory()} and then every existing entry of
+     * {@link #classpathElements()}, and its parent is the platform loader. Without it the engine
+     * resolves through the platform loader alone, and a method whose frames merge two of the
+     * module's own types cannot be written.
+     *
+     * @param classes the directory being woven
+     * @return a new loader, which the caller closes
+     * @throws MojoExecutionException if the classpath has not been resolved, or an entry cannot be
+     *                                expressed as a URL
+     */
+    @NotNull
+    private URLClassLoader hierarchyOf(@NotNull final ClassDirectory classes)
+            throws MojoExecutionException {
+        final List<URL> entries = new ArrayList<>();
+        try {
+            entries.add(classes.root().toUri().toURL());
+            for (final Path element : Manifests.pathsOf(classpathElements())) {
+                entries.add(element.toUri().toURL());
+            }
+        } catch (final MalformedURLException unusable) {
+            throw new MojoExecutionException("a classpath entry cannot be read as a URL", unusable);
+        }
+        return new URLClassLoader(entries.toArray(URL[]::new), ClassLoader.getPlatformClassLoader());
     }
 
     /**
@@ -335,15 +382,17 @@ public abstract class AbstractWeaveMojo extends AbstractMojo {
      * left on disk untouched, and the loop continues with the next file. A class the weaver
      * returned no bytes for is left alone rather than rewritten with identical content.
      *
-     * @param classes the directory being woven
-     * @param weaver  the weaver every class is put through
-     * @param report  where a refusal and any dump failure are recorded
+     * @param classes   the directory being woven
+     * @param weaver    the weaver every class is put through
+     * @param report    where a refusal and any dump failure are recorded
+     * @param hierarchy the loader each class's type hierarchy is resolved through
      * @return the number of class files rewritten
      * @throws UncheckedIOException if a class file cannot be read or written
      */
     private int weave(@NotNull final ClassDirectory classes,
                       @NotNull final Weaver weaver,
-                      @NotNull final Collected report) {
+                      @NotNull final Collected report,
+                      @NotNull final ClassLoader hierarchy) {
         final ClassDump dump = this.dumpDirectory == null
                 ? null
                 : new ClassDump(this.dumpDirectory.toPath());
@@ -352,7 +401,7 @@ public abstract class AbstractWeaveMojo extends AbstractMojo {
             final String internalName = classes.internalNameOf(classFile);
             final byte[] woven;
             try {
-                woven = weaver.weave(internalName, () -> readAll(classFile));
+                woven = weaver.weave(internalName, () -> readAll(classFile), hierarchy);
             } catch (final WeaveException refused) {
                 report.report(Diagnostic.builder(DiagnosticCode.INTERNAL_ERROR)
                         .message(internalName + " could not be woven: " + refused.getMessage())

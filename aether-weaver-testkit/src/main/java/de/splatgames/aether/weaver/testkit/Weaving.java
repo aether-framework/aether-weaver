@@ -174,6 +174,10 @@ public final class Weaving {
      * is what makes it a repetition of the same work rather than a test of re-weaving already
      * woven bytes. Diagnostics the second pass reports are dropped before the result is built.
      *
+     * <p>Both passes resolve the type hierarchy through the class loader that defined
+     * {@code target}, or the system class loader for a bootstrap class, so a target whose frames
+     * merge types only that loader can see is woven as it would be at load time.
+     *
      * <p>The result carries the diagnostics reported between entering and leaving this method.
      * Anything reported earlier — while {@link #of(Class[])} parsed and planned the weave classes,
      * or by an earlier call to this method — is not in it. {@link #diagnostics()} holds all of
@@ -197,8 +201,9 @@ public final class Weaving {
 
         final String internalName = internalNameOf(target);
         final byte[] original = bytesOf(target);
+        final ClassLoader loader = loaderOf(target);
         final int before = this.diagnostics.size();
-        final byte[] woven = this.weaver.weave(internalName, original);
+        final byte[] woven = this.weaver.weave(internalName, original, loader);
         final int afterFirst = this.diagnostics.size();
 
         // Every class is woven twice, always. Determinism is the invariant a bytecode framework
@@ -206,7 +211,7 @@ public final class Weaving {
         // between two builds — so it is measured here rather than left to a test that remembers to
         // ask. Feeding the ORIGINAL bytes again is what makes it a second weave rather than the
         // idempotence gate: the gate reads the stamp, and the original carries none.
-        final byte[] second = this.weaver.weave(internalName, original);
+        final byte[] second = this.weaver.weave(internalName, original, loader);
         while (this.diagnostics.size() > afterFirst) {
             // The second pass reports the same things as the first. Keeping them would double every
             // diagnostic a test asserts on, for a pass the test never asked for.

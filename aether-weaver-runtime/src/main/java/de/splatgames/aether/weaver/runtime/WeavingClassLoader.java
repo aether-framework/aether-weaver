@@ -212,16 +212,16 @@ public final class WeavingClassLoader extends URLClassLoader {
         // A separate loader, used for discovery only and never to define anything. Reading
         // manifests through the loader being built would define its classes before its weaver
         // exists, which is the one mistake this driver cannot recover from. It stays open for the
-        // weaver's lifetime — the hierarchy resolver reads through it on every weave — and is
-        // handed to the result so that closing the one closes the other.
+        // weaver's lifetime — the structural merge reads weave classes through it on every weave —
+        // and is handed to the result so that closing the one closes the other.
         final URLClassLoader search = new URLClassLoader(roots.clone(), parent);
         final WeaveDiscovery.Discovered found = WeaveDiscovery.discover(search, config, listener);
 
         final Weaver weaver = Weaver.builder()
                     .driver(Weaver.Driver.LOAD)
                 .weaves(found.weaves())
-                // The weave classes' own bytes first, then everything the roots can see, which is
-                // what the hierarchy resolver needs for the targets.
+                // The weave classes' own bytes first, then everything the roots can see. The type
+                // hierarchy of a target is not resolved through this: see apply().
                 .classSource(found.classes().orElse(ClassSource.ofClassLoader(search)))
                 .verification(config.verification())
                 .explain(config.explain())
@@ -332,7 +332,12 @@ public final class WeavingClassLoader extends URLClassLoader {
 
         final byte[] woven;
         try {
-            woven = this.weaver.weave(name.replace('.', '/'), original);
+            // This loader, not the discovery loader and not none: stack maps are generated and
+            // verified against the hierarchy of the types a target merges, and only the loader
+            // that defines the target sees all of them. Without it the engine falls back to the
+            // platform loader, and a target whose frames merge a type from the roots cannot be
+            // written. FrameSupport reads the hierarchy from class-file resources, not by loading.
+            woven = this.weaver.weave(name.replace('.', '/'), original, this);
         } catch (final RuntimeException | LinkageError failure) {
             this.listener.report(Diagnostic.builder(DiagnosticCode.INTERNAL_ERROR)
                     .message("weaving " + name + " failed: " + failure.getMessage())

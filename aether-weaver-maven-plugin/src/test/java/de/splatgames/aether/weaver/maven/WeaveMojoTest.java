@@ -66,6 +66,36 @@ class WeaveMojoTest {
         }
 
         @Test
+        @SuppressWarnings("unchecked")
+        @DisplayName("a target whose frames merge the module's own types is woven")
+        void theModulesOwnHierarchyResolves() throws Exception {
+            final Path classes = newDirectory();
+            compileInto(classes, MERGING_TARGET, SHAPE, CIRCLE, SQUARE, TRACE, weave("""
+                    @Inject(method = "greet()", at = @At(Point.HEAD))
+                    void onGreet() {
+                        Trace.RECORD.add("wove");
+                    }
+                    """));
+            manifestNaming(classes);
+
+            // The branches of greet() join with a Circle on one side and a Square on the other,
+            // so writing its stack maps needs their common supertype. All three exist only in the
+            // classes directory, which is nowhere on the plugin's own class path.
+            run(classes);
+
+            try (URLClassLoader loader = loaderFor(classes)) {
+                final Class<?> target = loader.loadClass("fixture.Target");
+                assertThat(target.getMethod("greet")
+                        .invoke(target.getDeclaredConstructor().newInstance()))
+                        .isEqualTo("hello");
+                assertThat((List<String>) loader.loadClass("fixture.Trace")
+                        .getField("RECORD").get(null))
+                        .as("the handler ran, so the class was written rather than refused")
+                        .containsExactly("wove");
+            }
+        }
+
+        @Test
         @DisplayName("a class no weave touches keeps its bytes and its timestamp")
         void untouchedClassesAreNotRewritten() throws Exception {
             final Path classes = compile(weave("""
@@ -161,7 +191,7 @@ class WeaveMojoTest {
                     .as("this is the one driver whose report can be complete: the goal knows every "
                             + "class it will ever be asked about, so by the time it prints, every "
                             + "point has been resolved against real bytes")
-                    .anyMatch(line -> line.startsWith("Aether Weaver 0.1.1 — plan "))
+                    .anyMatch(line -> line.startsWith("Aether Weaver 0.1.2 — plan "))
                     .anyMatch(line -> line.contains("Weaves (1):"))
                     .anyMatch(line -> line.contains("1 site  @"))
                     .noneMatch(line -> line.contains("not woven yet"));
@@ -480,6 +510,41 @@ class WeaveMojoTest {
                 public String greet() {
                     return "hello";
                 }
+            }
+            """;
+
+    private static final String MERGING_TARGET = """
+            package fixture;
+
+            public class Target {
+                public String greet() {
+                    final Shape shape = System.nanoTime() > 0 ? new Circle() : new Square();
+                    return shape.name();
+                }
+            }
+            """;
+
+    private static final String SHAPE = """
+            package fixture;
+
+            public class Shape {
+                public String name() {
+                    return "hello";
+                }
+            }
+            """;
+
+    private static final String CIRCLE = """
+            package fixture;
+
+            public final class Circle extends Shape {
+            }
+            """;
+
+    private static final String SQUARE = """
+            package fixture;
+
+            public final class Square extends Shape {
             }
             """;
 
