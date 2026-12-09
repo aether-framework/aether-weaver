@@ -13,6 +13,30 @@ reads it out of this file, so there is one copy of it and it cannot drift.
 
 Nothing yet.
 
+## [0.1.2] - 2026-12-09
+
+### Added
+
+- **`Weaver.weave(String, ByteSupplier, ClassLoader)`**, the deferred-bytes overload with a
+  loader to resolve the class hierarchy through. The two-argument form now delegates to it with
+  `null`, so its behaviour is unchanged.
+
+### Fixed
+
+0.1.1 threaded a class loader into stack-map generation and verification, but three drivers still
+called `Weaver.weave` without one, so the engine fell back to the platform class loader. A target
+whose frames merge types the platform loader cannot see — two subclasses meeting at a branch join,
+for instance — could not be written: `AW4004` (`Could not resolve class …`), and the class stayed
+unwoven. Targets whose frames merge only JDK types were unaffected.
+
+- **`WeavingClassLoader`** now hands itself to the engine.
+- **The `weave` and `weave-tests` goals** resolve through a loader over the classes directory and
+  the compile (or test) classpath, and **`weaveDependencies`** through one over each artefact,
+  with that loader as its parent. Before, the build-time path could not weave a class of the
+  module whose frames merge two of the module's own types.
+- **The testkit's `Weaving.weave(Class)`** resolves through the target's own class loader, so a
+  fixture defined by an isolated loader weaves as it would at load time.
+
 ## [0.1.1] - 2026-09-15
 
 ### Fixed
@@ -160,6 +184,7 @@ Stated here because a first release that hides its edges is worse than one that 
 - **There is no Gradle plugin.** A Gradle build can declare and compile-check weaves; applying them
   means the agent or the runtime driver.
 
-[Unreleased]: https://github.com/aether-framework/aether-weaver/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/aether-framework/aether-weaver/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/aether-framework/aether-weaver/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/aether-framework/aether-weaver/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/aether-framework/aether-weaver/releases/tag/v0.1.0

@@ -107,6 +107,28 @@ class WeavingClassLoaderTest {
         }
 
         @Test
+        @DisplayName("a target whose frames merge types from the roots is woven")
+        void theHierarchyIsResolvedThroughThisLoader(@TempDir final Path work) throws Exception {
+            final Path root = Files.createDirectories(work.resolve("classes"));
+            compile(root, MERGING_SERVICE, SHAPE, CIRCLE, SQUARE, TRACE);
+            manifest(root);
+
+            try (WeavingClassLoader loader = create(root)) {
+                run(loader.loadClass("fx.Service"));
+            }
+
+            assertThat(codes())
+                    .as("the branches of run() join with a Circle on one side and a Square on the "
+                            + "other, so writing its stack maps needs their common supertype. "
+                            + "Those types exist only in the roots; resolved anywhere but through "
+                            + "the defining loader, the class cannot be written")
+                    .isEmpty();
+            assertThat(System.getProperty(MARKER))
+                    .as("a weave that could not be written leaves the class unwoven")
+                    .isEqualTo("yes");
+        }
+
+        @Test
         @DisplayName("a class the plan says nothing about is defined unchanged")
         void untargetedClassesAreLeftAlone(@TempDir final Path work) throws Exception {
             final Path root = fixture(work);
@@ -434,6 +456,40 @@ class WeavingClassLoaderTest {
             public class Bystander {
                 public void idle() {
                 }
+            }
+            """;
+
+    private static final String MERGING_SERVICE = """
+            package fx;
+
+            public class Service {
+                public void run() {
+                    final Shape shape = System.nanoTime() > 0 ? new Circle() : new Square();
+                    shape.draw();
+                }
+            }
+            """;
+
+    private static final String SHAPE = """
+            package fx;
+
+            public class Shape {
+                public void draw() {
+                }
+            }
+            """;
+
+    private static final String CIRCLE = """
+            package fx;
+
+            public final class Circle extends Shape {
+            }
+            """;
+
+    private static final String SQUARE = """
+            package fx;
+
+            public final class Square extends Shape {
             }
             """;
 
