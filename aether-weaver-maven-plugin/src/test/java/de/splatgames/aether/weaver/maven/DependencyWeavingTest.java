@@ -90,6 +90,22 @@ class DependencyWeavingTest {
         }
 
         @Test
+        @DisplayName("a class whose frames merge the artefact's own types is woven")
+        void theArtefactsOwnHierarchyResolves() throws Exception {
+            final Path output = newDirectory();
+
+            // The branches of compute() join with a Circle on one side and a Square on the other,
+            // so writing its stack maps needs their common supertype, and all three exist only in
+            // the artefact.
+            final int written = weaver(output, false).weave(List.of(mergingLibrary()));
+
+            assertThat(codes())
+                    .as("resolved anywhere but through the artefact, the class cannot be written")
+                    .doesNotContain("AW4004", "AW4090");
+            assertThat(written).isEqualTo(1);
+        }
+
+        @Test
         @DisplayName("nothing is reported when nothing was modified")
         void silenceWhenNothingChanges() throws Exception {
             weaver(newDirectory(), false).weave(List.of());
@@ -180,7 +196,8 @@ class DependencyWeavingTest {
                 .weaveBytes(bytes::get)
                 .diagnostics(this.listener)
                 .build();
-        return new DependencyWeaver(engine, output, allowSigned, this.listener);
+        return new DependencyWeaver(engine, output, allowSigned, this.listener,
+                ClassLoader.getPlatformClassLoader());
     }
 
     private static Path library(final boolean signed) throws IOException {
@@ -199,6 +216,20 @@ class DependencyWeavingTest {
                 write(out, "META-INF/VENDOR.SF",
                         "Signature-Version: 1.0\n".getBytes(StandardCharsets.UTF_8));
                 write(out, "META-INF/VENDOR.RSA", new byte[]{0x30, (byte) 0x82});
+            }
+        }
+        return jar;
+    }
+
+    private static Path mergingLibrary() throws IOException {
+        final Path classes = newDirectory();
+        compileInto(classes, MERGING_LIBRARY, SHAPE, CIRCLE, SQUARE);
+
+        final Path jar = newDirectory().resolve("vendor-shapes.jar");
+        try (ZipOutputStream out = new ZipOutputStream(Files.newOutputStream(jar))) {
+            for (final String type : List.of("Library", "Shape", "Circle", "Square")) {
+                write(out, "vendor/" + type + ".class",
+                        Files.readAllBytes(classes.resolve("vendor/" + type + ".class")));
             }
         }
         return jar;
@@ -250,6 +281,41 @@ class DependencyWeavingTest {
                 public String compute() {
                     return "original";
                 }
+            }
+            """;
+
+    private static final String MERGING_LIBRARY = """
+            package vendor;
+
+            public class Library {
+                public String compute() {
+                    final Shape shape = System.nanoTime() > 0 ? new Circle() : new Square();
+                    return shape.name();
+                }
+            }
+            """;
+
+    private static final String SHAPE = """
+            package vendor;
+
+            public class Shape {
+                public String name() {
+                    return "shape";
+                }
+            }
+            """;
+
+    private static final String CIRCLE = """
+            package vendor;
+
+            public final class Circle extends Shape {
+            }
+            """;
+
+    private static final String SQUARE = """
+            package vendor;
+
+            public final class Square extends Shape {
             }
             """;
 

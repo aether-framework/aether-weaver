@@ -9,6 +9,8 @@ import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.net.URL;
+import java.net.URLClassLoader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -55,6 +57,9 @@ final class DependencyWeaver {
     /** Where every diagnostic of this run goes. */
     private final DiagnosticListener listener;
 
+    /** The parent of the loader each artefact's classes resolve their type hierarchy through. */
+    private final ClassLoader hierarchy;
+
     /** Every class written so far, as its binary name and its artefact, and never cleared. */
     private final List<String> modified = new ArrayList<>();
 
@@ -66,17 +71,22 @@ final class DependencyWeaver {
      *                    must not be {@code null}
      * @param allowSigned whether to weave a signed artefact rather than refuse it
      * @param listener    where every diagnostic goes; must not be {@code null}
-     * @throws NullPointerException if {@code weaver}, {@code output} or {@code listener} is
-     *                              {@code null}
+     * @param hierarchy   the loader that sees what an artefact's classes extend outside the
+     *                    artefact itself; asked for class-file resources only, and must not be
+     *                    {@code null}
+     * @throws NullPointerException if {@code weaver}, {@code output}, {@code listener} or
+     *                              {@code hierarchy} is {@code null}
      */
     DependencyWeaver(@NotNull final Weaver weaver,
                      @NotNull final Path output,
                      final boolean allowSigned,
-                     @NotNull final DiagnosticListener listener) {
+                     @NotNull final DiagnosticListener listener,
+                     @NotNull final ClassLoader hierarchy) {
         this.weaver = Objects.requireNonNull(weaver, "weaver");
         this.output = Objects.requireNonNull(output, "output");
         this.allowSigned = allowSigned;
         this.listener = Objects.requireNonNull(listener, "listener");
+        this.hierarchy = Objects.requireNonNull(hierarchy, "hierarchy");
     }
 
     /**
@@ -96,7 +106,7 @@ final class DependencyWeaver {
         Objects.requireNonNull(artefacts, "artefacts");
         int written = 0;
         for (final Path artefact : artefacts) {
-            written += weaveOne(new DependencyJar(artefact));
+            written += weaveOne(artefact, new DependencyJar(artefact));
         }
         if (!this.modified.isEmpty()) {
             this.listener.report(Diagnostic.builder(DiagnosticCode.DEPENDENCY_CLASSES_MODIFIED)
@@ -117,25 +127,33 @@ final class DependencyWeaver {
     /**
      * Weaves one artefact.
      *
-     * @param jar the artefact to read
+     * <p>Its classes resolve their type hierarchy through a loader over the artefact itself, whose
+     * parent is {@link #hierarchy}. The artefact need not be on the module's compile classpath for
+     * a method merging two of its own types to be written.
+     *
+     * @param artefact the path of the archive
+     * @param jar      the artefact to read
      * @return the number of its classes that were written, and zero when it is signed and not
      *         permitted or when it could not be read
      * @throws UncheckedIOException if a woven class cannot be written to the output directory
      */
-    private int weaveOne(@NotNull final DependencyJar jar) {
+    private int weaveOne(@NotNull final Path artefact, @NotNull final DependencyJar jar) {
         try {
             if (jar.isSigned() && !refuseSigned(jar)) {
                 return 0;
             }
             final int[] written = {0};
-            jar.forEachClass((internalName, bytes) -> {
-                final byte[] woven = weaveOrReport(internalName, bytes);
-                if (woven != null) {
-                    write(internalName, woven);
-                    this.modified.add(internalName.replace('/', '.') + "  (" + jar.name() + ')');
-                    written[0]++;
-                }
-            });
+            try (URLClassLoader resolver =
+                         new URLClassLoader(new URL[]{artefact.toUri().toURL()}, this.hierarchy)) {
+                jar.forEachClass((internalName, bytes) -> {
+                    final byte[] woven = weaveOrReport(internalName, bytes, resolver);
+                    if (woven != null) {
+                        write(internalName, woven);
+                        this.modified.add(internalName.replace('/', '.') + "  (" + jar.name() + ')');
+                        written[0]++;
+                    }
+                });
+            }
             return written[0];
         } catch (final IOException unreadable) {
             this.listener.report(Diagnostic.builder(DiagnosticCode.INTERNAL_ERROR)
@@ -187,12 +205,15 @@ final class DependencyWeaver {
      *
      * @param internalName the class's internal name
      * @param bytes        the class as the archive holds it
+     * @param resolver     the loader the class's type hierarchy is resolved through
      * @return the woven bytes, or {@code null} both when the plan leaves the class alone and when
      *         the weaver refused it, the latter having been reported as {@code AW4090}
      */
-    private byte[] weaveOrReport(@NotNull final String internalName, final byte[] bytes) {
+    private byte[] weaveOrReport(@NotNull final String internalName,
+                                 final byte[] bytes,
+                                 @NotNull final ClassLoader resolver) {
         try {
-            return this.weaver.weave(internalName, bytes);
+            return this.weaver.weave(internalName, bytes, resolver);
         } catch (final WeaveException refused) {
             this.listener.report(Diagnostic.builder(DiagnosticCode.INTERNAL_ERROR)
                     .message(internalName + " could not be woven: " + refused.getMessage())

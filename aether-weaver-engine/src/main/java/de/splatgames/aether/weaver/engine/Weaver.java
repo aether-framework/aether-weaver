@@ -238,7 +238,7 @@ public final class Weaver {
     }
 
     /** The weaver version, written into every weave record and printed by the explain report. */
-    static final String VERSION = "0.1.1";
+    static final String VERSION = "0.1.2";
 
     /**
      * Every kind this release declares, in one place.
@@ -347,6 +347,29 @@ public final class Weaver {
      */
     public byte @Nullable [] weave(@NotNull final String internalName,
                                    @NotNull final ByteSupplier original) {
+        return weave(internalName, original, null);
+    }
+
+    /**
+     * Weaves a class whose bytes are fetched only if they are needed, resolving its type hierarchy
+     * through a class loader.
+     *
+     * <p>The supplier overload for a caller that can name a loader seeing the class's own types:
+     * a build-time driver weaving a directory of class files, for one. The loader is asked for
+     * class-file resources only, exactly as in the loader overload for bytes in hand, so it never
+     * defines anything. {@code null} stands for the bootstrap loader, for which the platform loader
+     * is used.
+     *
+     * @param internalName the class's internal name, such as {@code com/acme/Ledger}
+     * @param original     supplies the class as it stands; called at most once
+     * @param loader       the loader whose resources describe the hierarchy, or {@code null} for
+     *                     the bootstrap loader
+     * @return the woven class, or {@code null} when it is to be used unchanged
+     * @throws NullPointerException if {@code internalName} or {@code original} is {@code null}
+     */
+    public byte @Nullable [] weave(@NotNull final String internalName,
+                                   @NotNull final ByteSupplier original,
+                                   @Nullable final ClassLoader loader) {
         Objects.requireNonNull(internalName, "internalName");
         Objects.requireNonNull(original, "original");
         this.statistics.seen();
@@ -357,10 +380,10 @@ public final class Weaver {
         final List<PlanEntryView> entries = this.plan.entriesFor(internalName);
         final List<WeaveClass> dissolving = this.plan.structuralFor(internalName);
         if (entries.isEmpty() && dissolving.isEmpty()) {
-            return this.extensions.isEmpty() ? null : extensionsOnly(internalName, original.get(), null);
+            return this.extensions.isEmpty() ? null : extensionsOnly(internalName, original.get(), loader);
         }
 
-        return timed(internalName, original, entries, dissolving, null);
+        return timed(internalName, original, entries, dissolving, loader);
     }
 
     /**
