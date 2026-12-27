@@ -2,9 +2,9 @@
 <!DOCTYPE instance-profile SYSTEM "https://resources.jetbrains.com/writerside/1.0/product-profile.dtd">
 <instance-profile id="aw"
                   name="Aether Weaver"
-                  start-page="overview.topic">
+                  start-page="home.topic">
 
-    <toc-element topic="overview.topic"/>
+    <toc-element topic="home.topic" accepts-web-file-names="overview.html"/>
     <toc-element topic="getting-started.topic">
         <toc-element topic="what-is-aether-weaver.topic"/>
         <toc-element topic="install.topic"/>

@@ -4,7 +4,7 @@
                xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
 
     <variables>
-        <web-root>https://software.splatgames.de/docs</web-root>
+        <web-root>https://docs.splatgames.de/user/aether/weaver</web-root>
 
         <primary-color>#7A5CFF</primary-color>
         <link-color>#5B3FD9</link-color>
@@ -30,8 +30,6 @@
         <showDownloadButton>true</showDownloadButton>
         <download-title>Get the artefacts</download-title>
         <download-page>https://central.sonatype.com/search?q=g:de.splatgames.aether.weaver</download-page>
-
-        <versions-switcher>https://software.splatgames.de/docs/aether-weaver/versions.json</versions-switcher>
 
         <custom-banner label="Release" bg-theme="purple" date="2026-12-31"
                        link="https://github.com/aether-framework/aether-weaver/releases">
@@ -60,8 +58,8 @@
         <llms-txt/>
         <variables>
             <noindex-content>false</noindex-content>
-            <product-web-url>https://software.splatgames.de/docs/aether-weaver/</product-web-url>
-            <og-image>https://software.splatgames.de/docs/aether-weaver/social-preview.png</og-image>
+            <product-web-url>https://docs.splatgames.de/user/aether/weaver/</product-web-url>
+            <og-image>https://docs.splatgames.de/user/aether/weaver/static/social-preview.png</og-image>
         </variables>
     </build-profile>
 </buildprofiles>
