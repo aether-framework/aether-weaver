@@ -1,7 +1,7 @@
 blank_issues_enabled: true
 contact_links:
   - name: 📖 Documentation
-    url: https://software.splatgames.de/docs/aether-weaver/
+    url: https://docs.splatgames.de/user/aether/weaver/home.html
     about: The getting-started path, the concepts, every reference table and every diagnostic code.
   - name: 🔒 Report a security vulnerability
     url: https://github.com/aether-framework/aether-weaver/security/advisories/new

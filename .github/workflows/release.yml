@@ -118,7 +118,7 @@ jobs:
           echo "publish=$PUBLISH"       >> "$GITHUB_OUTPUT"
           echo "Releasing $VERSION (prerelease=$PRERELEASE, publish=$PUBLISH)"
 
-      # The four places the number also lives. Each is read out of its own file and compared; the
+      # The three places the number also lives. Each is read out of its own file and compared; the
       # job names every mismatch rather than stopping at the first, so one run tells you
       # everything that has to be fixed.
       - name: Check that every file agrees on the version
@@ -138,9 +138,6 @@ jobs:
           check changelog \
             "$(grep -oE '^## \[[0-9][^]]*\]' CHANGELOG.md | head -1 | tr -d '#[] ')" \
             CHANGELOG.md
-          check writerside \
-            "$(grep -oP '(?<=<instance )[^>]*version="\K[^"]+' Writerside/writerside.cfg)" \
-            Writerside/writerside.cfg
           check vars \
             "$(grep -oP '<var name="version" value="\K[^"]+' Writerside/v.list)" \
             Writerside/v.list
@@ -320,7 +317,7 @@ jobs:
             echo "---"
             echo
             echo "**Maven Central:** https://central.sonatype.com/namespace/de.splatgames.aether.weaver"
-            echo "**Documentation:** https://software.splatgames.de/docs/aether-weaver/"
+            echo "**Documentation:** https://docs.splatgames.de/user/aether/weaver/home.html"
             echo "**Full changelog:** https://github.com/aether-framework/aether-weaver/blob/main/CHANGELOG.md"
           } > body.md
 

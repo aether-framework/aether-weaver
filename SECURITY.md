@@ -42,7 +42,7 @@ happens depends on where you weave:
 | Java agent | **Woven, silently.** It is handed a `ProtectionDomain` it never reads |
 
 Weave at build time wherever a signature has to keep describing what runs.
-[Policy and safety](https://software.splatgames.de/docs/aether-weaver/latest/policy-and-safety.html)
+[Policy and safety](https://docs.splatgames.de/user/aether/weaver/policy-and-safety.html)
 has every code the gate can report and what to do about each one.
 
 **A different policy is something you write, not something you configure.** The API can reopen one

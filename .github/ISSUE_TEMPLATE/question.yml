@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Before filing: the [getting started path](https://software.splatgames.de/docs/aether-weaver/)
+        Before filing: the [getting started path](https://docs.splatgames.de/user/aether/weaver/home.html)
         goes from an empty pom to a woven class, and the diagnostics reference explains every
         `AW####` code the framework can report.
 

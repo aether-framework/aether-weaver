@@ -189,7 +189,7 @@ caught by the density rule rather than by a smaller word count.
 | Table or deflist on a `reference` page | at least one | A reference page enumerates. |
 | Card on a hub | a `summary` and a `badge` or `type` | Without both it is a bare link and the reader cannot tell what the page gives them. |
 | `<spotlight>` | exactly two cards | The builder renders two. A third is dropped. |
-| A version | `%version%`, never a literal | One edit per release, and the gate keeps `writerside.cfg` and `versions.json` in step. |
+| A version | `%version%`, never a literal | One edit per release, in `v.list`. |
 | Topic ids, unique file names, the tree, links, anchors, orphans, `PAGES.tsv` | exact | Writerside identifies a topic by bare file name whatever directory it is in. |
 | The rules themselves | `selftest.py` passes | A content rule only fires on a page that breaks it, and such a page never gets committed. Without the selftest the checks would be asserted rather than tested. |
 

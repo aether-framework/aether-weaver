@@ -73,21 +73,20 @@ resolves by name, and the third is what `maven-gpg-plugin` reads by default.
   `java` `jvm` `bytecode` `bytecode-manipulation` `classfile-api` `weaving` `aop` `maven-plugin`
   `java-agent` `framework`
 
-  Homepage: `https://software.splatgames.de/docs/aether-weaver/`
+  Homepage: `https://docs.splatgames.de/user/aether/weaver/home.html`
 
 ---
 
 ## 2. Cutting a release
 
-### Step 1 — the version lives in six files
+### Step 1 — the version lives in five files
 
-Four of them the release workflow reads, and it refuses a tag that disagrees with any of them.
-Update those four in one commit:
+Three of them the release workflow reads, and it refuses a tag that disagrees with any of them.
+Update those three in one commit:
 
 | File | What to change |
 |---|---|
 | `CHANGELOG.md` | Rename `## [Unreleased]` to `## [x.y.z] - <date>`, open a fresh `Unreleased`, and update the link definitions at the bottom |
-| `Writerside/writerside.cfg` | `<instance … version="x.y.z">` |
 | `Writerside/v.list` | `<var name="version" value="x.y.z"/>` |
 | `aether-weaver-engine/…/engine/Weaver.java` | `static final String VERSION = "x.y.z";` — it is stamped into every weave record |
 
@@ -110,8 +109,6 @@ them once Central serves it, in step 6, where the plugin is actually built.
 | `aether-weaver-ide/aether-weaver-idea/build.gradle.kts` | `version = "x.y.z"` | The archive uploads as `x.y.z-SNAPSHOT` |
 | `aether-weaver-ide/aether-weaver-idea/gradle.properties` | `aetherWeaverVersion=x.y.z` | The plugin bundles the API and engine it resolves, so it ships the `-SNAPSHOT` jars from whoever built it rather than the published ones |
 | `aether-weaver-ide/aether-weaver-idea/sample/pom.xml` | `<aether.weaver.version>x.y.z</aether.weaver.version>` | `checkSampleVersion` fails the Gradle build: the sample would resolve a different API than the plugin was built against |
-
-Also worth doing: `Writerside/versions.json`, if the site is to offer a version switcher.
 
 ### Step 2 — check it locally
 
@@ -157,7 +154,7 @@ shortly after.
 
 - Publish the IDE plugin — the next section.
 - Publish the documentation — section 3 below — and confirm
-  <https://software.splatgames.de/docs/aether-weaver/> serves the new version.
+  <https://docs.splatgames.de/user/aether/weaver/home.html> serves the new version.
 - Add the release's contributors to [CONTRIBUTORS.md](../CONTRIBUTORS.md).
 
 ### Step 6 — the IDE plugin
@@ -194,42 +191,24 @@ Uploading is a manual step until that changes.
 ## 3. Publishing the documentation
 
 CI builds the site and fails on any error or warning the Writerside builder reports, but it does
-**not** publish it. The site is served from `software.splatgames.de`; building and uploading is done
-by hand, and this is the layout the result has to have.
+**not** publish it. The guide is served at <https://docs.splatgames.de/user/aether/weaver/> and the
+Javadoc at <https://docs.splatgames.de/java/aether/weaver/>. Both are built by the deployment of
+docs.splatgames.de from the release tag it is given; publishing a release there means pointing it at
+the new tag.
 
-Build it, either locally or by downloading the `docs` artefact from the Documentation workflow:
+The guide is published flat, one release at a time: `home.html` is the start page, and every
+canonical URL, OG URL and sitemap entry the builder writes is `web-root` plus the page name. That is
+why `<instance>` in `Writerside/writerside.cfg` carries neither a `version=` nor a `web-path=` other
+than `/`, and why there is no version switcher.
+
+Check the build locally before tagging:
 
 ```bash
 python3 build-config/docsite/check-docs.py --build
 ```
 
-The archive is `webHelpAW2-all.zip`, and it carries a file `current.help.version` holding the
-version the builder used — that is what decides the directory, rather than anybody retyping the
-number.
-
-Under the document root, `docs/aether-weaver/` must end up looking like this:
-
-```
-docs/aether-weaver/
-├── 0.1.0/               the unzipped archive, under its own version
-├── latest/              a copy of the release that versions.json marks current
-├── index.html           a redirect to latest/
-├── versions.json        Writerside/versions.json, copied verbatim
-└── social-preview.png   Writerside/images/social-preview.png, copied verbatim
-```
-
-Three of those are not optional and none of them comes out of the archive:
-
-- **`latest/`** is the address every link from outside the site uses — the README, the security
-  policy, the issue templates. The pages inside it keep the versioned canonical URL the builder
-  wrote, so the versioned path stays the one search engines index.
-- **`versions.json`** is what the header's version switcher reads. It is not a topic, so the
-  builder does not copy it, and a relative URL to it fails the build outright.
-- **`social-preview.png`** is the card a shared link unfurls as. `<og-image>` names it by URL, so
-  without it every shared link carries a 404 image.
-
-Keeping older version directories is optional and costs nothing; `versions.json` decides what the
-switcher offers.
+`<og-image>` names the card a shared link unfurls as by URL. It lives in `Writerside/cfg/static/`,
+which the builder copies to `static/` in the output, so it is published with the guide.
 
 ---
 

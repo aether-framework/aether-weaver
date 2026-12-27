@@ -23,15 +23,16 @@ links. Pages are written one at a time by the `docsite` pipeline: the work break
 | `c.list` | The categories a `<seealso>` block may sort links into. |
 | `labels.list` | Topic and chapter labels: `wip`, `experimental`, `internal`, `0.1.0`. |
 | `keymap.xml` | The IntelliJ actions `<shortcut key="$Action"/>` resolves against, per platform. |
-| `versions.json` | The releases the header's version switcher lists. Not copied by the builder. |
 | `cfg/buildprofiles.xml` | Site-wide build settings: colours, widths, logo, favicons, footer, sitemap, contribution links. |
 | `cfg/glossary.xml` | Terms that `<tooltip term="...">` resolves against. |
 | `cfg/static/custom.css` | Presentation adjustments. Referenced by `<custom-css>`. |
-| `cfg/head.html` | Injected into every page's `<head>`. Carries the content security policy. |
+| `cfg/static/social-preview.png` | The card a shared link unfurls as. Named by URL in `<og-image>`. |
+| `cfg/static/no-user-token.js` | Refuses the front end's `userToken` cookie. Loaded by `cfg/head.html`. |
+| `cfg/head.html` | Injected into every page's `<head>`. Carries the content security policy and loads `cfg/static/no-user-token.js`. |
 | `topics/` | Every topic, in its section's directory. `.topic` is semantic XML, `.md` is Markdown. |
 | `topics/start/` `concepts/` `guides/` `reference/` `tooling/` `contributing/` | The six sections. What each may contain is in `build-config/docsite/STYLE.md`. |
 | `snippets/` | The code samples `src=` on a code block resolves against. Real sources, compiled by hand rather than by the build. |
-| `images/` | Diagrams, each with a `_dark` twin, plus the logo, the favicon set and the link-preview card. |
+| `images/` | Diagrams, each with a `_dark` twin, plus the logo and the favicon set. |
 
 ## Conventions
 
@@ -110,16 +111,15 @@ which made a correct layout look broken.
 **`contribute-url` ends at `/Writerside`.** The builder appends the topic path, which already starts
 with `topics/`. Naming that directory here produces `topics/topics/` and a 404 on every page.
 
-**`versions-switcher` needs an absolute URL.** A relative one fails the build with `CNF003`, "is an
-invalid URL". `versions.json` is not a topic, so the builder does not copy it either — whoever
-publishes the site puts it beside the version directories, which is written down in
-`.github/RELEASING.md`. The switcher renders only when the file lists more than one release, and it
-replaces the header's plain version string.
-
-**`version=` and `web-path=` on `<instance>` belong together.** See *Releasing a version* below.
+**`<instance>` carries no `version=`, and its `web-path=` is `/`.** The site is published flat at
+<https://docs.splatgames.de/user/aether/weaver/>, one release at a time. The builder writes the
+instance's `web-path` and `version` into every canonical URL, OG URL and sitemap entry, so either
+one would point those at a directory that does not exist. With neither, `web-root` plus the page
+name is the address. For the same reason there is no version switcher and no `versions.json`.
+See *Releasing a version* below.
 
 **`header-logo` is the square mark, not the wordmark.** The header already prints
-"Aether Weaver 0.1.0 Help" beside it, so a logo carrying the name a second time reads as a
+the product name beside it, so a logo carrying the name a second time reads as a
 duplicate. `custom-favicons` is likewise not optional: without it the site serves the JetBrains
 favicon, which is the builder's default. The two smallest sizes drop the faint second strand of the
 mark, which turns to mush below about 48px.
@@ -142,8 +142,7 @@ are the IntelliJ default keymaps as JetBrains publishes them.
 **The announcement banner earns its place only while it announces something.** `<custom-banner>`
 renders a strip under the header on every page of the site. `date=` is the day it stops rendering,
 and the reader can dismiss it before then. Its text carries no version number on purpose: the
-release already lives in `writerside.cfg` and `versions.json`, the gate keeps those two in step, and
-a third copy would go stale silently.
+release already lives in `v.list`, and a second copy would go stale silently.
 
 ## Build it locally
 
@@ -220,9 +219,9 @@ origin, and the article, the contents panel, the footer and the banner all still
 `--build` half of the gate refuses a built page that names an external `src` or `href` on a
 `<script>` or a `<link>`.
 
-One consequence: the version switcher fetches `versions.json`, which is same-origin on the
-published site and cross-origin in a local preview. `connect-src 'self'` therefore blocks it
-locally. The switcher works where it is published.
+The server of docs.splatgames.de sends `script-src 'self'`, which does not run inline scripts.
+Everything `cfg/head.html` runs is therefore a file under `cfg/static/`, loaded with `src`; the
+builder copies that directory to `static/` in the output.
 
 ## What the published page stores
 
@@ -232,8 +231,8 @@ The front end writes a `userToken` on load: a random identifier with a ninety-da
 Algolia as `search(query, {clickAnalytics: true, userToken})` and attached to every result click.
 This site configures no Algolia index, so it was written and never read by anything. Storage on a
 reader's device has to be necessary for what they asked for, and an identifier for a search that
-does not exist is not, so `cfg/head.html` refuses that one cookie name at the property the front
-end writes through and passes every other write to the real setter untouched.
+does not exist is not, so `cfg/static/no-user-token.js`, loaded from `cfg/head.html`, refuses that
+one cookie name at the property the front end writes through and passes every other write to the real setter untouched.
 
 What is deliberately left alone is the cookie the announcement banner sets when a reader closes
 it, `wh_custom_banner_<title>_closed`, thirty days. Remembering that somebody dismissed something
@@ -259,16 +258,7 @@ was tried. Do not re-add it without checking the output for that file.
 
 ## Releasing a version
 
-The site is published under its release: `/aether-weaver/0.1.0/`, with the project-page root
-redirecting to whichever release `versions.json` marks current. That layout is not optional once the
-instance carries a `version=` — the builder writes the version into every canonical URL, OG URL and
-sitemap entry, and a site published flat under those URLs is a sitemap of 404s.
-
-A release is two edits and nothing else:
-
-1. `writerside.cfg` — the `version=` on `<instance>`.
-2. `versions.json` — a row for the new release, and `isCurrent` moved to it.
-
-`check-docs.py` fails if those two disagree, or if `isCurrent` is on none or several. The builder
-writes the number it used into `current.help.version` inside the archive, which is what says which
-directory a build belongs under rather than anybody retyping it.
+The site is published flat at <https://docs.splatgames.de/user/aether/weaver/>, one release at a
+time; the deployment of docs.splatgames.de builds it from the release tag. A release is one edit:
+the `version` variable in `v.list`. The start page is `home.html`; the old `overview.html` is a
+redirect to it, declared with `accepts-web-file-names` in `aw.tree`.
