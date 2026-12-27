@@ -6,9 +6,9 @@
 # docs change must not queue behind a three-OS Maven matrix, and a broken link must not be able to
 # fail the artefact build.
 #
-# It does not publish. The site is served from software.splatgames.de and is built and uploaded by
-# hand; what this workflow guarantees is that whatever gets uploaded was known to be clean first.
-# The layout the server expects is written down in .github/RELEASING.md.
+# It does not publish. The site is served from docs.splatgames.de, whose deployment builds it from
+# a release tag; what this workflow guarantees is that whatever gets published was known to be clean first.
+# How it is published is written down in .github/RELEASING.md.
 #
 # The artefact name is derived from the instance id, uppercased: instance `aw` produces
 # `webHelpAW2-all.zip`. The `2` is literal and is part of the builder's naming, not a version.

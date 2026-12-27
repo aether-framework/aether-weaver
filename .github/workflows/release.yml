@@ -317,7 +317,7 @@ jobs:
             echo "---"
             echo
             echo "**Maven Central:** https://central.sonatype.com/namespace/de.splatgames.aether.weaver"
-            echo "**Documentation:** https://software.splatgames.de/docs/aether-weaver/"
+            echo "**Documentation:** https://docs.splatgames.de/user/aether/weaver/home.html"
             echo "**Full changelog:** https://github.com/aether-framework/aether-weaver/blob/main/CHANGELOG.md"
           } > body.md
 

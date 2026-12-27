@@ -4,9 +4,9 @@ Thank you for being here. This page is the short version: what you need installe
 that has to stay green, and the handful of rules the build enforces rather than trusting to review.
 
 Everything longer lives on the documentation site:
-[Repository layout](https://software.splatgames.de/docs/aether-weaver/latest/repository-layout.html),
-[Building and testing](https://software.splatgames.de/docs/aether-weaver/latest/building-and-testing.html),
-and the [JavaDoc policy](https://software.splatgames.de/docs/aether-weaver/latest/javadoc-policy.html).
+[Repository layout](https://docs.splatgames.de/user/aether/weaver/repository-layout.html),
+[Building and testing](https://docs.splatgames.de/user/aether/weaver/building-and-testing.html),
+and the [JavaDoc policy](https://docs.splatgames.de/user/aether/weaver/javadoc-policy.html).
 
 ---
 
@@ -158,7 +158,7 @@ never held against a change.
 
 ## 📢 Need help?
 
-- The [documentation site](https://software.splatgames.de/docs/aether-weaver/) — the getting-started
+- The [documentation site](https://docs.splatgames.de/user/aether/weaver/home.html) — the getting-started
   path, the concepts, and every `AW####` code the framework can report.
 - [Open a question issue](https://github.com/aether-framework/aether-weaver/issues/new/choose).
 - Security problems go to `security@splatgames.de`, never to a public issue. See

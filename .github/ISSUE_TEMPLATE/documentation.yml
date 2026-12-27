@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         This covers both bodies of documentation: the generated API pages and the
-        [documentation site](https://software.splatgames.de/docs/aether-weaver/).
+        [documentation site](https://docs.splatgames.de/user/aether/weaver/home.html).
 
         A page that is *wrong* is the most valuable report you can file here. Text that describes
         behaviour the code does not have is worse than no text, because a reader cannot tell it
@@ -30,7 +30,7 @@ body:
     attributes:
       label: Page or type
       description: The URL of the page, or the fully qualified type whose JavaDoc is at fault.
-      placeholder: "https://software.splatgames.de/docs/aether-weaver/latest/selectors.html"
+      placeholder: "https://docs.splatgames.de/user/aether/weaver/selectors.html"
     validations:
       required: true
 
