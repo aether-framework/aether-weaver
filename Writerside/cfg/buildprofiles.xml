@@ -18,6 +18,7 @@
         <resizable-sidebar>true</resizable-sidebar>
 
         <offline-docs>true</offline-docs>
+        <feedback-widget>false</feedback-widget>
         <include-in-head>head.html</include-in-head>
 
         <external-links-in-new-tab>true</external-links-in-new-tab>
@@ -30,11 +31,6 @@
         <showDownloadButton>true</showDownloadButton>
         <download-title>Get the artefacts</download-title>
         <download-page>https://central.sonatype.com/search?q=g:de.splatgames.aether.weaver</download-page>
-
-        <custom-banner label="Release" bg-theme="purple" date="2026-12-31"
-                       link="https://github.com/aether-framework/aether-weaver/releases">
-            Aether Weaver is on Maven Central
-        </custom-banner>
     </variables>
 
     <shortcuts>
