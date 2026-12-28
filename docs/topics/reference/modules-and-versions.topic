@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="modules-and-versions" title="Modules and versions">
+    <link-summary id="summary">Every artifact of Aether Weaver, the scope to use it in, what it brings onto the class path, and the versions of Java, Maven, and JUnit.</link-summary>
+    <web-summary rel="summary"/>
+    <p>A project that declares weaves needs <code>%api-module%</code> and <code>%processor%</code>, and each driver
+        adds one artifact. All artifacts have the group <code>%group%</code> and the version %version%.</p>
+    <chapter title="Artifacts" id="artifacts">
+        <p>Add an artifact when you do what the second column says, in the scope of the third:</p>
+        <table>
+            <tr><td>Artifact</td><td>For</td><td>Maven scope</td></tr>
+            <tr><td><code>%bom%</code></td><td>One version for the six library modules</td><td><code>import</code></td></tr>
+            <tr><td><code>%api-module%</code></td><td>Annotations, callbacks, selectors, diagnostic codes, and the interfaces for plugins</td><td><code>compile</code></td></tr>
+            <tr><td><code>%processor%</code></td><td>Checks weaves while <code>javac</code> runs and writes the manifest</td><td><code>provided</code></td></tr>
+            <tr><td><code>%maven-plugin%</code></td><td>The goals <code>weave</code>, <code>weave-tests</code>, <code>stubs</code>, and <code>audit</code></td><td>a <code>plugin</code> with its own version</td></tr>
+            <tr><td><code>%agent%</code></td><td>The Java agent, for <code>-javaagent</code> and attaching</td><td><code>runtime</code></td></tr>
+            <tr><td><code>%runtime%</code></td><td>The weaving class loader, the search for manifests, and the configuration</td><td><code>compile</code></td></tr>
+            <tr><td><code>%engine%</code></td><td>The class <code>Weaver</code>, which turns class bytes into woven bytes</td><td>comes with each driver</td></tr>
+            <tr><td><code>%testkit%</code></td><td>Weaving in memory and assertions about the result, in JUnit</td><td><code>test</code></td></tr>
+        </table>
+        <p>With Gradle, the processor goes into <code>annotationProcessor</code>, together with the BOM, and the
+            others into the configuration that matches the Maven scope. Gradle has no plugin of Aether Weaver.
+            <a href="install.topic">Add Aether Weaver to a project</a> has the blocks for both.</p>
+        <p>The modules are released together. Do not mix versions. The Maven plugin is not in the BOM, so give it the
+            same version as the BOM.</p>
+    </chapter>
+    <chapter title="What an artifact brings along" id="dependencies">
+        <p>These dependencies arrive with an artifact, so your build does not name them:</p>
+        <table>
+            <tr><td>Artifact</td><td>Own modules</td><td>Other libraries</td></tr>
+            <tr><td><code>%api-module%</code></td><td>none</td><td>none</td></tr>
+            <tr><td><code>%engine%</code></td><td>API</td><td>none</td></tr>
+            <tr><td><code>%runtime%</code></td><td>engine, API</td><td>none</td></tr>
+            <tr><td><code>%agent%</code></td><td>runtime, engine, API</td><td>none</td></tr>
+            <tr><td><code>%processor%</code></td><td>engine, API</td><td>none</td></tr>
+            <tr><td><code>%testkit%</code></td><td>engine, API</td><td>none; bring JUnit Jupiter</td></tr>
+            <tr><td><code>%maven-plugin%</code></td><td>engine, API</td><td>the Maven API, which Maven provides</td></tr>
+        </table>
+        <p>The JetBrains annotations that the library compiles against have the scope <code>provided</code> and do
+            not reach your class path. In the scope <code>provided</code>, the processor brings the engine and the API
+            onto the compile class path only.</p>
+        <p>The agent jar holds the agent and nothing else, and its manifest names no class path. Start the JVM with
+            the runtime, the engine, and the API on its class path, as the dependencies of the agent are.</p>
+    </chapter>
+    <chapter title="Supported versions" id="versions">
+        <p>The library is built and tested with these versions:</p>
+        <table>
+            <tr><td>Software</td><td>Version</td></tr>
+            <tr><td>Java, to compile and run every artifact</td><td>%java% or later</td></tr>
+            <tr><td>Maven, for the Maven plugin</td><td>%maven% or later</td></tr>
+            <tr><td>JUnit Jupiter, for the testkit</td><td>5, built with %junit%</td></tr>
+            <tr><td>Maven Compiler Plugin, in the samples</td><td>%compiler-plugin%</td></tr>
+        </table>
+        <p>The artifacts are compiled for Java %java% and are built on the Class-File API of the JDK. The Maven plugin
+            declares Maven %maven% as a prerequisite, so an older Maven refuses it. The testkit compiles against JUnit
+            Jupiter with the scope <code>provided</code>, so the JUnit version of your tests decides.</p>
+    </chapter>
+    <chapter title="Module names" id="module-names">
+        <p>The library has no <code>module-info.java</code>. Each jar names a module for the module path in its
+            manifest:</p>
+        <table>
+            <tr><td>Artifact</td><td>Automatic-Module-Name</td></tr>
+            <tr><td><code>%api-module%</code></td><td><code>de.splatgames.aether.weaver.api</code></td></tr>
+            <tr><td><code>%engine%</code></td><td><code>de.splatgames.aether.weaver.engine</code></td></tr>
+            <tr><td><code>%runtime%</code></td><td><code>de.splatgames.aether.weaver.runtime</code></td></tr>
+            <tr><td><code>%agent%</code></td><td><code>de.splatgames.aether.weaver.agent</code></td></tr>
+            <tr><td><code>%processor%</code></td><td><code>de.splatgames.aether.weaver.processor</code></td></tr>
+            <tr><td><code>%testkit%</code></td><td><code>de.splatgames.aether.weaver.testkit</code></td></tr>
+            <tr><td><code>%maven-plugin%</code></td><td><code>de.splatgames.aether.weaver.maven</code></td></tr>
+        </table>
+        <p>The packages of each jar start with its module name. Do not use packages with <code>internal</code> in
+            their name, such as <code>de.splatgames.aether.weaver.engine.internal.transform</code>.</p>
+    </chapter>
+    <chapter title="Parts that are not on Maven Central" id="not-published">
+        <p>The repository holds three more parts, and none of them is a dependency for your project:</p>
+        <deflist type="medium">
+            <def title="aether-weaver-tests" id="aether-weaver-tests">
+                <p>The tests across modules, such as the test that compares the bytes of three drivers. The release
+                    leaves it out.</p>
+            </def>
+            <def title="aether-weaver-examples" id="aether-weaver-examples">
+                <p>The samples of these pages and the tests that run them. The release leaves it out.</p>
+            </def>
+            <def title="aether-weaver-ide" id="aether-weaver-ide">
+                <p>The IntelliJ plugin, a Gradle build of its own outside the Maven build. It needs IntelliJ IDEA
+                    2026.2 or later.</p>
+            </def>
+        </deflist>
+    </chapter>
+    <chapter title="Signatures and support" id="signatures">
+        <p>Every file of a release on Maven Central has a signature beside it that ends in <code>.asc</code>. Import
+            the file <path>KEYS</path> from the root of the repository into GnuPG, then check a download:</p>
+        <code-block lang="shell" ignore-vars="false">gpg --verify %api-module%-%version%.jar.asc %api-module%-%version%.jar</code-block>
+        <p>The fingerprint of the key is <code>C6BE 25BF 2A46 39A6 7A49 1EBD 37B5 9B93 DC75 6EE8</code>.</p>
+        <p>Security fixes are made for the latest minor version only, so update before you report a problem. Report a
+            weakness privately, as the file <path>SECURITY.md</path> in the repository describes, and never in a
+            public issue.</p>
+    </chapter>
+    <seealso>
+        <category ref="reference">
+            <a href="packages-for-imports.topic"/>
+            <a href="maven-goals-and-parameters.topic"/>
+        </category>
+    </seealso>
+</topic>
