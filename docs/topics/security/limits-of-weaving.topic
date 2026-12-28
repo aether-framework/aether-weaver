@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="limits-of-weaving" title="Limits of weaving">
+    <link-summary id="summary">What a weave cannot change in its target, which diagnostic code reports each limit, and when you see it.</link-summary>
+    <web-summary rel="summary"/>
+
+    <p>A weave adds code and members to a class, but it cannot change what the class is. It cannot add an interface, bring a
+        constructor, or give a loaded class new members. Each limit has a <tooltip term="diagnostic code">diagnostic code</tooltip>, and the table
+        says when it appears:</p>
+    <table>
+        <tr><td>Limit</td><td>Code</td><td>Reported</td></tr>
+        <tr><td>A weave cannot add an interface to its target</td><td><a href="diagnostic-codes.topic" anchor="aw1084">AW1084</a></td><td>while <code>javac</code> runs</td></tr>
+        <tr><td>A weave cannot declare a constructor</td><td><a href="diagnostic-codes.topic" anchor="aw1081">AW1081</a></td><td>while <code>javac</code> runs</td></tr>
+        <tr><td>A weave cannot be generic</td><td><a href="diagnostic-codes.topic" anchor="aw1007">AW1007</a></td><td>while <code>javac</code> runs</td></tr>
+        <tr><td>A weave cannot have a static initializer</td><td><a href="diagnostic-codes.topic" anchor="aw1082">AW1082</a></td><td>when a driver reads the weave</td></tr>
+        <tr><td>A loaded class cannot gain members</td><td><a href="diagnostic-codes.topic" anchor="aw2101">AW2101</a></td><td>when the agent attaches to a running JVM</td></tr>
+        <tr><td>A lambda or a method reference is no call for <code>INVOKE</code></td><td><a href="diagnostic-codes.topic" anchor="aw1103">AW1103</a></td><td>when the target is woven, as a note</td></tr>
+        <tr><td>A method holds at most 65535 bytes of code</td><td><a href="diagnostic-codes.topic" anchor="aw4003">AW4003</a></td><td>when the target is woven</td></tr>
+    </table>
+    <p>A class that never passes through a driver is never woven, whatever the weave says. The goal <code>weave</code> sees only the
+        class files of your build. The agent sees a class when it loads, or when a late attach weaves it again.</p>
+
+    <chapter title="The shape of a weave" id="the-shape-of-a-weave">
+        <p>An instance weave is copied into its target, member by member. Whatever cannot be copied into a class that already exists
+            is refused:</p>
+        <deflist type="medium">
+            <def title="No interface" id="no-interface">
+                <p>A weave that implements an interface is refused, because the interface would not reach the target. Callers that need
+                    the target as an interface type get no help from a weave.</p>
+            </def>
+            <def title="No constructor" id="no-constructor">
+                <p>The target has its own constructors. To set up state for each instance, inject at <code>Point.HEAD</code> of the
+                    target constructor, which runs once per instance.</p>
+            </def>
+            <def title="No type parameters" id="no-type-parameters">
+                <p>A type variable of the weave would have nothing to bind to in the target. A handler takes the erased type instead.</p>
+            </def>
+        </deflist>
+        <p>The annotation processor reports these three, so the compilation fails. The engine checks them again when it reads a weave
+            that was compiled without the processor.</p>
+    </chapter>
+
+    <chapter title="No static initializer" id="no-static-initializer">
+        <p>A weave that counts calls in a static field looks harmless:</p>
+        <code-block lang="java" src="samples/limits/CheckoutCounter.java.sample"/>
+        <p>The initializer of <code>CALLS</code> compiles into a static initializer of the weave, and the engine cannot merge one into
+            a target that has its own. The annotation processor does not check this, so <code>javac</code> succeeds. The engine refuses
+            the weave when a driver reads it. In a test, <code>Weaving.of</code> throws:</p>
+        <code-block lang="plain text" src="samples/limits/static-initializer.txt"/>
+        <p>The weave is dropped, so <code>Checkout</code> stays unwoven. Keep the counter in an ordinary class instead:</p>
+        <code-block lang="java" src="regions/limits-of-weaving-call-count.java"/>
+        <p>The handler calls it, and the weave itself has no static state:</p>
+        <code-block lang="java" src="regions/limits-of-weaving-calls-weave.java"/>
+        <p>In the test, two calls of <code>total()</code> on the woven class raise <code>CallCount.totals()</code> by two.</p>
+    </chapter>
+
+    <chapter title="Classes that are already loaded" id="classes-that-are-already-loaded">
+        <p>The JVM can change the code of a loaded class, but not the set of its fields and methods. An agent that attaches late therefore
+            applies a weave to a loaded class only if the weave adds nothing to it.</p>
+        <p>An instance weave with handlers always adds members, because its handlers become methods of the target. So does a weave
+            with <code>@Unique</code> fields, accessors, or invokers. For such a weave, the agent reports <code>AW2101</code> for the
+            targets that are already loaded and leaves them unwoven. Targets that load later are woven in full.</p>
+        <p>A static weave keeps its handlers in its own class, so the agent can apply it to loaded classes. To weave every class in
+            full, start the JVM with <code>-javaagent</code> or weave at build time.</p>
+    </chapter>
+
+    <chapter title="Calls the engine does not see" id="calls-the-engine-does-not-see">
+        <p>A lambda, a method reference, and string concatenation compile to <code>invokedynamic</code>. The JVM calls the method
+            behind them, so the method that contains them makes no ordinary call. An <code>INVOKE</code> point matches ordinary calls
+            only.</p>
+        <p>If a selector also names a method reached this way, the engine adds the note <code>AW1103</code>. It lists what it skipped
+            and says whether any ordinary call matched. Inject into the method behind the lambda directly.</p>
+    </chapter>
+
+    <chapter title="Size and class file versions" id="size-and-class-file-versions">
+        <p>The class file format caps the code of one method at 65535 bytes. Injections can push a method that was close to the
+            limit across it. The engine then reports <code>AW4003</code> and leaves the whole class unwoven. Only the calls count,
+            not the bodies of the handlers, so fewer injection points in that method help.</p>
+        <p>Two kinds of class files are never woven. A class file older than major version 50 is refused by the
+            <a href="what-the-weave-policy-refuses.topic">weave policy</a> with <code>AW2003</code>. A class compiled with preview
+            features of another Java release is skipped with <a href="diagnostic-codes.topic" anchor="aw2004">AW2004</a>, because only
+            that release could load the result.</p>
+    </chapter>
+
+    <chapter title="The weaving class loader and an AOT cache" id="aot-cache">
+        <p>A JVM started with <code>-XX:AOTCache</code>, <code>-XX:AOTCacheOutput</code>, or <code>-XX:AOTConfiguration</code> loads
+            cached classes early. A target that the parent of a weaving class loader also sees can then load unwoven
+            from the parent first. The weaving class loader warns with <a href="diagnostic-codes.topic" anchor="aw2401">AW2401</a>
+            once when it is created, unless <code>-XX:AOTMode=off</code> is also set. Weave at build time, and the cache holds the woven
+            classes.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="concepts">
+            <a href="how-a-weave-becomes-part-of-its-target.topic"/>
+            <a href="choose-when-to-weave.topic"/>
+        </category>
+        <category ref="tasks">
+            <a href="attach-the-agent-to-a-running-jvm.topic"/>
+        </category>
+    </seealso>
+</topic>
