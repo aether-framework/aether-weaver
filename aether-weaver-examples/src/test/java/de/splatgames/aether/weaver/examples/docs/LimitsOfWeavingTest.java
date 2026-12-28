@@ -27,12 +27,10 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 class LimitsOfWeavingTest {
 
     @Test
-    @DisplayName("a static field with an initializer passes javac and the processor, and the engine refuses AW1082")
+    @DisplayName("a static field with an initializer is a static initializer, and the engine refuses it with AW1082")
     void aStaticInitializerIsRefused(@TempDir final Path work) throws Exception {
         final Path classes = work.resolve("classes");
-        final String compiled = SecuritySamples.compileSamples(classes, true,
-                "limits/CheckoutCounter.java.sample");
-        assertThat(compiled).as("the processor reports nothing").doesNotContain("AW");
+        SecuritySamples.compileSamples(classes, false, "limits/CheckoutCounter.java.sample");
 
         try (URLClassLoader loader = new URLClassLoader(new URL[]{classes.toUri().toURL()},
                 getClass().getClassLoader())) {

@@ -86,9 +86,8 @@
                 <code>IllegalArgumentException</code> when you build the policy.</li>
             <li>The rules for weaves, Aether Weaver, old class files, and signed jars apply unchanged.</li>
         </list>
-        <p>The drivers always use the standard policy. The configuration key <code>aether.weaver.policy.allowPackage</code> is
-            read, but no driver passes it to the policy, so a class of <code>javax.swing</code> is still refused with
-            <code>AW3001</code>. The key only adds <code>POLICY RELAXED</code> to the summary that the agent prints. Building your own <code>Weaver</code> is the subject of
+        <p>The drivers use the standard policy, and the configuration key <code>aether.weaver.policy.allowPackage</code> has no
+            effect in them, as the security policy of the repository states. Building your own <code>Weaver</code> is the subject of
             <a href="weave-bytes-from-your-own-code.topic">weaving bytes from your own code</a>.</p>
     </chapter>
 

@@ -28,8 +28,8 @@
             <tr><td><code>weave[NAME].priority</code></td><td>an integer</td><td>none</td><td>no driver</td></tr>
             <tr><td><code>injector[NAME].enabled</code></td><td><code>true</code>, <code>false</code></td><td>none</td><td>no driver</td></tr>
         </table>
-        <p>Both means the agent and the weaving class loader. A key that no driver acts on is read and merged, but nothing is woven
-            differently. The agent still shows <code>phase</code> and <code>POLICY RELAXED</code> in its summary line.</p>
+        <p>Both means the agent and the weaving class loader. A key that no driver acts on is read and merged, and has no effect in
+            the shipped drivers.</p>
     </chapter>
 
     <chapter title="What each key does" id="what-each-key-does">
@@ -67,8 +67,8 @@
             </def>
             <def id="allow-package">
                 <title><code>policy.allowPackage</code></title>
-                <p>Reopens nothing: every driver uses the standard <a href="what-the-weave-policy-refuses.topic">weave policy</a>,
-                    which refuses <code>javax.*</code> and the other JDK packages.</p>
+                <p>Has no effect in the shipped drivers. A JDK package is reopened only by a policy that you build in code, as
+                    <a href="what-the-weave-policy-refuses.topic">the weave policy</a> shows.</p>
             </def>
         </deflist>
         <p>No key configures plugins. <code>aether.weaver.plugins.allow</code> is reported as an unknown key.</p>
@@ -98,7 +98,6 @@
             <tr><td><code>tags.include</code>, <code>tags.exclude</code></td><td>both form one filter, and a later source replaces it whole</td></tr>
             <tr><td><code>weave[NAME]</code> settings</td><td>each setting of each weave merges on its own</td></tr>
             <tr><td><code>policy.allowSigned</code></td><td><code>true</code> in any source wins; <code>false</code> never takes it back</td></tr>
-            <tr><td><code>policy.allowPackage</code></td><td>the packages of all sources add up</td></tr>
             <tr><td><code>dump</code></td><td><code>off</code> sets nothing, so the earlier directory stays</td></tr>
         </table>
         <p>With <code>-Daether.weaver.verification=off</code> and the agent argument <code>verification=report</code>, the summary of

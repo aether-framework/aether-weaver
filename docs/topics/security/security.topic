@@ -12,7 +12,7 @@
             <a href="who-can-change-your-classes.topic" type="key"
                summary="Find out which jars can weave your classes at load time, and how to tell afterwards.">Who can change your classes</a>
             <a href="what-the-weave-policy-refuses.topic" type="check-list"
-               summary="Every package and class that stays unwoven, with its code and the switch that reopens it.">What the weave policy refuses</a>
+               summary="Every class the engine refuses to weave, its code, and the few that your own code can reopen.">What the weave policy refuses</a>
         </spotlight>
         <primary>
             <title>Before you write a weave</title>

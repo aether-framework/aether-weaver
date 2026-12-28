@@ -31,23 +31,23 @@
                     the target as an interface type get no help from a weave.</p>
             </def>
             <def title="No constructor" id="no-constructor">
-                <p>The target has its own constructors. To set up state for each instance, inject at <code>Point.HEAD</code> of the
-                    target constructor, which runs once per instance.</p>
+                <p>The target has its own constructors, and two constructors cannot be merged into one. A field that the weave adds
+                    starts with its default value.</p>
             </def>
             <def title="No type parameters" id="no-type-parameters">
                 <p>A type variable of the weave would have nothing to bind to in the target. A handler takes the erased type instead.</p>
             </def>
         </deflist>
-        <p>The annotation processor reports these three, so the compilation fails. The engine checks them again when it reads a weave
-            that was compiled without the processor.</p>
+        <p>The annotation processor reports these three, so the compilation fails. The engine checks them again when it reads a
+            weave.</p>
     </chapter>
 
     <chapter title="No static initializer" id="no-static-initializer">
         <p>A weave that counts calls in a static field looks harmless:</p>
         <code-block lang="java" src="samples/limits/CheckoutCounter.java.sample"/>
         <p>The initializer of <code>CALLS</code> compiles into a static initializer of the weave, and the engine cannot merge one into
-            a target that has its own. The annotation processor does not check this, so <code>javac</code> succeeds. The engine refuses
-            the weave when a driver reads it. In a test, <code>Weaving.of</code> throws:</p>
+            a target that has its own. The engine refuses the weave with <code>AW1082</code> when a driver
+            reads it. In a test, <code>Weaving.of</code> throws:</p>
         <code-block lang="plain text" src="samples/limits/static-initializer.txt"/>
         <p>The weave is dropped, so <code>Checkout</code> stays unwoven. Keep the counter in an ordinary class instead:</p>
         <code-block lang="java" src="regions/limits-of-weaving-call-count.java"/>
