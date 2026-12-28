@@ -1,0 +1,16 @@
+package com.example.redirect;
+
+import de.splatgames.aether.weaver.api.At;
+import de.splatgames.aether.weaver.api.Point;
+import de.splatgames.aether.weaver.api.Redirect;
+import de.splatgames.aether.weaver.api.Weave;
+
+@Weave(Checkout.class)
+public final class FixedPricesWrongShape {
+
+    @Redirect(method = "total(Cart)",
+              at = @At(value = Point.INVOKE, target = "PriceList.priceOf"))
+    private static int fixedPrice(String item) {
+        return 200;
+    }
+}

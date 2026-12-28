@@ -1,0 +1,6 @@
+== FixedPricesWrongShape (weave)
+AW1040 com.example.redirect.FixedPricesWrongShape.fixedPrice(Ljava/lang/String;)I does not fit total(Cart)
+    the operation it replaces supplies 2 values, and the handler declares only 1 parameters before its captures
+    handler: (String)int
+    target:  (Cart)Receipt
+  remedy: a handler's parameters must be a PREFIX of the target's — take the first n, in order, or take none. A parameter has no identity in a compiled method beyond its position, so there is nothing to name a subset with

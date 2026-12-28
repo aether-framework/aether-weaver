@@ -1,0 +1,3 @@
+price list asked for apple
+price list asked for bread
+Receipt[customer=Ada, cents=250]

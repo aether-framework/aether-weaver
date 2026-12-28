@@ -1,0 +1,4 @@
+discount of 100 ignored
+price list asked for apple
+price list asked for bread
+Receipt[customer=ADA, cents=350]
