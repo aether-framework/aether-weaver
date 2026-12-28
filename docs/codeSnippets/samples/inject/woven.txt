@@ -1,0 +1,7 @@
+total() starts for Ada
+total() returns
+total() returns at its last return
+1250
+total() starts for Bob
+total() returns
+0

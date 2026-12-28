@@ -1,0 +1,4 @@
+AW1043 com.example.inject.LogRefunds.returns()V matched 0 positions in refund(Cart), and requires at least 1
+    injection: com.example.inject.LogRefunds.returns()V#inject
+    point: RETURN
+  remedy: the point's own diagnostic above lists what was found instead. If the target legitimately varies — two library versions, say — declare @Group(name = "…", min = 1) across the alternatives instead of requiring each one

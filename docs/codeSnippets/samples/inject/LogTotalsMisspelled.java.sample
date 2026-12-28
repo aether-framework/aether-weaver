@@ -1,0 +1,15 @@
+package com.example.inject;
+
+import de.splatgames.aether.weaver.api.At;
+import de.splatgames.aether.weaver.api.Inject;
+import de.splatgames.aether.weaver.api.Point;
+import de.splatgames.aether.weaver.api.Weave;
+
+@Weave(Checkout.class)
+public final class LogTotalsMisspelled {
+
+    @Inject(method = "totals(Cart)", at = @At(Point.HEAD))
+    private void starts(Cart cart) {
+        System.out.println("total() starts for " + cart.customer());
+    }
+}
