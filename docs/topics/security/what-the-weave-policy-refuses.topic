@@ -58,13 +58,11 @@
     </chapter>
 
     <chapter title="Signed jars depend on the driver" id="signed-jars-depend-on-the-driver">
-        <p>The engine cannot tell from the bytes of a class whether they came from a signed jar. The policy rule for signed jars
-            therefore never applies by itself, and each driver decides:</p>
+        <p>Whether a class comes from a signed jar is known to the driver that reads the jar. These drivers refuse such a class:</p>
         <table>
             <tr><td>Driver</td><td>Refuses with <code>AW3002</code></td><td>Allow it with</td></tr>
             <tr><td>Goal <code>weave</code></td><td>a signed dependency jar as a whole, with <code>weaveDependencies</code> on</td><td><code>allowSigned</code>, property <code>aether.weaver.allowSigned</code></td></tr>
             <tr><td>Weaving class loader</td><td>every class it defines from a signed jar</td><td><code>aether.weaver.policy.allowSigned=true</code></td></tr>
-            <tr><td>Java agent</td><td>nothing; it weaves signed classes</td><td>no setting needed</td></tr>
         </table>
         <p>The goal refuses a signed jar even when no weave targets one of its classes, and with the default
             <code>failOnError</code> that error fails the build. With <code>allowSigned</code>, the goal weaves the jar and warns with

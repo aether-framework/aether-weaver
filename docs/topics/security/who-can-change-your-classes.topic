@@ -68,16 +68,14 @@
 
     <chapter title="Signed jars" id="signed-jars">
         <p>A signature covers the bytes that the signer saw. Weaving a class of a signed jar produces bytes that the signature does not
-            describe, while tools still report the jar as signed. The drivers treat such a class differently:</p>
+            describe, while tools still report the jar as signed. Two drivers refuse such a class:</p>
         <table>
             <tr><td>Driver</td><td>A target from a signed jar</td></tr>
             <tr><td>Goal <code>weave</code> with <code>weaveDependencies</code></td><td>refused with <a href="diagnostic-codes.topic" anchor="aw3002">AW3002</a>; with <code>allowSigned</code>, woven with the warning <code>AW3020</code></td></tr>
             <tr><td>Weaving class loader</td><td>defined unwoven with <code>AW3002</code>, or woven with <code>aether.weaver.policy.allowSigned=true</code></td></tr>
-            <tr><td>Java agent</td><td>woven, without a diagnostic</td></tr>
         </table>
         <p>The goal refuses a signed jar as a whole, whether or not a weave targets one of its classes. The weaving class loader reports
-            <code>AW3002</code> for every class it defines from a signed jar. The agent never reads the signature of the jar that a
-            class comes from.</p>
+            <code>AW3002</code> for every class it defines from a signed jar.</p>
         <p>Discovery does not check whether the jar that carries a weave is signed. Signing your weave jar proves its origin to
             a person who verifies the jar, not to Aether Weaver.</p>
     </chapter>

@@ -63,8 +63,7 @@
             </def>
             <def id="allow-signed">
                 <title><code>policy.allowSigned</code></title>
-                <p>Lets the weaving class loader weave classes of signed jars, without a diagnostic. The agent weaves them in any
-                    case.</p>
+                <p>Lets the weaving class loader weave classes of signed jars, without a diagnostic.</p>
             </def>
             <def id="allow-package">
                 <title><code>policy.allowPackage</code></title>
