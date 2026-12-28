@@ -84,6 +84,12 @@
             <version>${maven.api.version}</version>
             <scope>test</scope>
         </dependency>
+        <!-- Runs the JUnit tests that samples show to readers, so that a page can show what JUnit reports. -->
+        <dependency>
+            <groupId>org.junit.platform</groupId>
+            <artifactId>junit-platform-launcher</artifactId>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>org.jetbrains</groupId>
             <artifactId>annotations</artifactId>

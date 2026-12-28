@@ -1,0 +1,4 @@
+FAILED auditsEveryTotal(Weaving)
+
+auditsEveryTotal(Weaving):
+a Weaving parameter needs an @Weaves declaration on the test method, its class, or an enclosing class; without one the weaver would plan nothing and every assertion about nothing having been applied would pass

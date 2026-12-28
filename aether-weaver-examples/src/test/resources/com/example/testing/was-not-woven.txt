@@ -1,0 +1,1 @@
+[com.example.testing.Cart] nothing was woven into com.example.testing.Cart, so every assertion after this one would be about the original class
