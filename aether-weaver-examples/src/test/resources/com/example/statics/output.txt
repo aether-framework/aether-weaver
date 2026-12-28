@@ -1,0 +1,4 @@
+total(500), call 1
+5 EUR
+total(500), call 2
+5 EUR

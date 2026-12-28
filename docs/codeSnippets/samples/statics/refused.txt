@@ -1,0 +1,8 @@
+error: AW1090 @Shadow member 'currency' in com.example.statics.CheckoutTrace belongs to a static weave, which is never merged into its target, so there is nothing for the declaration to bind to
+    remedy: declare the weave @Weave(kind = Kind.INSTANCE) if it is meant to be merged, or reach the target's state through the handler's parameters instead
+error: AW1091 @Unique member 'calls' in com.example.statics.CheckoutTrace belongs to a static weave, which is never merged into its target, so there is nothing for the declaration to bind to
+    remedy: declare the weave @Weave(kind = Kind.INSTANCE) if it is meant to be merged, or reach the target's state through the handler's parameters instead
+error: AW1042 the call emitted into com.example.statics.Checkout could not reach com.example.statics.CheckoutTrace#beforeTotal, which is private
+      a static weave is never merged, so the call is an ordinary cross-class invocation subject to ordinary access rules — and the target is in package com.example.statics while the handler is in com.example.statics
+      the class would verify and load; IllegalAccessError arrives at the first execution of the injected call
+    remedy: make the handler and its class public, or declare the weave @Weave(kind = Kind.INSTANCE) so that it moves into the target

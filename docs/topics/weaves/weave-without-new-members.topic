@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="weave-without-new-members" title="Weave without adding members">
+    <link-summary id="summary">Write a static weave whose target calls a static handler and keeps exactly its own fields and methods.</link-summary>
+    <web-summary rel="summary"/>
+
+    <p>Declare the weave with <code>kind = Weave.Kind.STATIC</code> and make every handler <code>public static</code>.
+        The target then calls the weave class and gains no field and no method. <code>Checkout</code> is the class of
+        the library:</p>
+    <code-block lang="java" src="regions/weave-without-new-members-checkout.java"/>
+
+    <p>The weave counts the calls of <code>total(long)</code> in a static field of its own:</p>
+    <code-block lang="java" src="regions/weave-without-new-members-weave.java"/>
+    <p>A <tooltip term="static weave">static weave</tooltip> stays a class of its own. The woven
+        <code>total(long)</code> calls <code>CheckoutTrace.beforeTotal</code> across the class boundary, so the weave
+        class must be on the class path at run time. The handler receives the arguments of the target method, here
+        <code>cents</code>, and no reference to the checkout. State lives in static fields, which all checkouts
+        share.</p>
+
+    <chapter title="Check that the target keeps its members" id="check-the-target">
+        <p>Two calls of <code>total(500)</code> on the woven checkout print this:</p>
+        <code-block lang="plain text" src="samples/statics/output.txt"/>
+        <p>The test of the sample compares the fields and methods of the class file before and after weaving. Both
+            lists are equal: only the body of <code>total(long)</code> changed.</p>
+    </chapter>
+
+    <chapter title="Make the handler reachable" id="access">
+        <p>The injected call is an ordinary call from <code>Checkout</code> to another class, and the usual access rules
+            of the JVM apply. The handler and the weave class must be <code>public</code>, or in the package of the
+            target. A <code>private</code> handler can never be reached.</p>
+        <p>The annotation processor checks this while <code>javac</code> runs and reports
+            <a href="diagnostic-codes.topic" anchor="aw1042">AW1042</a>, as shown in the next chapter.</p>
+    </chapter>
+
+    <chapter title="Leave out what needs a merged weave" id="refused">
+        <p>Nothing of a static weave is copied into the target, so the annotations that bind to the target mean
+            nothing there. This weave declares a shadow, a unique field, and a private handler:</p>
+        <code-block lang="java" src="samples/statics/CheckoutTrace.java.sample" collapsible="true"
+                    collapsed-title="CheckoutTrace.java with three refused declarations"/>
+        <p><code>javac</code> with the processor refuses all three:</p>
+        <code-block lang="plain text" src="samples/statics/refused.txt"/>
+        <p>Each of <a href="diagnostic-codes.topic" anchor="aw1090">AW1090</a>, <code>AW1091</code>, and
+            <code>AW1042</code> fails the compilation on its own. A
+            handler without <code>static</code> fails with <a href="diagnostic-codes.topic" anchor="aw1005">AW1005</a>,
+            because there is no object of the weave to call it on.</p>
+    </chapter>
+
+    <chapter title="Choose the kind of weave" id="choose">
+        <p>Use a static weave when the handler needs nothing but the arguments of the target method. It is also the
+            kind for an agent that you <a href="attach-the-agent-to-a-running-jvm.topic">attach to a running JVM</a>,
+            because a class that is already loaded cannot gain members. When the handler needs a field of the target,
+            write an instance weave and <a href="use-private-members-of-the-target.topic">shadow the field</a>.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="concepts">
+            <a href="how-a-weave-becomes-part-of-its-target.topic"/>
+        </category>
+        <category ref="tasks">
+            <a href="add-fields-and-methods.topic"/>
+        </category>
+    </seealso>
+</topic>
