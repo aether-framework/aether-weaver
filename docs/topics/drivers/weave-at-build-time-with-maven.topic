@@ -56,12 +56,11 @@
     </chapter>
 
     <chapter title="When the goal warns about planned targets" id="planned-targets">
-        <p>The goal warns when a weave names a target that it did not rewrite:</p>
-        <code-block lang="plain text" src="samples/buildtime/second-run.txt"/>
-        <p>Two things cause it. The target is not in <path>target/classes</path>, because it belongs to a jar: then
-            <a href="weave-the-classes-of-a-dependency.topic">weave the classes of the dependency</a>. Or the class files were woven
-            by an earlier build without <code>mvn clean</code>. The goal sees its own plan in them and leaves them alone, so the
-            handler still runs once.</p>
+        <p>The goal warns when a weave names a target that it did not weave in <path>target/classes</path>:</p>
+        <code-block lang="plain text" src="samples/dependency/not-enabled.txt"/>
+        <p>Either an error kept the target unwoven, or the target is not among the class files of the module. An error stands
+            in the log next to the warning. Without one, the target belongs to a jar, such as a library or another module of the
+            build: then <a href="weave-the-classes-of-a-dependency.topic">weave the classes of the dependency</a>.</p>
     </chapter>
 
     <chapter title="Check that the class is woven" id="check-that-the-class-is-woven">
