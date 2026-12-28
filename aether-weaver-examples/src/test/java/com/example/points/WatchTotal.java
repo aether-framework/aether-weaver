@@ -35,7 +35,7 @@ public final class WatchTotal {
     }
 
     @Inject(method = "total(Cart)", at = @At(value = Point.CONSTANT, target = "int:100"))
-    private void beforeCurrency() {
+    private void beforeConstant() {
         System.out.println("  loading the constant 100");
     }
 
