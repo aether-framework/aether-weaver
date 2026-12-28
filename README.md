@@ -320,7 +320,7 @@ That is why the drivers agree. There is nothing per-driver left to disagree abou
 
 | Driver | Artefact | Weaves | Use it when |
 |---|---|---|---|
-| **Maven plugin** | `aether-weaver-maven-plugin` | at `process-classes` | You ship woven classes and want nothing at run time |
+| **Maven plugin** | `aether-weaver-maven-plugin` | at `process-classes` | You ship woven classes and want no weaving at run time |
 | **Java agent** | `aether-weaver-agent` | as classes are defined | You cannot change the build, or the target is not yours |
 | **Weaving class loader** | `aether-weaver-runtime` | inside a running application | You load plugins, mods or extensions yourself |
 | **Testkit** | `aether-weaver-testkit` | in memory, in a JUnit test | You want to assert on the woven class, redefining nothing |
@@ -345,7 +345,7 @@ way.
 | [`aether-weaver-engine`](aether-weaver-engine) | The `byte[]` to `byte[]` engine: parsing, resolution, planning, injection, verification | Transitively, with any driver |
 | [`aether-weaver-processor`](aether-weaver-processor) | JSR 269 processor: compile-time validation and the weave manifest | **Yes** — `provided` |
 | [`aether-weaver-maven-plugin`](aether-weaver-maven-plugin) | Weaves compiled classes at build time. Four goals | **Yes** — as a `<plugin>` |
-| [`aether-weaver-agent`](aether-weaver-agent) | `premain`, `agentmain` and the `ClassFileTransformer` | As a `-javaagent` jar |
+| [`aether-weaver-agent`](aether-weaver-agent) | `premain`, `agentmain` and the `ClassFileTransformer` | As a `-javaagent` jar, with runtime, engine and api on the class path |
 | [`aether-weaver-runtime`](aether-weaver-runtime) | Weaving class loader, weave discovery on the class path, layered configuration | For the class-loader driver |
 | [`aether-weaver-testkit`](aether-weaver-testkit) | JUnit 5 extension, bytecode assertions, in-memory weaving | **Yes** — `test` scope |
 | [`aether-weaver-tests`](aether-weaver-tests) | Cross-module, end-to-end and architecture tests | Never — not published |
