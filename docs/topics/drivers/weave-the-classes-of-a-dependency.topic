@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="weave-the-classes-of-a-dependency" title="Weave the classes of a dependency">
+    <link-summary id="summary">Let the goal weave change a class of a jar you depend on: where the woven copy goes, how to run it, and why a signed jar is refused.</link-summary>
+    <web-summary rel="summary"/>
+
+    <p><code>Checkout</code> comes from the jar <path>shop-1.0.jar</path>, and your module holds the weave for it. Switch on
+        <code>weaveDependencies</code> for the goal <code>weave</code>:</p>
+    <code-block lang="xml" src="regions/weave-the-classes-of-a-dependency-plugin.xml"/>
+    <p>The module needs the annotation processor, as on the page <a href="weave-at-build-time-with-maven.topic">Weave at build
+        time with Maven</a>. The weave names the class of the jar like any other <tooltip term="target">target</tooltip>:</p>
+    <code-block lang="java" src="regions/weave-the-classes-of-a-dependency-weave.java"/>
+
+    <chapter title="Find the woven copy" id="find-the-woven-copy">
+        <p>The goal puts every jar of the project through the same weaves after the module's own classes. The jars stay as they
+            were published. Each class that a weave changed is written to
+            <path>target/aether-weaver/dependencies</path>, at its package path, and the goal says so with
+            <a href="diagnostic-codes.topic" anchor="aw2501">AW2501</a>:</p>
+        <code-block lang="plain text" src="samples/dependency/weave.txt"/>
+        <p>Only changed classes are written. <code>PriceList</code> from the same jar is not copied, so deleting the directory
+            undoes everything. Set <code>dependencyOutputDirectory</code> in the plugin configuration for another directory; it has
+            no property for the command line.</p>
+    </chapter>
+
+    <chapter title="Put the directory before the jar" id="put-the-directory-before-the-jar">
+        <p>The goal puts the directory on no class path. The woven <code>Checkout</code> runs only where the directory comes before
+            <path>shop-1.0.jar</path>, because the JVM takes the first class of a name that it finds:</p>
+        <code-block lang="shell" prompt="$">java -cp target/aether-weaver/dependencies:target/classes:shop-1.0.jar com.example.dependency.Main</code-block>
+        <p>The same class files print different lines, depending only on the order of the entries:</p>
+        <compare type="top-bottom" first-title="Directory after the jar" second-title="Directory before the jar">
+            <code-block lang="plain text" src="samples/dependency/output-unwoven.txt"/>
+            <code-block lang="plain text" src="samples/dependency/output.txt"/>
+        </compare>
+        <p>Do the same wherever your build assembles a class path for tests or for a packed application. On Windows, separate the
+            entries with <code>;</code>.</p>
+    </chapter>
+
+    <chapter title="When the parameter is off" id="when-the-parameter-is-off">
+        <p>Without <code>weaveDependencies</code>, the target of the weave never reaches the engine. The build stays green and
+            warns:</p>
+        <code-block lang="plain text" src="samples/dependency/not-enabled.txt"/>
+        <p><code>Checkout</code> then prints only its total.</p>
+    </chapter>
+
+    <chapter title="Signed jars" id="signed-jars">
+        <p>A jar with a signature in <path>META-INF</path>, a <path>.SF</path> file and its block, is refused as a whole with
+            <a href="diagnostic-codes.topic" anchor="aw3002">AW3002</a>. None of its classes is read. The error fails the
+            build:</p>
+        <code-block lang="plain text" src="samples/dependency/signed.txt"/>
+        <p>With <code>allowSigned</code> set to <code>true</code>, or <code>-Daether.weaver.allowSigned=true</code>, the goal weaves
+            the jar and reports <a href="diagnostic-codes.topic" anchor="aw3020">AW3020</a> instead. The woven copy is no longer
+            covered by the signature, while tools still report the jar as signed.</p>
+        <warning>
+            <p>Set <code>allowSigned</code> only for a jar whose signature nobody checks, and say in the pom why.</p>
+        </warning>
+    </chapter>
+
+    <chapter title="Check the woven dependency" id="check-the-woven-dependency">
+        <p>Run the program with the directory first, as shown. <code>total() was called</code> before the total proves that the
+            woven copy ran. The goal <a href="check-which-classes-of-a-jar-are-woven.topic">audit</a> lists the directory too.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="concepts">
+            <a href="what-the-weave-policy-refuses.topic"/>
+        </category>
+        <category ref="reference">
+            <a href="maven-goals-and-parameters.topic"/>
+        </category>
+    </seealso>
+</topic>

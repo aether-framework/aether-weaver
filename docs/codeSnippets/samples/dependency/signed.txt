@@ -1,0 +1,6 @@
+[WARNING] Aether Weaver: 1 planned target were not found in main classes (0 of 1 woven)
+[ERROR] AW3002 refusing to weave shop-1.0.jar: it comes from a JAR signed by "SHOP"
+    weaving would void that signature's integrity guarantee while tooling continues to report the artefact as signed
+  remedy: if this is intentional, set allowSigned and document the decision — the woven classes will record that the override was used
+[INFO] BUILD FAILURE
+[ERROR] Aether Weaver: 1 error while weaving main classes
