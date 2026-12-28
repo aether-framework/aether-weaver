@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="load-plugins-into-a-weaver" title="Load plugins into a weaver">
+    <link-summary id="summary">Install a plugin into a Weaver directly or through a service file, refuse plugins nobody reviewed, and read why a plugin did not load.</link-summary>
+    <web-summary rel="summary"/>
+
+    <p>Pass the plugin to <code>plugin(...)</code> when you build the <code>Weaver</code>. The weaver then knows every
+        point and injector of the plugin, and <code>explain()</code> lists the plugin by name.</p>
+
+    <p>This method builds a weaver for one weave, with the shop plugin installed:</p>
+    <code-block lang="java" src="regions/extend-load-weaver.java"/>
+    <p>The weaver reads the class file of the weave through its class source, because the woven code calls the handlers
+        of the weave. <code>parse</code> turns that class file into the declaration the builder takes:</p>
+    <code-block lang="java" src="regions/extend-load-parse.java"/>
+    <p>The end of <code>explain()</code> lists the plugins of the weaver:</p>
+    <code-block lang="plain text" src="samples/extend/load-plugins-listed.txt" ignore-vars="false"/>
+
+    <chapter title="Find plugins through a service file" id="find-plugins-through-a-service-file">
+        <p>When the plugin comes in a jar of its own, let the weaver find it. The jar lists the class of the plugin in
+            <path>META-INF/services/de.splatgames.aether.weaver.api.spi.WeaverPlugin</path>:</p>
+        <code-block lang="plain text" src="samples/extend/services/de.splatgames.aether.weaver.api.spi.WeaverPlugin"/>
+        <p><code>discoverPlugins</code> reads these files from the class loader you pass:</p>
+        <code-block lang="java" src="regions/extend-load-discover.java"/>
+        <p>The plugin class needs a public constructor without parameters. A service file that names a class the loader
+            cannot find stops the discovery, and no plugin of that loader loads:</p>
+        <code-block lang="plain text" src="samples/extend/load-missing-provider.txt" ignore-vars="false"/>
+        <p>The shop plugin in the first line of the same file is missing from the list too.</p>
+    </chapter>
+
+    <chapter title="Refuse plugins nobody reviewed" id="refuse-plugins-nobody-reviewed">
+        <p>Discovery loads every plugin that a jar on the class path names.</p>
+        <warning>
+            <p>A plugin runs inside the weaver with the rights of your program, and it writes code into your classes.
+                Load only plugins that you reviewed.</p>
+        </warning>
+        <p>Give the builder a test for the identity of each plugin. A plugin that fails it is not loaded:</p>
+        <code-block lang="java" src="regions/extend-load-permit.java"/>
+        <p>With a service file that also names a tracking plugin, the weaver refuses it with
+            <a href="diagnostic-codes.topic" anchor="aw3119">AW3119</a> and keeps the shop plugin:</p>
+        <code-block lang="plain text" src="samples/extend/load-permit.txt" ignore-vars="false"/>
+        <p>The test reads the identity that the plugin itself returns, so the weaver creates the plugin first. Its
+            constructor runs even when the test refuses it.</p>
+        <p>The remedy names the key <code>aether.weaver.plugins.allow</code>. In a weaver you build, the predicate of
+            <code>permitPlugins</code> is the allowlist, so change the predicate.</p>
+    </chapter>
+
+    <chapter title="Read why a plugin did not load" id="read-why-a-plugin-did-not-load">
+        <p>The weaver checks each plugin when you call <code>build()</code>. A plugin it refuses is left out with its
+            own diagnostic code, and every other plugin still loads. This weaver got five broken plugins next to the shop
+            plugin:</p>
+        <code-block lang="plain text" src="samples/extend/load-bad-plugins.txt" ignore-vars="false" collapsible="true"
+                    collapsed-title="Diagnostics of five refused plugins"/>
+        <p>Each code names one reason:</p>
+        <table>
+            <tr><td>Code</td><td>The plugin</td></tr>
+            <tr><td><a href="diagnostic-codes.topic" anchor="aw3101">AW3101</a></td><td>claims the empty namespace of
+                the built-in points</td></tr>
+            <tr><td><a href="diagnostic-codes.topic" anchor="aw3111">AW3111</a></td><td>claims a namespace that an
+                earlier plugin owns</td></tr>
+            <tr><td><a href="diagnostic-codes.topic" anchor="aw3112">AW3112</a></td><td>was built for a newer API
+                level than the engine has</td></tr>
+            <tr><td><code>AW3115</code></td><td>threw an exception in <code>contribute</code></td></tr>
+            <tr><td><code>AW3119</code></td><td>fails the test of <code>permitPlugins</code></td></tr>
+        </table>
+        <p>A plugin that throws is left out entirely. Report a problem through the diagnostics of the context instead,
+            as the remedy says.</p>
+    </chapter>
+
+    <chapter title="Check which plugins the weaver loaded" id="check-which-plugins-the-weaver-loaded">
+        <p>Print <code>explain()</code> after <code>build()</code>. Every loaded plugin stands under
+            <code>plugins:</code> with its name, namespace, and version. A plugin missing there contributes nothing, and
+            a diagnostic printed during <code>build()</code> says why.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="tasks">
+            <a href="weave-bytes-from-your-own-code.topic"/>
+        </category>
+    </seealso>
+</topic>

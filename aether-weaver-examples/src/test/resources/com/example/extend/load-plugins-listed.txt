@@ -1,0 +1,3 @@
+plugins:
+  Aether Weaver (%version%)
+  Shop Weaving (shop 1.0.0)

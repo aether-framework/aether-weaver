@@ -1,0 +1,5 @@
+AW3114 a plugin service declaration could not be read
+    java.util.ServiceConfigurationError: de.splatgames.aether.weaver.api.spi.WeaverPlugin: Provider com.example.extend.MissingPlugin not found
+  remedy: check every META-INF/services/de.splatgames.aether.weaver.api.spi.WeaverPlugin on the classpath: each line must name a public class with a public no-argument constructor that implements WeaverPlugin
+plugins:
+  Aether Weaver (%version%)

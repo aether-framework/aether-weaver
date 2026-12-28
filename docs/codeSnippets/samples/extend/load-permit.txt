@@ -1,0 +1,6 @@
+AW3119 Tracking Plugin (tracking 1.0.0) was discovered but is not permitted
+    provider: com.example.extend.bad.TrackingPlugin
+  remedy: add 'tracking' to aether.weaver.plugins.allow, or remove the jar from the classpath — a plugin runs with full privileges, so refusing an unreviewed one is the safe default
+plugins:
+  Aether Weaver (%version%)
+  Shop Weaving (shop 1.0.0)
