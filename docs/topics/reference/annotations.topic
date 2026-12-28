@@ -51,7 +51,7 @@
             <tr><td><code>allow</code></td><td><code>0</code>, no maximum</td><td>the most positions</td><td>too many: <a href="diagnostic-codes.topic" anchor="aw1044">AW1044</a></td></tr>
             <tr><td><code>group</code></td><td><code>""</code></td><td>joins a <code>@Group</code>; the group's bounds replace <code>require</code> and <code>allow</code></td><td>see <code>@Group</code></td></tr>
         </table>
-        <p>An <code>allow</code> smaller than <code>require</code> is refused when the weave class is read. The annotation processor reads an omitted <code>require</code> as 0. <code>RETURN</code> in a method that only throws therefore fails only when the engine weaves. Points and slices are listed in <a href="injection-points.topic">Injection points</a>.</p>
+        <p>An omitted <code>require</code> counts as 1, so a declaration that matches nothing is an error. Only a written <code>require = 0</code> makes it optional. An <code>allow</code> smaller than <code>require</code> is refused when the weave class is read. Points and slices are listed in <a href="injection-points.topic">Injection points</a>.</p>
     </chapter>
 
     <chapter id="group">

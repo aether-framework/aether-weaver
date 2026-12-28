@@ -47,7 +47,7 @@
             <tr><td><code>shift</code></td><td><code>NONE</code></td><td><code>BEFORE</code> one code element back, <code>AFTER</code> one forward, <code>BY</code> uses <code>by</code></td><td>on <code>HEAD</code>: <a href="diagnostic-codes.topic" anchor="aw1102">AW1102</a></td></tr>
             <tr><td><code>by</code></td><td><code>0</code></td><td>code elements to move with <code>Shift.BY</code>; labels and line numbers count</td><td>more than 4: warning <a href="diagnostic-codes.topic" anchor="aw1112">AW1112</a></td></tr>
         </table>
-        <p>A shift that leaves the method or the slice is <a href="diagnostic-codes.topic" anchor="aw1111">AW1111</a>, and drops every match of that <code>@At</code>. A tested weave shifts <code>INVOKE</code> on <code>PriceList.price</code> by <code>AFTER</code>. The handler then runs where <code>INVOKE_AFTER</code> runs, and its <code>@Result</code> parameter receives the price.</p>
+        <p>A shift that leaves the method or the slice is <a href="diagnostic-codes.topic" anchor="aw1111">AW1111</a>, and drops every match of that <code>@At</code>. <code>INVOKE</code> with <code>shift = AFTER</code> lands where <code>INVOKE_AFTER</code> lands, also for <code>@Result</code>.</p>
     </chapter>
 
     <chapter title="Slices" id="slices">
