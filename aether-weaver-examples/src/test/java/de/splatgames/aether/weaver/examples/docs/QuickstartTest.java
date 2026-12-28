@@ -1,6 +1,7 @@
 package de.splatgames.aether.weaver.examples.docs;
 
 import de.splatgames.aether.weaver.api.manifest.WeaveManifest;
+import de.splatgames.aether.weaver.examples.support.GetStarted;
 import de.splatgames.aether.weaver.examples.support.Samples;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -9,6 +10,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -29,7 +31,13 @@ class QuickstartTest {
         Samples.compile(classes, true, Samples.sources(PACKAGE));
         assertThat(classes.resolve(WeaveManifest.RESOURCE)).as("the processor writes the manifest").exists();
 
-        Samples.weaveAtBuildTime(classes);
+        // The log of the test prints debug lines and the level in lower case. A Maven build hides debug lines by
+        // default and prints the level as [INFO].
+        final String logged = Samples.weaveAtBuildTime(classes).lines()
+                .filter(line -> !line.startsWith("[debug]"))
+                .map(line -> line.replace("[info] ", "[INFO] ") + "\n")
+                .collect(Collectors.joining());
+        assertThat(logged).isEqualTo(Samples.data("quickstart/build-log.txt"));
 
         // Only the class files of the build: nothing of Aether Weaver is on the class path at run time.
         assertThat(Samples.run(List.of(classes), List.of(), PACKAGE + ".Main"))
@@ -43,10 +51,30 @@ class QuickstartTest {
         Samples.compile(classes, false, Samples.sources(PACKAGE));
         assertThat(classes.resolve(WeaveManifest.RESOURCE)).doesNotExist();
 
-        Samples.weaveAtBuildTime(classes);
+        assertThat(Samples.weaveAtBuildTime(classes))
+                .as("the goal prints nothing at the levels a Maven build shows by default")
+                .doesNotContain("[info]")
+                .doesNotContain("[warn")
+                .doesNotContain("[error]");
 
         assertThat(Samples.run(List.of(classes), List.of(), PACKAGE + ".Main"))
                 .isEqualTo(Samples.data("quickstart/output-without-processor.txt"));
+    }
+
+    @Test
+    @DisplayName("compiled as in a fresh project, the processor notes that it cannot check the point yet")
+    void theCompilerPrintsANote(@TempDir final Path work) {
+        assertThat(GetStarted.compileAlone(work.resolve("classes"), Samples.sources(PACKAGE)))
+                .contains("NOTE: AW1200 the class file for com.example.quickstart.Checkout was not readable");
+    }
+
+    @Test
+    @DisplayName("without proc=full, javac 25 runs no processor that it finds on the class path")
+    void withoutProcFullTheProcessorDoesNotRun(@TempDir final Path work) {
+        final Path classes = work.resolve("classes");
+        final String printed = GetStarted.compileWithoutProcOption(classes, Samples.sources(PACKAGE));
+        assertThat(classes.resolve(WeaveManifest.RESOURCE)).as("javac printed: %s", printed).doesNotExist();
+        assertThat(printed).as("javac says nothing about it").isEmpty();
     }
 
     @Test
