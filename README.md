@@ -1,18 +1,25 @@
 <div align="center">
 
-<img src="Writerside/images/aether-weaver-mark.svg" width="88" alt="Aether Weaver">
+<img src="docs/images/logo.svg" width="96" alt="Aether Weaver">
 
 <h1>Aether Weaver</h1>
 
-<p><strong>Bytecode weaving for the JVM, built on the JDK's own Class-File API — and nothing else.</strong></p>
+<p><strong>Bytecode weaving for the JVM, built on the JDK's own Class-File API and nothing else.<br>
+Change what a compiled class does at build time, at load time, or in a test.</strong></p>
 
 <p>
   <a href="https://central.sonatype.com/artifact/de.splatgames.aether.weaver/aether-weaver-api"><img src="https://img.shields.io/maven-central/v/de.splatgames.aether.weaver/aether-weaver-api?label=Maven%20Central&color=7A5CFF" alt="Maven Central"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
   <a href="https://openjdk.org/projects/jdk/25/"><img src="https://img.shields.io/badge/Java-25%2B-orange" alt="Java 25+"></a>
   <a href="https://github.com/aether-framework/aether-weaver/actions/workflows/build.yml"><img src="https://github.com/aether-framework/aether-weaver/actions/workflows/build.yml/badge.svg" alt="Build"></a>
-  <a href="https://github.com/aether-framework/aether-weaver/actions/workflows/codeql.yml"><img src="https://github.com/aether-framework/aether-weaver/actions/workflows/codeql.yml/badge.svg" alt="CodeQL"></a>
-  <a href="https://docs.splatgames.de/user/aether/weaver/home.html"><img src="https://img.shields.io/badge/docs-docs.splatgames.de-7A5CFF" alt="Documentation"></a>
+  <a href="https://docs.splatgames.de/user/aether/weaver"><img src="https://img.shields.io/badge/docs-docs.splatgames.de-7A5CFF" alt="Documentation"></a>
+</p>
+
+<p>
+  <a href="#-quick-start">Quick start</a> ·
+  <a href="https://docs.splatgames.de/user/aether/weaver">Documentation</a> ·
+  <a href="https://docs.splatgames.de/java/aether/weaver">JavaDoc</a> ·
+  <a href="https://github.com/aether-framework/aether-weaver/releases">Releases</a>
 </p>
 
 </div>
@@ -56,8 +63,8 @@ the results — because there is exactly one engine, and a driver only supplies 
 - **🧬 The JDK's own Class-File API, exclusively.** No ASM, no Javassist, no Byte Buddy, no cglib —
   they are *banned dependencies* in every module, tests included, and the build fails if one turns
   up transitively. There is no shaded bytecode library inside this jar to collide with yours.
-- **🪶 Nothing reaches your runtime classpath but Aether Weaver.** The annotations the framework
-  compiles against have CLASS retention and `provided` scope, so nothing of theirs is there at run
+- **🪶 Nothing reaches your runtime classpath but Aether Weaver.** The only third-party library, the
+  JetBrains nullability annotations, has CLASS retention and `provided` scope, so nothing of theirs is there at run
   time either. What the Maven plugin and the testkit compile against — Maven's own API, JUnit —
   your build already has.
 - **🔁 One engine, four drivers.** Build time, load time, in a running application, in a test. Same
@@ -65,8 +72,9 @@ the results — because there is exactly one engine, and a driver only supplies 
   Three of the four are proven byte-for-byte identical by a test.
 - **🎯 Errors before bytes.** An annotation processor checks your weaves against the *source* at
   compile time, and the engine checks them again against the *class file*. Both speak the same
-  catalogue of 132 numbered diagnostics, so a mistake has one code and one explanation wherever it
-  is found.
+  catalogue of 132 numbered diagnostics, so a mistake has the same code and explanation wherever it
+  is found, with one documented exception: the engine reports every ambiguous selector as `AW1021`,
+  where the processor tells `AW1021` and `AW1022` apart.
 - **🧩 An SPI, not a fork.** Injection points and injectors are plugin contributions, namespaced and
   isolated: a plugin that throws is contained and reported against *its* name, not the engine's.
 - **📐 Reproducible on purpose.** Under one plan, one weaver version and one detail level, weaving
@@ -79,7 +87,7 @@ the results — because there is exactly one engine, and a driver only supplies 
 ```xml
 <properties>
     <maven.compiler.release>25</maven.compiler.release>
-    <aether.weaver.version>0.1.0</aether.weaver.version>
+    <aether.weaver.version>0.1.3</aether.weaver.version>
 </properties>
 
 <dependencyManagement>
@@ -200,7 +208,7 @@ had to change. `Audit` itself never loads at run time: an instance weave is diss
 target it names.
 
 ➡️ The long version, with everything explained:
-**[Your first weave](https://docs.splatgames.de/user/aether/weaver/first-weave.html)**.
+**[Weave your first class](https://docs.splatgames.de/user/aether/weaver/weave-your-first-class.html)**.
 
 ## 📦 Installation
 
@@ -213,7 +221,7 @@ The BOM keeps every Aether Weaver version in one place. Import it, then declare 
         <dependency>
             <groupId>de.splatgames.aether.weaver</groupId>
             <artifactId>aether-weaver-bom</artifactId>
-            <version>0.1.0</version>
+            <version>0.1.3</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>
@@ -229,23 +237,25 @@ The Maven plugin is deliberately *not* in the BOM: `dependencyManagement` never 
 
 ```kotlin
 dependencies {
-    implementation(platform("de.splatgames.aether.weaver:aether-weaver-bom:0.1.0"))
+    implementation(platform("de.splatgames.aether.weaver:aether-weaver-bom:0.1.3"))
     implementation("de.splatgames.aether.weaver:aether-weaver-api")
+    annotationProcessor(platform("de.splatgames.aether.weaver:aether-weaver-bom:0.1.3"))
     annotationProcessor("de.splatgames.aether.weaver:aether-weaver-processor")
 }
 ```
 
 ```groovy
 dependencies {
-    implementation platform('de.splatgames.aether.weaver:aether-weaver-bom:0.1.0')
+    implementation platform('de.splatgames.aether.weaver:aether-weaver-bom:0.1.3')
     implementation 'de.splatgames.aether.weaver:aether-weaver-api'
+    annotationProcessor platform('de.splatgames.aether.weaver:aether-weaver-bom:0.1.3')
     annotationProcessor 'de.splatgames.aether.weaver:aether-weaver-processor'
 }
 ```
 
 There is no Gradle plugin yet. Gradle builds can declare weaves and have them checked at compile
-time; to apply them, run the [agent](https://docs.splatgames.de/user/aether/weaver/load-time-weaving.html)
-or the [runtime driver](https://docs.splatgames.de/user/aether/weaver/runtime-weaving.html).
+time; to apply them, run the [agent](https://docs.splatgames.de/user/aether/weaver/weave-at-load-time-with-the-agent.html)
+or the [weaving class loader](https://docs.splatgames.de/user/aether/weaver/weave-in-a-class-loader-of-your-own.html).
 
 </details>
 
@@ -297,11 +307,11 @@ That is why the drivers agree. There is nothing per-driver left to disagree abou
 | `@Redirect` | Replaces one operation — a call, a field access, a `new`. The original never happens |
 | `@Wrap` | Hands the operation to your handler as an `Operation` it may perform, repeat or skip |
 | `@Shadow` | Declares a member the target already has, so your handler can use it |
-| `@Unique` | Adds a member that is guaranteed not to collide with the target's own |
+| `@Unique` | Renames a merged member when its name collides, instead of refusing the weave |
 | `@Accessor` / `@Invoker` | Reaches a field or a method the target keeps to itself |
 | `@Local` | Captures a local variable of the target method, optionally writing it back |
 | `@At` | Where in the method body the injection lands — a `Point`, a slice, an ordinal, a shift |
-| `@Group` | Lets several declarations answer for one another, and bounds how many had to match |
+| `@Group` | Bounds how many of several declarations must match, with `min` and `max` |
 
 📖 Every parameter of every one of them:
 **[Annotation reference](https://docs.splatgames.de/user/aether/weaver/annotations.html)**.
@@ -320,29 +330,30 @@ end-to-end test weaves one fixture through all three and compares SHA-256 digest
 test asserts the fixture really was modified, so three drivers that all did nothing cannot pass it.
 
 🧭 Which one you want:
-**[Choose a driver](https://docs.splatgames.de/user/aether/weaver/choose-a-driver.html)**.
+**[Choose when to weave](https://docs.splatgames.de/user/aether/weaver/choose-when-to-weave.html)**.
 
 ## 📦 Modules
 
-Nine Maven modules, seven of them published as jars, plus a BOM. The dependency arrow points one
+Ten Maven modules: seven published as jars, a BOM, and two that are never published. The dependency arrow points one
 way — `api <- engine <- drivers` — and an architecture test reads `import` lines to keep it that
 way.
 
 | Artefact | What it is | You depend on it |
 |---|---|---|
-| [`aether-weaver-bom`](aether-weaver-bom) | Bill of materials for every artefact below | **Yes** — imported |
+| [`aether-weaver-bom`](aether-weaver-bom) | Bill of materials for api, engine, runtime, agent, processor and testkit | **Yes** — imported |
 | [`aether-weaver-api`](aether-weaver-api) | Annotations, selector grammar, SPI contracts, diagnostic codes | **Yes** — a weave compiles against it |
 | [`aether-weaver-engine`](aether-weaver-engine) | The `byte[]` to `byte[]` engine: parsing, resolution, planning, injection, verification | Transitively, with any driver |
 | [`aether-weaver-processor`](aether-weaver-processor) | JSR 269 processor: compile-time validation and the weave manifest | **Yes** — `provided` |
 | [`aether-weaver-maven-plugin`](aether-weaver-maven-plugin) | Weaves compiled classes at build time. Four goals | **Yes** — as a `<plugin>` |
 | [`aether-weaver-agent`](aether-weaver-agent) | `premain`, `agentmain` and the `ClassFileTransformer` | As a `-javaagent` jar |
-| [`aether-weaver-runtime`](aether-weaver-runtime) | Weaver facade, weaving class loader, classpath discovery | For the class-loader driver |
+| [`aether-weaver-runtime`](aether-weaver-runtime) | Weaving class loader, weave discovery on the class path, layered configuration | For the class-loader driver |
 | [`aether-weaver-testkit`](aether-weaver-testkit) | JUnit 5 extension, bytecode assertions, in-memory weaving | **Yes** — `test` scope |
 | [`aether-weaver-tests`](aether-weaver-tests) | Cross-module, end-to-end and architecture tests | Never — not published |
+| [`aether-weaver-examples`](aether-weaver-examples) | The samples of the guide, compiled, woven and run as tests | Never — not published |
 | [`aether-weaver-ide`](aether-weaver-ide) | The IntelliJ IDEA plugin. A Gradle build, outside the reactor | No — installed in the IDE |
 
 📖 What each one puts on your classpath:
-**[Artefacts and modules](https://docs.splatgames.de/user/aether/weaver/artifacts.html)**.
+**[Modules and versions](https://docs.splatgames.de/user/aether/weaver/modules-and-versions.html)**.
 
 ## 🧪 Testing Woven Code
 
@@ -375,7 +386,7 @@ class AuditTest {
 There are golden-file assertions too, for when you want the *bytes* reviewed rather than the
 behaviour.
 
-📖 **[Testing woven code](https://docs.splatgames.de/user/aether/weaver/testing-woven-code.html)**.
+📖 **[Test a weave with JUnit](https://docs.splatgames.de/user/aether/weaver/test-a-weave-with-junit.html)**.
 
 ## 🔍 Diagnostics
 
@@ -394,11 +405,13 @@ severity and category rather than deriving them from its digits.
 | `AW3100`–`AW3199` | Plugin — a contribution misbehaved | `AW3115` plugin threw while registering its contributions |
 | `AW4000`+ | Engine — verification found something wrong | `AW4004` structural self-check failed |
 
-The annotation processor and the engine report the *same* code for the same mistake, so a diagnostic
-you learn once means the same thing at compile time, at build time and at load time.
+The annotation processor and the engine report the same code for the same mistake, so a diagnostic
+you learn once means the same thing at compile time, at build time and at load time. The one
+exception: the engine reports every ambiguous selector as `AW1021`, while the processor reports
+`AW1022` when a wildcard selector matches several methods without an `allow` that permits it.
 
 📖 Every code, its severity and its remedy:
-**[Diagnostics reference](https://docs.splatgames.de/user/aether/weaver/diagnostics.html)**.
+**[Diagnostic codes](https://docs.splatgames.de/user/aether/weaver/diagnostic-codes.html)**.
 
 ## 🧠 Extending the Engine
 
@@ -438,7 +451,7 @@ that throws is contained, and the diagnostic names the plugin rather than the en
 > `discoverPlugins(loader)`. The shipped drivers do not scan the classpath for third-party plugins,
 > so dropping a plugin jar next to the Maven plugin or the agent does not extend them.
 
-📖 **[Extending the engine](https://docs.splatgames.de/user/aether/weaver/plugins.html)**.
+📖 **[Extending the engine](https://docs.splatgames.de/user/aether/weaver/extend.html)**.
 
 ## 💻 IntelliJ IDEA Plugin
 
@@ -448,29 +461,31 @@ Completion for merged members and selectors, six inspections with quick fixes th
 codes with the annotation processor, gutter markers in both directions between a weave and its
 target, inlay hints showing where injected code lands, and a *Weaves* tool window.
 
-Install it from the JetBrains Marketplace — *Settings → Plugins → Marketplace*, search for
-**Aether Weaver** — or build it from [`aether-weaver-ide`](aether-weaver-ide). That is a separate
+It is not published to the JetBrains Marketplace yet. Build it from [`aether-weaver-ide`](aether-weaver-ide)
+and install the archive with *Settings → Plugins → Install Plugin from Disk*. That is a separate
 Gradle build outside the Maven reactor: building an IntelliJ plugin downloads a full IDE
 distribution, and `mvn install` must never depend on that.
 
-📖 **[The IntelliJ IDEA plugin](https://docs.splatgames.de/user/aether/weaver/intellij-plugin.html)**.
+📖 **[See woven code in IntelliJ IDEA](https://docs.splatgames.de/user/aether/weaver/see-woven-code-in-intellij-idea.html)**.
 
 ## 📚 Documentation
 
-The full documentation site lives at
-**[docs.splatgames.de/user/aether/weaver](https://docs.splatgames.de/user/aether/weaver/home.html)** —
-58 pages. Every change to it is built by the real Writerside builder in CI and fails on any error
-or warning its report carries, dead links and anchors included.
+The guide lives at **[docs.splatgames.de/user/aether/weaver](https://docs.splatgames.de/user/aether/weaver)**.
+Every code sample in it is a test in [`aether-weaver-examples`](aether-weaver-examples) that compiles,
+weaves and runs, and every printed output on a page is what that test asserts.
 
 | Section | What is in it |
 |---|---|
-| [Getting started](https://docs.splatgames.de/user/aether/weaver/getting-started.html) | From an empty pom to a class a weave has modified |
-| [Concepts](https://docs.splatgames.de/user/aether/weaver/concepts.html) | How the framework works, and why it behaves the way it does |
-| [Guides](https://docs.splatgames.de/user/aether/weaver/guides.html) | One task per page, with the whole configuration it needs |
-| [Extending the engine](https://docs.splatgames.de/user/aether/weaver/plugins.html) | What a `WeaverPlugin` may contribute, how it loads, how it fails |
-| [Reference](https://docs.splatgames.de/user/aether/weaver/reference.html) | Every annotation, parameter, goal, configuration key and diagnostic |
-| [Tooling](https://docs.splatgames.de/user/aether/weaver/tooling.html) | Editor integration |
-| [Contributing](https://docs.splatgames.de/user/aether/weaver/contributing.html) | The repository, the build, the standards |
+| [Get started](https://docs.splatgames.de/user/aether/weaver/home.html) | What a weave is, the build setup, and a first woven class |
+| [Write weaves](https://docs.splatgames.de/user/aether/weaver/weaves.html) | Run code in a method, change a result, replace or wrap a call, reach private members |
+| [Apply weaves](https://docs.splatgames.de/user/aether/weaver/drivers.html) | The Maven plugin, the Java agent, the weaving class loader, and configuration |
+| [Test and diagnose](https://docs.splatgames.de/user/aether/weaver/test.html) | The JUnit testkit, golden files, explain reports, diagnostics, the IDE plugin |
+| [Extend the engine](https://docs.splatgames.de/user/aether/weaver/extend.html) | Injection points and injectors of your own |
+| [Security and limits](https://docs.splatgames.de/user/aether/weaver/security.html) | Who can weave, what the policy refuses, what weaving cannot do |
+| [Reference](https://docs.splatgames.de/user/aether/weaver/reference.html) | Every annotation, selector form, goal, configuration key and diagnostic code |
+
+The API documentation of every published module is at
+**[docs.splatgames.de/java/aether/weaver](https://docs.splatgames.de/java/aether/weaver)**.
 
 Every public, protected, package-private and private member of the seven published modules carries
 JavaDoc, and a test fails the build when one does not.
@@ -484,7 +499,7 @@ mvn -B clean verify
 ```
 
 JDK 25 and Maven 3.9 or newer. `verify` is the whole gate: the enforcer (banned dependencies, Java
-version), Checkstyle over main *and* test sources, every module's tests — over 1,100 of them — the
+version), Checkstyle over main *and* test sources, every module's tests — over 1,000 of them — the
 architecture tests that read `import` lines, and a JavaDoc pass that resolves every `{@link}` and
 fails on a warning.
 
@@ -492,11 +507,11 @@ CI additionally builds on Linux, Windows and macOS, proves the build is reproduc
 two clean builds jar by jar, runs the suite under `tr-TR` / `Asia/Tokyo` to catch locale
 assumptions, and tries the next JDK early-access build for warning.
 
-📖 **[Building and testing](https://docs.splatgames.de/user/aether/weaver/building-and-testing.html)**.
+📖 **[CONTRIBUTING.md](CONTRIBUTING.md)** has the commands for each kind of change.
 
 ## 🧭 Project Status
 
-**0.1.0 is the first release.** The core is complete and heavily tested; the shape of the public API
+**0.1.3 is the current release.** The core is complete and heavily tested; the shape of the public API
 is what the annotations, the selector grammar and the SPI describe. A few things are deliberately
 marked, and it is worth knowing which:
 
@@ -530,7 +545,7 @@ fingerprint is `C6BE 25BF 2A46 39A6 7A49  1EBD 37B5 9B93 DC75 6EE8`:
 
 ```bash
 gpg --import KEYS
-gpg --verify aether-weaver-api-0.1.0.jar.asc aether-weaver-api-0.1.0.jar
+gpg --verify aether-weaver-api-0.1.3.jar.asc aether-weaver-api-0.1.3.jar
 ```
 
 [Signing keys](SECURITY.md#signing-keys) has the rest, including why you should check that
