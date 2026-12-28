@@ -28,8 +28,8 @@
         <p>Define the woven bytes of <code>Checkout</code> in a class loader that has not loaded the original, and call
             <code>total()</code>. It prints the line of the weave first:</p>
         <code-block lang="plain text" src="samples/api/output.txt"/>
-        <p>For tests, the <a href="test-a-weave-with-junit.topic">testkit</a> does all of this with one call and checks the result
-            with the verifier of the JVM.</p>
+        <p>For tests, the <a href="test-a-weave-with-junit.topic">testkit</a> does all of this with one call, verifies the result, and
+            loads it in a class loader of its own.</p>
     </chapter>
 
     <chapter title="What the builder sets" id="what-the-builder-sets">

@@ -42,8 +42,9 @@
         <code-block lang="plain text" src="samples/extend/load-permit.txt" ignore-vars="false"/>
         <p>The test reads the identity that the plugin itself returns, so the weaver creates the plugin first. Its
             constructor runs even when the test refuses it.</p>
-        <p>The remedy names the key <code>aether.weaver.plugins.allow</code>. In a weaver you build, the predicate of
-            <code>permitPlugins</code> is the allowlist, so change the predicate.</p>
+        <p>The remedy names the key <code>aether.weaver.plugins.allow</code>. If your program keeps such a list in its own
+            settings, <code>PluginFilter.from(enabled, allow, deny)</code> turns the three values into the predicate for
+            <code>permitPlugins</code>.</p>
     </chapter>
 
     <chapter title="Read why a plugin did not load" id="read-why-a-plugin-did-not-load">
