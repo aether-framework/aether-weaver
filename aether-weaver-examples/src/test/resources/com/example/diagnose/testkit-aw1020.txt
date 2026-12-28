@@ -1,0 +1,9 @@
+[com.example.diagnose.Checkout] expected nothing at WARNING or worse, but got:
+    AW1020 no method 'total' on com.example.diagnose.Checkout
+    <init>()
+    total(Cart)
+  remedy: check the selector against the listing above
+    AW1043 com.example.diagnose.CheckoutTotalLog.beforeTotal()V matched 0 positions in total(), and requires at least 1
+    injection: com.example.diagnose.CheckoutTotalLog.beforeTotal()V#inject
+    point: HEAD
+  remedy: the point's own diagnostic above lists what was found instead. If the target legitimately varies — two library versions, say — declare @Group(name = "…", min = 1) across the alternatives instead of requiring each one

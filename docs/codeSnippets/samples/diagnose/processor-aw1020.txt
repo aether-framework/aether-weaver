@@ -1,0 +1,4 @@
+ERROR: AW1020 com.example.diagnose.Checkout declares no method matching 'total()'
+      declares: total(com.example.diagnose.Cart)
+    remedy: an inherited method is not a declared one; name the class that declares it, or add the parameter types to pick an overload
+compiled: false
