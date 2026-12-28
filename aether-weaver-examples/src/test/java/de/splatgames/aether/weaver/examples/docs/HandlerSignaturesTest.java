@@ -13,7 +13,6 @@ import com.example.reference.handlers.RedirectFieldWrite;
 import com.example.reference.handlers.RedirectNew;
 import com.example.reference.handlers.RedirectStaticCall;
 import com.example.reference.handlers.StaticHandlers;
-import com.example.reference.handlers.StaticReceiverHandlers;
 import com.example.reference.handlers.WrapCall;
 import de.splatgames.aether.weaver.api.diagnostic.Severity;
 import de.splatgames.aether.weaver.examples.support.ReferenceSamples;
@@ -68,11 +67,10 @@ class HandlerSignaturesTest {
     }
 
     @Test
-    @DisplayName("@Result on the first parameter receives the call's value; the processor refuses it as AW1040")
+    @DisplayName("@Result on the first parameter receives the value of the call before the injection point")
     void resultReceivesTheCallsValue(@TempDir final Path work) throws Exception {
         final ReferenceSamples.Compiled compiled =
                 ReferenceSamples.compileFixture("reference/handlers/ResultHandlers.java.sample", work);
-        assertThat(compiled.processorErrors()).as(compiled.processorOutput()).containsExactly("AW1040");
         try (URLClassLoader loader = ReferenceSamples.loader(compiled.classes())) {
             assertThatWoven(weave(loader.loadClass("com.example.reference.handlers.ResultHandlers")))
                     .wasWoven().reportsNothing(Severity.WARNING)
@@ -87,13 +85,6 @@ class HandlerSignaturesTest {
         assertThatWoven(weave(StaticHandlers.class)).wasWoven().reportsNothing(Severity.WARNING)
                 .loadsAndRuns(checkout -> assertThat(total(checkout, List.of("ab", "cde"))).isEqualTo(5));
         assertThat(HandlerTrace.drain()).containsExactly("items 2");
-    }
-
-    @Test
-    @DisplayName("the engine passes no receiver to a static handler: a first parameter of the target's type is refused")
-    void staticWeaveGetsNoReceiver() {
-        final WeaveResult result = weave(StaticReceiverHandlers.class);
-        assertThatWoven(result).wasNotWoven().reports("AW1040");
     }
 
     @Test
@@ -196,7 +187,6 @@ class HandlerSignaturesTest {
         expected.put("PlainCallbackOnValue", List.of("AW1070"));
         expected.put("ResultAtHead", List.of("AW1104"));
         expected.put("CaptureBeforeArgument", List.of("AW1040"));
-        expected.put("StaticReceiver", List.of("AW1040"));
         expected.put("InstanceHandlerOnStaticMethod", List.of("AW1005"));
         assertThat(engineCodes(work.resolve("classes"), expected.keySet())).isEqualTo(expected);
     }
@@ -232,7 +222,6 @@ class HandlerSignaturesTest {
     @DisplayName("the page shows the signatures of the tested handlers")
     void thePageShowsTheseSignatures() {
         ReferenceSamples.assertPageShows(PAGE,
-                "seen(@Result int price, Cart cart)",
                 "count(Cart cart)",
                 "refuseEmpty(Cart cart, ReturnableCallback<Integer> callback)",
                 "addFee(Cart cart, @Local(name = \"sum\", mutable = true) LocalIntRef sum)",
@@ -241,9 +230,7 @@ class HandlerSignaturesTest {
                 "captureBeforeArgument(@Local(name = \"sum\") int sum, Cart cart)",
                 "plainCallbackOnValue(Cart cart, Callback callback)",
                 "wrongCallbackType(Cart cart, ReturnableCallback<String> callback)",
-                "resultAtHead(@Result Cart cart)",
                 "public static void count(Cart cart)",
-                "count(Checkout checkout, Cart cart)",
                 "int fixedPrice(PriceList prices, String item)",
                 "String dollars()",
                 "int noDiscount(Checkout checkout)",

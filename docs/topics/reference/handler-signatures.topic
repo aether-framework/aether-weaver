@@ -14,32 +14,28 @@
         <p>An <code>@Inject</code> handler returns <code>void</code>. Each part is optional; the examples target <code>Checkout.total(Cart)</code>:</p>
         <table>
             <tr><td>Part</td><td>Rule</td><td>Example</td></tr>
-            <tr><td><code>@Result</code></td><td>first; the value the call returned</td><td><code>seen(@Result int price, Cart cart)</code></td></tr>
             <tr><td>Arguments</td><td>the first n arguments of the target method, same types</td><td><code>count(Cart cart)</code></td></tr>
             <tr><td>Callback</td><td><code>Callback</code> for a <code>void</code> method, <code>ReturnableCallback&lt;T&gt;</code> otherwise</td><td><code>refuseEmpty(Cart cart, ReturnableCallback&lt;Integer&gt; callback)</code></td></tr>
             <tr><td><code>@Local</code> captures</td><td>last; locals of the target method</td><td><code>addFee(Cart cart, @Local(name = "sum", mutable = true) LocalIntRef sum)</code></td></tr>
         </table>
         <p>A tested <code>refuseEmpty</code> calls <code>callback.cancel(-1)</code>, and <code>total</code> then returns <code>-1</code> without running its body. <code>addFee</code> adds 100 to <code>sum</code> before the receipt is built.</p>
-        <note>
-            <p>The annotation processor does not know <code>@Result</code> and refuses every handler with it as <a href="diagnostic-codes.topic" anchor="aw1040">AW1040</a>. Only a weave compiled without the processor reaches the engine, which weaves it.</p>
-        </note>
+        <p>Before the arguments, a first parameter annotated with <code>@Result</code> receives the value that the call directly before the injection point returned. That position is <code>INVOKE_AFTER</code>, or <code>INVOKE</code> with <code>shift = AFTER</code>. At any other position, <code>@Result</code> is <a href="diagnostic-codes.topic" anchor="aw1104">AW1104</a>.</p>
     </chapter>
 
     <chapter id="inject-mistakes">
         <title>Wrong <code>@Inject</code> shapes</title>
-        <p>The annotation processor and the engine do not check the same things. Each row names who refuses the shape:</p>
+        <p>Each of these shapes is refused with its code, at the latest when a driver weaves the target:</p>
         <table>
-            <tr><td>Shape</td><td>Code</td><td>Reported by</td></tr>
-            <tr><td><code>int returnsValue(Cart cart)</code></td><td><a href="diagnostic-codes.topic" anchor="aw1041">AW1041</a></td><td>both</td></tr>
-            <tr><td><code>notAPrefix(String text)</code></td><td><a href="diagnostic-codes.topic" anchor="aw1040">AW1040</a></td><td>both</td></tr>
-            <tr><td><code>captureBeforeArgument(@Local(name = "sum") int sum, Cart cart)</code></td><td><a href="diagnostic-codes.topic" anchor="aw1040">AW1040</a></td><td>engine</td></tr>
-            <tr><td><code>plainCallbackOnValue(Cart cart, Callback callback)</code></td><td><a href="diagnostic-codes.topic" anchor="aw1070">AW1070</a></td><td>engine</td></tr>
-            <tr><td><code>wrongCallbackType(Cart cart, ReturnableCallback&lt;String&gt; callback)</code></td><td><a href="diagnostic-codes.topic" anchor="aw1071">AW1071</a></td><td>processor</td></tr>
-            <tr><td><code>resultAtHead(@Result Cart cart)</code></td><td><a href="diagnostic-codes.topic" anchor="aw1104">AW1104</a></td><td>engine</td></tr>
-            <tr><td><code>@Local(name = "sum", mutable = true) int sum</code></td><td><a href="diagnostic-codes.topic" anchor="aw1053">AW1053</a></td><td>both</td></tr>
-            <tr><td><code>@Local(name = "sum") LocalIntRef sum</code></td><td><a href="diagnostic-codes.topic" anchor="aw1054">AW1054</a></td><td>both</td></tr>
+            <tr><td>Shape</td><td>Code</td></tr>
+            <tr><td><code>int returnsValue(Cart cart)</code></td><td><a href="diagnostic-codes.topic" anchor="aw1041">AW1041</a></td></tr>
+            <tr><td><code>notAPrefix(String text)</code></td><td><a href="diagnostic-codes.topic" anchor="aw1040">AW1040</a></td></tr>
+            <tr><td><code>captureBeforeArgument(@Local(name = "sum") int sum, Cart cart)</code></td><td><a href="diagnostic-codes.topic" anchor="aw1040">AW1040</a></td></tr>
+            <tr><td><code>plainCallbackOnValue(Cart cart, Callback callback)</code></td><td><a href="diagnostic-codes.topic" anchor="aw1070">AW1070</a></td></tr>
+            <tr><td><code>wrongCallbackType(Cart cart, ReturnableCallback&lt;String&gt; callback)</code></td><td><a href="diagnostic-codes.topic" anchor="aw1071">AW1071</a></td></tr>
+            <tr><td><code>@Local(name = "sum", mutable = true) int sum</code></td><td><a href="diagnostic-codes.topic" anchor="aw1053">AW1053</a></td></tr>
+            <tr><td><code>@Local(name = "sum") LocalIntRef sum</code></td><td><a href="diagnostic-codes.topic" anchor="aw1054">AW1054</a></td></tr>
         </table>
-        <p><code>ReturnableCallback</code> on a <code>void</code> method is <a href="diagnostic-codes.topic" anchor="aw1071">AW1071</a> when the engine weaves. The engine cannot see the type argument, so a wrong one passes the engine. <code>@Result</code> is valid only after a call that returns a value: <code>INVOKE_AFTER</code>, or <code>INVOKE</code> with <code>shift = AFTER</code>.</p>
+        <p>A <code>ReturnableCallback</code> on a <code>void</code> method is <a href="diagnostic-codes.topic" anchor="aw1071">AW1071</a> as well. The annotation processor checks the type argument of the callback while <code>javac</code> runs.</p>
     </chapter>
 
     <chapter title="Captured locals" id="captured-locals">
@@ -60,9 +56,8 @@
             <tr><td>Case</td><td>Code</td></tr>
             <tr><td>instance weave, instance handler on a static method such as <code>currency()</code></td><td><a href="diagnostic-codes.topic" anchor="aw1005">AW1005</a></td></tr>
             <tr><td>static weave, instance handler</td><td><a href="diagnostic-codes.topic" anchor="aw1005">AW1005</a></td></tr>
-            <tr><td>static weave, <code>private static</code> handler</td><td><a href="diagnostic-codes.topic" anchor="aw1042">AW1042</a>, processor only</td></tr>
+            <tr><td>static weave, <code>private static</code> handler</td><td><a href="diagnostic-codes.topic" anchor="aw1042">AW1042</a>, while <code>javac</code> runs</td></tr>
         </table>
-        <p>A static handler receives no reference to the target object. The annotation processor accepts <code>count(Checkout checkout, Cart cart)</code> as a receiver and a prefix, but the engine refuses it as AW1040.</p>
     </chapter>
 
     <chapter id="redirect-handlers">

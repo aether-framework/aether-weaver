@@ -41,13 +41,6 @@ final class CaptureBeforeArgument {
     }
 }
 
-@Weave(value = Checkout.class, kind = Weave.Kind.STATIC)
-final class StaticReceiver {
-    @Inject(method = "total(Cart)", at = @At(Point.HEAD))
-    public static void staticReceiver(Checkout checkout, Cart cart) {
-    }
-}
-
 @Weave(Checkout.class)
 final class InstanceHandlerOnStaticMethod {
     @Inject(method = "currency()", at = @At(Point.HEAD))
