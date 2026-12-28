@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="selector-syntax" title="Selector syntax">
+    <show-structure for="chapter" depth="1"/>
+    <link-summary id="summary">Every form a selector can take, for methods, fields, constants, and descriptors, and the code each malformed one gets.</link-summary>
+    <web-summary rel="summary"/>
+
+    <p>A selector is the text in <code>method</code> and <code>@At(target)</code> that names a method, a field, or a constant. It is written in source form, or as a JVM descriptor after <code>desc:</code>. A selector that does not parse is refused with one of four codes.</p>
+
+    <chapter title="Where each form is read" id="where-each-form-is-read">
+        <p>The place of the text decides which grammar applies. The table lists each place:</p>
+        <table>
+            <tr><td>Place</td><td>Grammar</td><td>Bare name means</td></tr>
+            <tr><td><code>method</code> of an injector</td><td>method</td><td>a method of any signature</td></tr>
+            <tr><td><code>target</code> of <code>INVOKE</code>, <code>INVOKE_AFTER</code></td><td>method</td><td>a call of any signature</td></tr>
+            <tr><td><code>target</code> of <code>FIELD</code></td><td>field</td><td>a field of any type</td></tr>
+            <tr><td><code>target</code> of <code>CONSTANT</code></td><td>constant, then method</td><td>a method</td></tr>
+            <tr><td><code>target</code> of <code>NEW</code>, <code>THROW</code>, a plugin point</td><td>none, plain text</td><td>what the point decides</td></tr>
+        </table>
+        <p>While <code>javac</code> runs, the annotation processor compares an <code>@At</code> target as text: <code>price</code>, <code>PriceList.price</code>, or <code>#price</code>. A parameter list such as <code>PriceList.price(String)</code> matches nothing there and gets <a href="diagnostic-codes.topic" anchor="aw1043">AW1043</a>, although the engine weaves it.</p>
+        <p>Constant forms are tried first everywhere a method or field is expected, so <code>null</code> and <code>int:42</code> never name a member. Put <code>src:</code> in front to turn that off: <code>src:null</code> names a method called <code>null</code>.</p>
+    </chapter>
+
+    <chapter title="Method selectors" id="method-selectors">
+        <p>A method selector has an optional owner, a name, an optional parameter list, and an optional return type. Each line shows one form:</p>
+        <table>
+            <tr><td>Selector</td><td>Matches</td></tr>
+            <tr><td><code>total</code></td><td>every method named <code>total</code>; two overloads give <a href="diagnostic-codes.topic" anchor="aw1021">AW1021</a></td></tr>
+            <tr><td><code>total()</code></td><td>only the overload without parameters</td></tr>
+            <tr><td><code>total(Cart)</code></td><td>one parameter of a type named <code>Cart</code> in any package</td></tr>
+            <tr><td><code>total(com.example.shop.Cart)</code></td><td>the same, with the type spelled out</td></tr>
+            <tr><td><code>total(Cart):int</code></td><td>also checks the return type</td></tr>
+            <tr><td><code>Checkout.total(Cart)</code></td><td>also checks that the owner is a class named <code>Checkout</code></td></tr>
+            <tr><td><code>#total</code></td><td>a name without an owner; mostly useful as an <code>INVOKE</code> target</td></tr>
+            <tr><td><code>src:total(Cart)</code></td><td>the same as <code>total(Cart)</code>, with constant forms turned off</td></tr>
+            <tr><td><code>*</code></td><td>any name; more than one match needs <code>allow</code></td></tr>
+            <tr><td><code>total(*)</code></td><td>one parameter of any type; the engine accepts it, the annotation processor reports <a href="diagnostic-codes.topic" anchor="aw1020">AW1020</a></td></tr>
+            <tr><td><code>addAll(java.util.List&lt;String&gt;)</code></td><td>type arguments are dropped: <code>addAll(java.util.List)</code></td></tr>
+            <tr><td><code>fill(String[], int)</code></td><td>arrays with <code>[]</code>; a space after the comma is allowed</td></tr>
+            <tr><td><code>&lt;init&gt;(PriceList)</code></td><td>a constructor; the annotation processor reports <a href="diagnostic-codes.topic" anchor="aw1020">AW1020</a> for it</td></tr>
+            <tr><td><code>&lt;clinit&gt;()</code></td><td>the static initializer</td></tr>
+        </table>
+        <p>A short type name matches at a dot: <code>Cart</code> matches <code>com.example.shop.Cart</code> and <code>com.example.gift.Cart</code>, not <code>MiniCart</code>. Spell the full name, or use <code>desc:</code>, where two packages hold a class of that name. The asterisk stands only for a whole name: <code>get*</code> is refused.</p>
+    </chapter>
+
+    <chapter title="Field selectors" id="field-selectors">
+        <p>A field selector has an optional owner, a name, and an optional type after a colon. A colon without parentheses always makes a field selector, even in <code>method</code>:</p>
+        <table>
+            <tr><td>Selector</td><td>Matches</td></tr>
+            <tr><td><code>discount</code></td><td>the field <code>discount</code> of any type and owner</td></tr>
+            <tr><td><code>discount:int</code></td><td>the same, of type <code>int</code></td></tr>
+            <tr><td><code>Checkout.discount:int</code></td><td>the same, on a class named <code>Checkout</code></td></tr>
+        </table>
+    </chapter>
+
+    <chapter title="Constant selectors" id="constant-selectors">
+        <p>A constant selector names a value that the code loads, for <code>Point.CONSTANT</code>. Each type has a prefix:</p>
+        <table>
+            <tr><td>Selector</td><td>Matches a load of</td></tr>
+            <tr><td><code>int:42</code></td><td>the <code>int</code> 42, also when the compiler wrote <code>bipush</code></td></tr>
+            <tr><td><code>long:42</code></td><td>the <code>long</code> 42</td></tr>
+            <tr><td><code>float:1.5</code></td><td>the <code>float</code> 1.5</td></tr>
+            <tr><td><code>double:1.5</code></td><td>the <code>double</code> 1.5</td></tr>
+            <tr><td><code>string:"total"</code></td><td>the string <code>total</code>; the quotes are required</td></tr>
+            <tr><td><code>class:com.example.shop.Cart</code></td><td>the class literal <code>Cart.class</code></td></tr>
+            <tr><td><code>class:desc:Lcom/example/shop/Cart;</code></td><td>the same class, as a descriptor</td></tr>
+            <tr><td><code>null</code></td><td><code>aconst_null</code></td></tr>
+        </table>
+        <p>Without quotes, <code>string:total</code> is no constant selector: it parses as a field named <code>string</code> of type <code>total</code>.</p>
+    </chapter>
+
+    <chapter title="Descriptor selectors" id="descriptor-selectors">
+        <p>After <code>desc:</code> comes the owner as an internal name, then the name and a JVM descriptor. A descriptor selector matches exactly, with no suffix rule:</p>
+        <table>
+            <tr><td>Selector</td><td>Matches</td></tr>
+            <tr><td><code>desc:com/example/shop/Checkout.total(Lcom/example/shop/Cart;)I</code></td><td>one method of one class</td></tr>
+            <tr><td><code>desc:total(Lcom/example/shop/Cart;)I</code></td><td>that signature on any owner</td></tr>
+            <tr><td><code>desc:com/example/shop/Checkout.discount:I</code></td><td>one field of one class</td></tr>
+        </table>
+    </chapter>
+
+    <chapter title="Refused selectors" id="refused-selectors">
+        <p>The annotation processor and the engine report the same code for each malformed text. An empty text is <a href="diagnostic-codes.topic" anchor="aw1015">AW1015</a> as well:</p>
+        <table>
+            <tr><td>Text</td><td>Code</td><td>Why</td></tr>
+            <tr><td><code>get*</code></td><td><a href="diagnostic-codes.topic" anchor="aw1015">AW1015</a></td><td>the asterisk is no prefix</td></tr>
+            <tr><td><code>close( )</code></td><td><a href="diagnostic-codes.topic" anchor="aw1015">AW1015</a></td><td>a blank parameter</td></tr>
+            <tr><td><code>com/example/shop/Checkout.total()</code></td><td><a href="diagnostic-codes.topic" anchor="aw1015">AW1015</a></td><td>slashes belong to <code>desc:</code></td></tr>
+            <tr><td><code>total(int) : int</code></td><td><a href="diagnostic-codes.topic" anchor="aw1015">AW1015</a></td><td>spaces around the colon</td></tr>
+            <tr><td><code>int: 42</code></td><td><a href="diagnostic-codes.topic" anchor="aw1015">AW1015</a></td><td>a space after the prefix</td></tr>
+            <tr><td><code>total(Lcom/example/shop/Cart;)I</code></td><td><a href="diagnostic-codes.topic" anchor="aw1017">AW1017</a></td><td>a descriptor without <code>desc:</code>; the message suggests the fix</td></tr>
+            <tr><td><code>desc:total(Lcom/example/shop/Cart;</code></td><td><a href="diagnostic-codes.topic" anchor="aw1018">AW1018</a></td><td>the descriptor is cut off</td></tr>
+            <tr><td><code>desc:discount</code></td><td><a href="diagnostic-codes.topic" anchor="aw1018">AW1018</a></td><td>a field needs <code>:</code> and a type</td></tr>
+            <tr><td><code>desc:*(I)V</code></td><td><a href="diagnostic-codes.topic" anchor="aw1018">AW1018</a></td><td>no asterisk after <code>desc:</code></td></tr>
+            <tr><td><code>desc:total(Lcom/example/shop/Cart;)</code></td><td><a href="diagnostic-codes.topic" anchor="aw1019">AW1019</a></td><td>no return type</td></tr>
+        </table>
+        <p>The annotation processor adds the note <a href="diagnostic-codes.topic" anchor="aw1016">AW1016</a> to every selector with <code>&lt;</code>, so <code>&lt;init&gt;</code> gets it too. Nothing needs to change for it.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="reference">
+            <a href="injection-points.topic"/>
+            <a href="annotations.topic"/>
+        </category>
+    </seealso>
+</topic>
