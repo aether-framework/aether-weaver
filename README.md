@@ -72,7 +72,7 @@ the results — because there is exactly one engine, and a driver only supplies 
   For three of the four, a test shows byte-for-byte identical output on its fixture.
 - **🎯 Errors before bytes.** An annotation processor checks your weaves against the *source* at
   compile time, and the engine checks them again against the *class file*. Both speak the same
-  catalogue of 132 numbered diagnostics, so a mistake has the same code and explanation wherever it
+  catalogue of 132 numbered diagnostics, so a mistake has the same code wherever it
   is found, with one documented exception: the engine reports every ambiguous selector as `AW1021`,
   where the processor tells `AW1021` and `AW1022` apart.
 - **🧩 An SPI, not a fork.** Injection points and injectors are plugin contributions, namespaced and
