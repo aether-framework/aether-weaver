@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="drivers" title="Apply weaves">
+    <link-summary id="summary">Find the page for applying your weaves: in the Maven build, when a class loads, in a class loader of your own, or from your own code.</link-summary>
+    <web-summary rel="summary"/>
+    <section-starting-page>
+        <title>Apply weaves</title>
+        <description>A weave changes a class only when a driver hands that class to the engine, so pick the moment and set it up.</description>
+        <spotlight>
+            <a href="weave-at-build-time-with-maven.topic" type="start"
+               summary="Two goals in the pom, and the build log that shows what they changed.">Weave at build time with Maven</a>
+            <a href="choose-when-to-weave.topic" type="learn"
+               summary="What each driver reaches, what it needs at run time, and what it cannot do."/>
+        </spotlight>
+        <primary>
+            <title>In the build</title>
+            <a href="weave-the-classes-of-a-dependency.topic" summary="Change a class of a jar you depend on, and keep the jar."/>
+            <a href="check-which-classes-of-a-jar-are-woven.topic" summary="List the woven classes of any jar, with or without a project."/>
+        </primary>
+        <secondary>
+            <title>When the program runs</title>
+            <a href="weave-at-load-time-with-the-agent.topic" summary="Start the JVM with -javaagent and weave classes as they load."/>
+            <a href="attach-the-agent-to-a-running-jvm.topic" summary="Weave classes of a JVM that is already running."/>
+            <a href="weave-in-a-class-loader-of-your-own.topic" summary="Weave the classes of plugins that your program loads."/>
+            <a href="weave-bytes-from-your-own-code.topic" summary="Turn the bytes of a class into woven bytes in your own tool."/>
+        </secondary>
+        <misc>
+            <links narrow="true">
+                <group>
+                    <title>Settings and problems</title>
+                    <a href="configure-a-run.topic" summary="Switch weaves off, filter by tag, and dump woven classes."/>
+                    <a href="nothing-was-woven.topic" summary="The build passes, but the class is not woven."/>
+                </group>
+            </links>
+        </misc>
+    </section-starting-page>
+</topic>
