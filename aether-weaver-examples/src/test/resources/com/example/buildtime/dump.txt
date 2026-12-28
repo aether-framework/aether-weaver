@@ -1,0 +1,3 @@
+target/woven/com/example/buildtime/Checkout.diff.txt
+target/woven/com/example/buildtime/Checkout.original.class
+target/woven/com/example/buildtime/Checkout.woven.class

@@ -1,0 +1,2 @@
+total() was called
+12.50 EUR

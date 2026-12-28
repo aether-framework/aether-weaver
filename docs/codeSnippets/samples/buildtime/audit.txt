@@ -1,0 +1,4 @@
+[INFO] com/example/buildtime/Checkout.class
+[INFO]   ← com.example.buildtime.CheckoutLog INJECT   beforeTotal()V  →  total()
+[INFO] 
+[INFO] 1 class, 1 modification, fingerprint <fingerprint>, no policy overrides

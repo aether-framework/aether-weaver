@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="weave-at-build-time-with-maven" title="Weave at build time with Maven">
+    <link-summary id="summary">Add the goals weave and weave-tests of the Maven plugin, read what they log, and check that the woven class prints the line of the weave.</link-summary>
+    <web-summary rel="summary"/>
+
+    <p>The Maven plugin rewrites the class files in <path>target/classes</path> after <code>javac</code> and before the jar is
+        packed. Add it with both goals; each binds itself to its phase:</p>
+    <code-block lang="xml" src="regions/weave-at-build-time-with-maven-plugin.xml"/>
+    <p>The goal <code>weave</code> runs in <code>process-classes</code>, and <code>weave-tests</code> in
+        <code>process-test-classes</code>. Both need the annotation processor and <code>&lt;proc&gt;full&lt;/proc&gt;</code>, as on
+        the page <a href="weave-your-first-class.topic">Weave your first class</a>. The jar that Maven packs then holds the woven
+        classes, and nothing of Aether Weaver is needed when it runs.</p>
+
+    <chapter title="Read the build log" id="read-the-build-log">
+        <p>The module holds <code>Checkout</code> and the weave <code>CheckoutLog</code>, which prints a line at the start of
+            <code>total()</code>. <code>mvn package</code> logs one line of the goal <code>weave</code>:</p>
+        <code-block lang="plain text" src="samples/buildtime/weave.txt"/>
+        <p>The count of weaves comes from the <tooltip term="manifest">manifest</tooltip> in <path>target/classes</path>, the only
+            place the goal takes weaves from. The count of classes says how many class files it wrote back. A class that no weave
+            changes keeps its bytes and its modification time.</p>
+        <p>A diagnostic of error severity fails the build with <code>Aether Weaver: 1 error while weaving main classes</code>, after
+            the diagnostic itself. The closing line is then not printed.</p>
+    </chapter>
+
+    <chapter title="Weave the test classes" id="weave-the-test-classes">
+        <p>The goal <code>weave-tests</code> does the same for <path>target/test-classes</path>, before Surefire runs the tests. It
+            applies the weaves that the processor listed for the test sources, and says <code>(test)</code>:</p>
+        <code-block lang="plain text" src="samples/buildtime/weave-tests.txt"/>
+        <p>Each goal rewrites only its own directory. A weave in <path>src/main/java</path> does not change a class in
+            <path>src/test/java</path>, and the other way round.</p>
+    </chapter>
+
+    <chapter title="Set the parameters" id="set-the-parameters">
+        <p>Four parameters change a run, and each has a property for the command line:</p>
+        <table>
+            <tr><td>Parameter</td><td>Property</td><td>Effect</td></tr>
+            <tr><td><code>skip</code></td><td><code>aether.weaver.skip</code></td>
+                <td>logs one line and changes nothing</td></tr>
+            <tr><td><code>failOnError</code></td><td><code>aether.weaver.failOnError</code></td>
+                <td><code>false</code> logs errors without failing; the classes are still written</td></tr>
+            <tr><td><code>explain</code></td><td><code>aether.weaver.explain</code></td>
+                <td>prints the explain report after weaving</td></tr>
+            <tr><td><code>dumpDirectory</code></td><td><code>aether.weaver.dump</code></td>
+                <td>writes three files for each rewritten class</td></tr>
+        </table>
+        <p>With <code>-Daether.weaver.dump=target/woven</code>, the original, the woven class, and a readable diff of both stand
+            next to each other:</p>
+        <code-block lang="plain text" src="samples/buildtime/dump.txt"/>
+        <p>With <code>-Daether.weaver.skip=true</code> the goal logs
+            <code>Aether Weaver: skipped (aether.weaver.skip=true).</code> and <code>Checkout</code> prints only its total. What the
+            explain report says is on the page <a href="find-out-why-a-weave-did-not-apply.topic">Find out why a weave did not
+            apply</a>.</p>
+    </chapter>
+
+    <chapter title="When the goal warns about planned targets" id="planned-targets">
+        <p>The goal warns when a weave names a target that it did not rewrite:</p>
+        <code-block lang="plain text" src="samples/buildtime/second-run.txt"/>
+        <p>Two things cause it. The target is not in <path>target/classes</path>, because it belongs to a jar: then
+            <a href="weave-the-classes-of-a-dependency.topic">weave the classes of the dependency</a>. Or the class files were woven
+            by an earlier build without <code>mvn clean</code>. The goal sees its own plan in them and leaves them alone, so the
+            handler still runs once.</p>
+    </chapter>
+
+    <chapter title="Check that the class is woven" id="check-that-the-class-is-woven">
+        <p>Run a class that calls <code>total()</code>. The line of the weave comes before the total:</p>
+        <code-block lang="plain text" src="samples/buildtime/output.txt"/>
+        <p>If the total stands alone and the goal logged no line at all, the manifest is missing. The page
+            <a href="nothing-was-woven.topic">Problems when applying weaves</a> starts with that case. To check a jar after the build,
+            <a href="check-which-classes-of-a-jar-are-woven.topic">list its woven classes</a>.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="reference">
+            <a href="maven-goals-and-parameters.topic"/>
+        </category>
+    </seealso>
+</topic>

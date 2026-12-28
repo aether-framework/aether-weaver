@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="check-which-classes-of-a-jar-are-woven" title="Check which classes of a jar are woven">
+    <link-summary id="summary">Run the goal audit on any jar or class directory to list each woven class, the weave that changed it, and whether a policy override was used.</link-summary>
+    <web-summary rel="summary"/>
+
+    <p>The goal <code>audit</code> reads the record that every woven class carries in its own class file, and lists it. It needs
+        no project, so you can run it on a jar from anywhere:</p>
+    <code-block lang="shell" prompt="$" ignore-vars="false">mvn %group%:%maven-plugin%:%version%:audit -Daether.weaver.artifact=target/checkout-1.0.jar</code-block>
+    <p>For the jar of the module from the page <a href="weave-at-build-time-with-maven.topic">Weave at build time with
+        Maven</a>, it prints:</p>
+    <code-block lang="plain text" src="samples/buildtime/audit.txt"/>
+    <p>Each woven class has one line, followed by one line per change. A change names the weave, the kind of injector, the
+        <tooltip term="handler">handler</tooltip> with its descriptor, and the method of the target. The last line counts classes
+        and changes. Its fingerprint identifies the plan, the set of weaves that wove the classes.</p>
+
+    <chapter title="What the goal reads" id="what-the-goal-reads">
+        <p><code>aether.weaver.artifact</code> names a jar, any other zip file, or a directory of classes. A directory gives the same
+            report as the jar packed from it. Inside a project and without the property, the goal reads
+            <path>target/classes</path>.</p>
+        <p>The goal writes nothing and weaves nothing, and it has no phase: you call it by name. It reads only the record in the
+            class files, so a class whose record was removed after weaving does not appear.</p>
+    </chapter>
+
+    <chapter title="When nothing is woven" id="when-nothing-is-woven">
+        <p>A jar without a woven class gets one line instead of an empty report:</p>
+        <code-block lang="plain text" src="samples/buildtime/audit-unwoven.txt"/>
+        <p>That is the result when the goal <code>weave</code> did not run, or ran without a
+            <tooltip term="manifest">manifest</tooltip>. The page <a href="nothing-was-woven.topic">Problems when applying
+            weaves</a> lists the causes. A path that does not exist fails the goal and names the property:</p>
+        <code-block lang="plain text" src="samples/buildtime/audit-missing.txt"/>
+    </chapter>
+
+    <seealso>
+        <category ref="reference">
+            <a href="maven-goals-and-parameters.topic"/>
+        </category>
+    </seealso>
+</topic>

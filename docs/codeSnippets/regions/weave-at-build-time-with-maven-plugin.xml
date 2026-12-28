@@ -1,0 +1,13 @@
+<plugin>
+    <groupId>de.splatgames.aether.weaver</groupId>
+    <artifactId>aether-weaver-maven-plugin</artifactId>
+    <version>${aether.weaver.version}</version>
+    <executions>
+        <execution>
+            <goals>
+                <goal>weave</goal>
+                <goal>weave-tests</goal>
+            </goals>
+        </execution>
+    </executions>
+</plugin>
