@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="configure-a-run" title="Configure a run">
+    <link-summary id="summary">Set the agent and the weaving class loader with system properties or agent arguments: which key acts, which source wins, and what a typo prints.</link-summary>
+    <web-summary rel="summary"/>
+
+    <p>The agent and the weaving class loader take their settings as keys with the prefix <code>aether.weaver.</code>. Write them
+        as system properties, or after the agent jar without the prefix. These two runs ask for the same thing:</p>
+    <code-block lang="shell" ignore-vars="false">java -Daether.weaver.onError=report -javaagent:aether-weaver-agent-%version%.jar -cp "$CP" Main
+java -javaagent:aether-weaver-agent-%version%.jar=onError=report -cp "$CP" Main</code-block>
+    <p>Both print the same closing line, which lists the settings in force:</p>
+    <code-block lang="plain text" src="samples/loadtime/property.txt"/>
+
+    <chapter title="Keys that change a run" id="keys-that-change-a-run">
+        <p>Each key is written without the prefix here. A value is read without regard to case:</p>
+        <table>
+            <tr><td>Key</td><td>Values</td><td>Effect</td></tr>
+            <tr><td><code>enabled</code></td><td><code>true</code>, <code>false</code></td>
+                <td><code>false</code> keeps the agent from installing; the loader ignores it</td></tr>
+            <tr><td><code>onError</code></td><td><code>fail</code>, <code>report</code></td>
+                <td>what a class gets whose weaving throws</td></tr>
+            <tr><td><code>verification</code></td><td><code>strict</code>, <code>report</code>, <code>off</code></td>
+                <td>a class the verifier refuses throws, or loads unwoven; <code>off</code> checks nothing</td></tr>
+            <tr><td><code>dump</code></td><td>a directory</td><td>writes original, woven class, and diff</td></tr>
+            <tr><td><code>explain</code></td><td><code>true</code>, <code>false</code></td><td>prints the explain report</td></tr>
+            <tr><td><code>tags.include</code>, <code>tags.exclude</code></td><td>tags, separated by commas</td>
+                <td>keeps weaves by their <code>tags</code></td></tr>
+            <tr><td><code>weave[NAME].enabled</code></td><td><code>true</code>, <code>false</code></td>
+                <td>switches one weave by its binary name</td></tr>
+            <tr><td><code>policy.allowSigned</code></td><td><code>true</code>, <code>false</code></td>
+                <td>lets the loader weave classes of signed jars</td></tr>
+        </table>
+        <p>The keys <code>phase</code>, <code>weave[NAME].priority</code>, <code>injector[NAME].enabled</code>, and
+            <code>policy.allowPackage</code> are read without a diagnostic, but no driver acts on them. The complete list is on
+            the page <a href="configuration-keys.topic">Configuration keys</a>.</p>
+    </chapter>
+
+    <chapter title="Which source wins" id="which-source-wins">
+        <p>The agent reads the system properties first and its arguments second. A key in the arguments wins, so
+            <code>-Daether.weaver.enabled=false</code> together with <code>=enabled=true</code> still weaves:</p>
+        <code-block lang="plain text" src="samples/loadtime/argument-wins.txt"/>
+        <p>With the values swapped, the agent prints <code>Aether Weaver %version% — disabled by configuration.</code> and installs
+            nothing. A key one source does not name keeps the value of the other source, or its default.</p>
+        <p>Three kinds of keys combine instead of replacing. <code>weave[NAME]</code> settings are merged weave by weave.
+            <code>policy.allowSigned=true</code> in either source stays in force. A tag key in the arguments replaces the whole tag
+            filter of the properties.</p>
+    </chapter>
+
+    <chapter title="Keep weaves out" id="keep-weaves-out">
+        <p>The weave of the agent page carries <code>tags = "audit"</code>. <code>tags.exclude=audit</code> keeps it out, and the
+            agent has nothing left to apply:</p>
+        <code-block lang="plain text" src="samples/loadtime/tags.txt"/>
+        <p>An excluded tag always wins. Once <code>tags.include</code> names a tag, a weave without any tag is kept out too.
+            <code>-Daether.weaver.weave[com.example.loadtime.CheckoutLog].enabled=false</code> switches the same weave off by name,
+            whatever its tags say. A name that matches no weave changes nothing and draws no diagnostic.</p>
+        <p>An agent argument ends at a comma, so it cannot hold a list. <code>=tags.include=audit,metrics</code> includes only
+            <code>audit</code>:</p>
+        <code-block lang="plain text" src="samples/loadtime/comma.txt"/>
+        <p>Write a list as a system property: <code>-Daether.weaver.tags.include=audit,metrics</code>.</p>
+    </chapter>
+
+    <chapter title="When a key cannot be read" id="when-a-key-cannot-be-read">
+        <p>A key that does not exist is reported as <a href="diagnostic-codes.topic" anchor="aw2310">AW2310</a> and ignored. The
+            agent suggests the nearest key:</p>
+        <code-block lang="plain text" src="samples/loadtime/unknown-key.txt"/>
+        <p>A value that does not fit gets the same code, such as <code>enabled=ture</code>. The key is then left to the other
+            source or its default; it does not become <code>false</code>. Read the start of the output after each change of the
+            settings.</p>
+    </chapter>
+
+    <chapter title="Settings of the other drivers" id="settings-of-the-other-drivers">
+        <p>No driver reads a file of settings on its own. The weaving class loader reads only the configuration that your code
+            passes to <code>create</code>. The page <a href="weave-in-a-class-loader-of-your-own.topic">Weave in a class loader of
+            your own</a> builds it from the system properties.</p>
+        <p>The Maven plugin reads none of these keys. Its parameters <code>skip</code>, <code>failOnError</code>,
+            <code>explain</code>, <code>dumpDirectory</code>, <code>weaveDependencies</code>, and <code>allowSigned</code> stand in
+            the pom or come from their own properties. The testkit takes no settings.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="reference">
+            <a href="maven-goals-and-parameters.topic"/>
+        </category>
+    </seealso>
+</topic>

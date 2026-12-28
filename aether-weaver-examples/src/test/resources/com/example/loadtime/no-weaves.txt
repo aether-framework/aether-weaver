@@ -1,0 +1,5 @@
+Aether Weaver: AW2302 no META-INF/aether/weaves.json was found on the classpath
+    the manifest is written by aether-weaver-processor during compilation, so its absence usually means the processor is not on the annotation processor path
+  remedy: add aether-weaver-processor as a provided-scope dependency of every module that declares a weave
+Aether Weaver 0.1.3 — no weaves to apply (enabled, verification=strict, onError=fail, phase=default).
+12.50 EUR

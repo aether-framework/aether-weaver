@@ -1,0 +1,2 @@
+Aether Weaver 0.1.3 — no weaves to apply (enabled, verification=strict, onError=fail, phase=default).
+12.50 EUR

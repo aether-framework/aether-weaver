@@ -1,0 +1,3 @@
+Aether Weaver: halting — weaving com.example.loadtime.Checkout failed and onError=fail.
+  Continuing would run an application whose weaves did not apply, which surfaces later as behaviour nobody can connect to a cause.
+  Set aether.weaver.onError=report to continue instead.

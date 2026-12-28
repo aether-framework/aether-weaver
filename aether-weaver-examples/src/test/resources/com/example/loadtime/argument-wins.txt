@@ -1,0 +1,3 @@
+Aether Weaver 0.1.3 — 1 weave, 1 target, fingerprint <fingerprint>, enabled, verification=strict, onError=fail, phase=default (premain).
+total() was called
+12.50 EUR

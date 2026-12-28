@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="attach-the-agent-to-a-running-jvm" title="Attach the agent to a running JVM">
+    <link-summary id="summary">Load the agent into a JVM that is already running, weave classes it has loaded with a static weave, and read AW2101 for weaves that add members.</link-summary>
+    <web-summary rel="summary"/>
+
+    <p>A shop is running, and its <code>Checkout</code> is loaded. Attach the agent from a second JVM, with a
+        <tooltip term="static weave">static weave</tooltip>: the agent retransforms the loaded class, and the next call runs
+        woven.</p>
+    <code-block lang="java" src="regions/attach-the-agent-to-a-running-jvm-static.java"/>
+    <p>A static weave adds nothing to <code>Checkout</code>; the woven method calls the static handler of the weave. That is what
+        the JVM still allows for a class that is loaded.</p>
+
+    <chapter title="Attach from a second JVM" id="attach-from-a-second-jvm">
+        <p>The attach API of the JDK loads the agent jar into the JVM with a given process id. This tool takes the process id, the
+            agent jar, and the settings of the agent:</p>
+        <code-block lang="java" src="regions/attach-the-agent-to-a-running-jvm-tool.java"/>
+        <p>The settings are the same comma-separated pairs as after <code>-javaagent:</code>, and <code>null</code> means none.
+            Start the shop with <code>-XX:+EnableDynamicAgentLoading</code>. Without it, the JVM still loads the agent and prints
+            <code>WARNING: A Java agent has been loaded dynamically</code>.</p>
+        <p>The shop needs <code>%runtime%</code>, <code>%engine%</code>, and <code>%api-module%</code> on its class path from the
+            start, and its <tooltip term="manifest">manifest</tooltip> with the weave. The attach adds only the agent jar.</p>
+    </chapter>
+
+    <chapter title="Read what the shop prints" id="read-what-the-shop-prints">
+        <p>The shop printed the total once, waited, and printed it again after the attach:</p>
+        <code-block lang="plain text" src="samples/attach/static.txt"/>
+        <p>The agent prints its closing line into the output of the shop, and ends it with <code>(agentmain)</code>. Classes that
+            load after the attach are woven as they load, as under <code>-javaagent</code>.</p>
+    </chapter>
+
+    <chapter title="Weaves that add members" id="weaves-that-add-members">
+        <p>An <tooltip term="instance weave">instance weave</tooltip> merges its handler into <code>Checkout</code>, which adds a
+            method:</p>
+        <code-block lang="java" src="regions/attach-the-agent-to-a-running-jvm-instance.java"/>
+        <p>The JVM does not let a loaded class gain members, so the agent reports
+            <a href="diagnostic-codes.topic" anchor="aw2101">AW2101</a> and leaves the loaded class as it is:</p>
+        <code-block lang="plain text" src="samples/attach/instance.txt"/>
+        <p>The diagnostic names the weave, the loaded class, and what makes the weave structural. The weave stays in the plan: a
+            class of its targets that loads after the attach is woven in full.</p>
+        <p>Every instance weave with a handler or a member therefore needs the class before it loads. Weave at build time, or start the JVM with <code>-javaagent</code>.</p>
+    </chapter>
+
+    <chapter title="Check that the attach worked" id="check-that-the-attach-worked">
+        <p>The closing line ends with <code>(agentmain)</code>, and the next call prints the line of the weave. If the shop prints
+            <code>AW2101</code> instead, write the weave as a static weave.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="tasks">
+            <a href="weave-without-new-members.topic"/>
+        </category>
+    </seealso>
+</topic>

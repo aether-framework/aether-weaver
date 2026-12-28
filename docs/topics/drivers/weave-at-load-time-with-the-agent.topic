@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="weave-at-load-time-with-the-agent" title="Weave at load time with the Java agent">
+    <link-summary id="summary">Start the JVM with -javaagent to weave classes as they load: what goes on the class path, what the agent prints, and what happens when weaving fails.</link-summary>
+    <web-summary rel="summary"/>
+
+    <p>Start the JVM with the agent jar of <code>%agent%</code>. Every class that loads afterwards passes through the agent, and
+        the agent weaves each class that a weave names. The agent jar does not contain the engine, so put its dependencies on the
+        class path too:</p>
+    <code-block lang="shell" ignore-vars="false">CP=app.jar:aether-weaver-runtime-%version%.jar
+CP=$CP:aether-weaver-engine-%version%.jar:aether-weaver-api-%version%.jar
+java -javaagent:aether-weaver-agent-%version%.jar -cp "$CP" com.example.loadtime.Main</code-block>
+    <p><path>app.jar</path> holds <code>Checkout</code>, this weave, and the <tooltip term="manifest">manifest</tooltip>
+        that the annotation processor wrote while <code>javac</code> compiled them. The class files themselves are not woven:</p>
+    <code-block lang="java" src="regions/weave-at-load-time-with-the-agent-weave.java"/>
+
+    <chapter title="Read what the agent prints" id="read-what-the-agent-prints">
+        <p>Before <code>main</code> runs, the agent prints one closing line. Then <code>total()</code> runs woven:</p>
+        <code-block lang="plain text" src="samples/loadtime/agent.txt"/>
+        <p>The closing line names the version and how many weaves and <tooltip term="target">targets</tooltip> the plan holds.
+            Then come the fingerprint of the plan and the settings that are in force. <code>premain</code> says that the agent came from
+            <code>-javaagent</code>. The same class files run without the agent print only <code>12.50 EUR</code>.</p>
+    </chapter>
+
+    <chapter title="Where the agent finds the weaves" id="where-the-agent-finds-the-weaves">
+        <p>The agent reads every manifest on the class path once, when it starts. If there is none, the agent installs nothing
+            and says why with <a href="diagnostic-codes.topic" anchor="aw2302">AW2302</a>.</p>
+        <p>The run then prints the total alone:</p>
+        <code-block lang="plain text" src="samples/loadtime/no-weaves.txt"/>
+        <p>A jar that the program opens later with a class loader of its own is not read. A class that the JVM loaded before the
+            agent started is not woven either. To reach classes that are already loaded,
+            <a href="attach-the-agent-to-a-running-jvm.topic">attach the agent</a> with a weave that adds no members.</p>
+    </chapter>
+
+    <chapter title="Give the agent settings" id="give-the-agent-settings">
+        <p>Write settings after the jar, as comma-separated pairs. The same keys work as system properties with the prefix
+            <code>aether.weaver.</code>, and where both name a key, the agent argument wins:</p>
+        <code-block lang="shell" ignore-vars="false">java -javaagent:aether-weaver-agent-%version%.jar=dump=woven,verification=strict \
+    -cp "$CP" com.example.loadtime.Main</code-block>
+        <p><code>dump=woven</code> writes the original, the woven class, and a diff for each woven class into the directory
+            <path>woven</path>. The page <a href="configure-a-run.topic">Configure a run</a> has the other keys.</p>
+    </chapter>
+
+    <chapter title="When weaving a class fails" id="when-weaving-a-class-fails">
+        <p>The setting <code>onError</code> decides what happens when weaving a class throws. With <code>fail</code>, the default,
+            the agent halts the JVM with exit status 70 and prints the stack trace after these lines:</p>
+        <code-block lang="plain text" src="samples/loadtime/halt.txt"/>
+        <p>It halts instead of exiting, so no shutdown hook runs.</p>
+        <warning>
+            <p>With <code>onError=report</code>, the JVM goes on and defines the class from its original bytes. The class runs
+                unwoven, and the agent prints nothing about it.</p>
+        </warning>
+        <p>The agent prints diagnostics only until its closing line. What a class reports when it loads later, such as
+            <a href="diagnostic-codes.topic" anchor="aw4090">AW4090</a>, reaches no output. To see those, weave the same classes
+            with the goal <code>weave</code> or in a test.</p>
+    </chapter>
+
+    <chapter title="Check that the agent weaves" id="check-that-the-agent-weaves">
+        <p>Look for the closing line with <code>1 weave, 1 target</code>, and for the line of the weave before the total. If the
+            agent prints <code>no weaves to apply</code>, continue on the page
+            <a href="nothing-was-woven.topic">Problems when applying weaves</a>.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="concepts">
+            <a href="choose-when-to-weave.topic"/>
+        </category>
+    </seealso>
+</topic>
