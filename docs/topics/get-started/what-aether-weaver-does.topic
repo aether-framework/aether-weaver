@@ -45,8 +45,8 @@
             <li><p>A class that no weave names is returned unchanged. Only calls of the experimental extension methods
                 are rewritten in it.</p></li>
             <li><p>The <tooltip term="weave policy">weave policy</tooltip> never weaves <code>java.*</code> or Aether
-                Weaver itself. It refuses other JDK packages and signed jars unless the configuration allows
-                them.</p></li>
+                Weaver itself, and refuses other JDK packages. The Maven plugin and the weaving class loader also
+                refuse classes of signed jars, unless their configuration allows them.</p></li>
             <li><p>A class that the same set of weaves has woven before is left as it is.</p></li>
             <li><p>The handlers are injected, then the members of the weave are merged. A refused injection leaves the
                 whole class as it was.</p></li>
@@ -66,9 +66,10 @@
             <code-block lang="plain text" src="samples/overview/checkout-woven.txt"/>
         </compare>
         <p>Each checkout has its own counter. The class <code>CheckoutLog</code> never loads: the two lines of
-            output come from a run in which its class file was deleted after weaving. A field initializer of
-            the weave is not copied with the field, which <a href="diagnostic-codes.topic" anchor="aw1093">AW1093</a>
-            notes.</p>
+            output come from a run in which its class file was deleted after weaving. A field of the weave
+            arrives without its initializer, so
+            <a href="add-fields-and-methods.topic" anchor="initializers">start every added field at its default
+            value</a>.</p>
         <p>A static weave works the other way. It stays a class of its own, its handlers are static, and the woven
             <code>total()</code> calls across to it:</p>
         <code-block lang="java" src="regions/what-static-weave.java"/>
