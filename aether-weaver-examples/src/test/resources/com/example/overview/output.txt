@@ -1,0 +1,4 @@
+total() call 1
+12.50 EUR
+total() call 2
+12.50 EUR

@@ -1,0 +1,7 @@
+Compiled from "Checkout.java"
+public class com.example.overview.Checkout {
+  private int calls;
+  public com.example.overview.Checkout();
+  public java.lang.String total();
+  void beforeTotal();
+}
