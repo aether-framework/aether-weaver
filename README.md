@@ -69,7 +69,7 @@ the results — because there is exactly one engine, and a driver only supplies 
   your build already has.
 - **🔁 One engine, four drivers.** Build time, load time, in a running application, in a test. Same
   planner, same injectors, same verifier; a driver decides only where the bytes come from and when.
-  Three of the four are proven byte-for-byte identical by a test.
+  For three of the four, a test shows byte-for-byte identical output on its fixture.
 - **🎯 Errors before bytes.** An annotation processor checks your weaves against the *source* at
   compile time, and the engine checks them again against the *class file*. Both speak the same
   catalogue of 132 numbered diagnostics, so a mistake has the same code and explanation wherever it
@@ -325,9 +325,9 @@ That is why the drivers agree. There is nothing per-driver left to disagree abou
 | **Weaving class loader** | `aether-weaver-runtime` | inside a running application | You load plugins, mods or extensions yourself |
 | **Testkit** | `aether-weaver-testkit` | in memory, in a JUnit test | You want to assert on the woven class, redefining nothing |
 
-The Maven plugin, the agent and the weaving class loader produce **byte-identical output** — an
-end-to-end test weaves one fixture through all three and compares SHA-256 digests, and a second
-test asserts the fixture really was modified, so three drivers that all did nothing cannot pass it.
+The Maven plugin, the agent and the weaving class loader share one engine. An end-to-end test weaves
+one fixture through all three and finds **byte-identical output**, and a second test asserts the
+fixture really was modified, so three drivers that all did nothing cannot pass it.
 
 🧭 Which one you want:
 **[Choose when to weave](https://docs.splatgames.de/user/aether/weaver/choose-when-to-weave.html)**.
