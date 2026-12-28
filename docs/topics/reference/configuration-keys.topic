@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="configuration-keys" title="Configuration keys">
+    <link-summary id="summary">Every configuration key of the Java agent and the weaving class loader, its values and default, which driver acts on it, and how sources merge.</link-summary>
+    <web-summary rel="summary"/>
+
+    <p>The Java agent and the weaving class loader take their settings as keys that start with <code>aether.weaver.</code>. In
+        agent arguments the prefix is left out. The Maven plugin reads no key; it has
+        <a href="maven-goals-and-parameters.topic">parameters of its own</a>.</p>
+
+    <chapter title="Keys" id="keys">
+        <p>Booleans and named values are read without regard to case, and every value is trimmed first:</p>
+        <table>
+            <tr><td>Key</td><td>Values</td><td>Default</td><td>Acted on by</td></tr>
+            <tr><td><code>enabled</code></td><td><code>true</code>, <code>false</code></td><td><code>true</code></td><td>the agent, which installs nothing when <code>false</code>; the loader weaves anyway</td></tr>
+            <tr><td><code>verification</code></td><td><code>strict</code>, <code>report</code>, <code>off</code></td><td><code>strict</code></td><td>both</td></tr>
+            <tr><td><code>onError</code></td><td><code>fail</code>, <code>report</code></td><td><code>fail</code></td><td>both</td></tr>
+            <tr><td><code>dump</code></td><td>a directory</td><td>none</td><td>both</td></tr>
+            <tr><td><code>explain</code></td><td><code>true</code>, <code>false</code></td><td><code>false</code></td><td>both; the agent prints the report at startup</td></tr>
+            <tr><td><code>tags.include</code></td><td>tags, separated by commas</td><td>all weaves</td><td>both</td></tr>
+            <tr><td><code>tags.exclude</code></td><td>tags, separated by commas</td><td>none</td><td>both</td></tr>
+            <tr><td><code>weave[NAME].enabled</code></td><td><code>true</code>, <code>false</code></td><td>the tag filter decides</td><td>both</td></tr>
+            <tr><td><code>policy.allowSigned</code></td><td><code>true</code>, <code>false</code></td><td><code>false</code></td><td>the loader only</td></tr>
+            <tr><td><code>policy.allowPackage</code></td><td>packages, separated by commas</td><td>none</td><td>no driver</td></tr>
+            <tr><td><code>phase</code></td><td><code>early</code>, <code>default</code></td><td><code>default</code></td><td>no driver</td></tr>
+            <tr><td><code>weave[NAME].priority</code></td><td>an integer</td><td>none</td><td>no driver</td></tr>
+            <tr><td><code>injector[NAME].enabled</code></td><td><code>true</code>, <code>false</code></td><td>none</td><td>no driver</td></tr>
+        </table>
+        <p>Both means the agent and the weaving class loader. A key that no driver acts on is read and merged, but nothing is woven
+            differently. The agent still shows <code>phase</code> and <code>POLICY RELAXED</code> in its summary line.</p>
+    </chapter>
+
+    <chapter title="What each key does" id="what-each-key-does">
+        <p>These keys need more than a value to use them correctly:</p>
+        <deflist type="medium">
+            <def id="verification">
+                <title><code>verification</code></title>
+                <p>With <code>strict</code>, a woven class that the verifier refuses counts as a failure, and <code>onError</code>
+                    decides what follows. <code>report</code> reports it and keeps the original class, and <code>off</code> checks
+                    nothing.</p>
+            </def>
+            <def id="on-error">
+                <title><code>onError</code></title>
+                <p>For a class whose weaving throws: <code>fail</code> makes the agent halt the JVM with exit status 70 and the loader
+                    throw <code>ClassNotFoundException</code>. With <code>report</code>, the class loads unwoven.</p>
+            </def>
+            <def id="dump">
+                <title><code>dump</code></title>
+                <p>Writes each woven class into the directory, before and after weaving. <code>off</code> or an empty value sets
+                    nothing. A value that is no valid path stops the parsing with an exception.</p>
+            </def>
+            <def id="tags">
+                <title><code>tags.include</code>, <code>tags.exclude</code></title>
+                <p>An excluded tag removes the weave. A non-empty include list keeps only weaves with one of its tags, so a weave
+                    without tags disappears.</p>
+            </def>
+            <def id="weave-enabled">
+                <title><code>weave[NAME].enabled</code></title>
+                <p><code>NAME</code> is the binary name of a weave class, such as <code>com.example.trust.ReceiptAudit</code>. It
+                    overrides the tag filter for that weave. A name that matches no weave is not reported.</p>
+            </def>
+            <def id="allow-signed">
+                <title><code>policy.allowSigned</code></title>
+                <p>Lets the weaving class loader weave classes of signed jars, without a diagnostic. The agent weaves them in any
+                    case.</p>
+            </def>
+            <def id="allow-package">
+                <title><code>policy.allowPackage</code></title>
+                <p>Reopens nothing: every driver uses the standard <a href="what-the-weave-policy-refuses.topic">weave policy</a>,
+                    which refuses <code>javax.*</code> and the other JDK packages.</p>
+            </def>
+        </deflist>
+        <p>No key configures plugins. <code>aether.weaver.plugins.allow</code> is reported as an unknown key.</p>
+    </chapter>
+
+    <chapter title="Where the drivers read keys" id="where-the-drivers-read-keys">
+        <p>The agent reads two sources at startup: system properties, then its agent arguments. Agent arguments are pairs of key and
+            value, separated by commas:</p>
+        <code-block lang="shell" ignore-vars="false">java -javaagent:%agent%-%version%.jar=verification=report,dump=target/woven \
+     -cp "$CLASSPATH" com.example.shop.Main</code-block>
+        <p>The class path holds the application and the modules of the agent, as
+            <a href="weave-at-load-time-with-the-agent.topic">weaving at load time with the agent</a> shows. Because the comma separates arguments, a list in agent arguments holds one entry. Write longer lists as a system
+            property. Of the system properties, only those that start with <code>aether.weaver.</code> are read.</p>
+        <p>The weaving class loader reads no source of its own. You hand it a <code>WeaverConfig</code>, which you can build from a
+            properties file and the system properties:</p>
+        <code-block lang="java" src="regions/configuration-keys-loader.java"/>
+        <p>The file of the test holds four keys:</p>
+        <code-block lang="properties" src="regions/configuration-keys-file.properties"/>
+    </chapter>
+
+    <chapter title="How sources merge" id="how-sources-merge">
+        <p>A later source wins for each key that it sets. For the agent, agent arguments beat system properties. Some keys merge
+            differently:</p>
+        <table>
+            <tr><td>Key</td><td>Merge rule</td></tr>
+            <tr><td>most keys</td><td>the value of the later source wins</td></tr>
+            <tr><td><code>tags.include</code>, <code>tags.exclude</code></td><td>both form one filter, and a later source replaces it whole</td></tr>
+            <tr><td><code>weave[NAME]</code> settings</td><td>each setting of each weave merges on its own</td></tr>
+            <tr><td><code>policy.allowSigned</code></td><td><code>true</code> in any source wins; <code>false</code> never takes it back</td></tr>
+            <tr><td><code>policy.allowPackage</code></td><td>the packages of all sources add up</td></tr>
+            <tr><td><code>dump</code></td><td><code>off</code> sets nothing, so the earlier directory stays</td></tr>
+        </table>
+        <p>With <code>-Daether.weaver.verification=off</code> and the agent argument <code>verification=report</code>, the summary of
+            the agent shows that the argument won:</p>
+        <code-block lang="plain text" src="samples/config/agent-beats-property.txt"/>
+    </chapter>
+
+    <chapter title="A key that cannot be read" id="a-key-that-cannot-be-read">
+        <p>Five mistakes are reported as <a href="diagnostic-codes.topic" anchor="aw2310">AW2310</a>. They are an unknown key, a bad
+            boolean, a priority that is no integer, an unknown named value, and an agent argument without <code>=</code>. The setting is then left to an earlier source or the default,
+            so <code>enabled=ture</code> never switches weaving off. A misspelt agent argument looks like this:</p>
+        <code-block lang="plain text" src="samples/config/unknown-key.txt"/>
+        <p>The summary line shows <code>verification=strict</code>, because the misspelt key changed nothing. A near miss gets a
+            suggestion; a key within the brackets of <code>weave[NAME]</code> is never checked.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="tasks">
+            <a href="configure-a-run.topic"/>
+            <a href="weave-in-a-class-loader-of-your-own.topic"/>
+        </category>
+    </seealso>
+</topic>
