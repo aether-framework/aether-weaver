@@ -38,19 +38,22 @@
     </chapter>
 
     <chapter title="Know what require = 0 does not do" id="require-zero">
-        <p><code>require = 0</code> does not make a missing place optional. A point that names a call, a field, or
-            another target and finds nothing reports <code>AW1043</code> on its own, before anything is counted. A
-            declaration with <code>target = "PriceList.lookup"</code> and <code>require = 0</code> fails the compilation
-            with the processor, and the testkit reports the same error when it weaves. A weave cannot be written to
-            apply only where a call happens to exist.</p>
+        <p><code>require = 0</code> lets a declaration at <code>RETURN</code> or <code>TAIL</code> find no place. A
+            handler at <code>RETURN</code> of a method that only throws then changes nothing, and nothing is
+            reported.</p>
+        <p>The points that search the body for an instruction report <code>AW1043</code> on their own when they find
+            nothing, whatever <code>require</code> says. These are <code>INVOKE</code>, <code>INVOKE_AFTER</code>,
+            <code>FIELD</code>, <code>NEW</code>, <code>CONSTANT</code>, and <code>THROW</code>. A declaration with
+            <code>target = "PriceList.lookup"</code> and <code>require = 0</code> fails the compilation with the
+            processor, and the testkit reports the same error when it weaves. A weave cannot be written to apply only
+            where a call happens to exist.</p>
     </chapter>
 
     <chapter title="Count several declarations together" id="group">
         <p>A <code>@Group</code> on the weave class sets one limit for several declarations. Each declaration joins it
             with <code>group = "..."</code>, and its own <code>require</code> and <code>allow</code> are not checked.
-            Write <code>require = 0</code> on them, because an omitted <code>require</code> reads as a requirement of
-            one. The weave in this sample puts a handler before each of the two lookups, but allows one place in
-            total:</p>
+            The sample writes <code>require = 0</code> on each, so that no declaration seems to need a place of its
+            own. Its weave puts a handler before each of the two lookups, but allows one place in total:</p>
         <code-block lang="java" src="samples/require/Group.java.sample" collapsible="true"
                     collapsed-title="PriceLookups.java with a group of two declarations"/>
         <p>The processor does not count groups, so the compilation succeeds. The engine counts when it weaves the class.
@@ -58,8 +61,9 @@
             woven:</p>
         <code-block lang="plain text" src="samples/require/group.txt"/>
         <p>The message lists every declaration of the group with its own count, so you can see which one changed. A
-            <code>min</code> of 1 is the default; a <code>max</code> of 0 sets no upper limit. Each declaration of a
-            group must still find a place for its own point, as described for <code>require = 0</code>.</p>
+            <code>min</code> of 1 is the default; a <code>max</code> of 0 sets no upper limit. A declaration of a
+            group at <code>INVOKE</code> or another searching point still reports <code>AW1043</code> when it finds
+            nothing, as it does with <code>require = 0</code>.</p>
     </chapter>
 
     <seealso>
