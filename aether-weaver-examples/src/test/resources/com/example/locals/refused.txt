@@ -1,0 +1,12 @@
+== ShippingByType (weave)
+AW1051 com.example.locals.ShippingByType.adjustShipping(Lcom/example/locals/Cart;I)V parameter 1 (@Local in total(Cart)) captures a int, and 2 are live at this injection point
+    slot 2 sum:int [9..57)
+    slot 3 shipping:int [44..57)
+  remedy: say which: @Local(name = "…") is the readable form, @Local(ordinal = n) the positional one. Two candidates and a coin flip is not resolution
+== ShippingMisspelled (weave)
+AW1050 com.example.locals.ShippingMisspelled.adjustShipping(Lcom/example/locals/Cart;I)V parameter 1 (@Local in total(Cart)) captures a local named 'shiping', which is not live at this injection point
+    live here: this:Checkout, cart:Cart, sum:int, shipping:int
+  remedy: a variable declared later in the method, or one whose scope has already ended, does not match even though it exists somewhere in the table — pick one from the listing above, or inject where the variable is live
+== ShippingNotMutable (compile)
+AW1054 @Local on shipping takes a carrier without mutable = true
+    remedy: add mutable = true if the handler means to write the variable, or declare the parameter as the variable's own type if it only reads it

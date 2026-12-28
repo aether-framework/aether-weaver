@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="read-and-change-local-variables" title="Read and change local variables">
+    <link-summary id="summary">Hand a handler a local variable of the target method with @Local, and write a new value back with a LocalIntRef or LocalRef.</link-summary>
+    <web-summary rel="summary"/>
+    <p>Add a parameter with <code>@Local(name = "sum")</code> to the handler, and it receives that local variable of the target
+        method. To change the variable, declare <code>mutable = true</code> and take a carrier such as <code>LocalIntRef</code>.</p>
+    <p>In this <code>Checkout</code> of the shop library, <code>sum</code> and <code>shipping</code> are locals of <code>total</code>:</p>
+    <code-block lang="java" src="regions/read-and-change-local-variables-checkout.java"/>
+    <p>The weave stands before the call of <code>List.add</code>, where both locals have their values. It reads <code>sum</code> and
+        sets <code>shipping</code> to 0 for Ada:</p>
+    <code-block lang="java" src="regions/read-and-change-local-variables-weave.java"/>
+
+    <chapter title="Check the written value" id="check-the-written-value">
+        <p>Ada and Bob buy the same items:</p>
+        <code-block lang="java" src="regions/read-and-change-local-variables-main.java"/>
+        <p>Woven, Ada's total no longer includes the shipping of 490:</p>
+        <compare type="top-bottom" first-title="Unwoven" second-title="Woven">
+            <code-block lang="plain text" src="samples/locals/unwoven.txt"/>
+            <code-block lang="plain text" src="samples/locals/woven.txt"/>
+        </compare>
+        <p>The engine builds the <code>LocalIntRef</code> around the current value, calls the handler, and copies
+            <code>shipping.get()</code> back into the variable when the handler returns. <code>return sum + shipping</code> then uses the new
+            value. An <code>int</code> parameter such as <code>sum</code> is a copy: the handler can read it, but not change the variable.</p>
+        <p>A reference variable takes <code>LocalRef</code>. Each primitive type has a carrier of its own in
+            <code>de.splatgames.aether.weaver.api.callback</code>, such as <code>LocalLongRef</code> for a <code>long</code>.</p>
+    </chapter>
+
+    <chapter title="How the variable is chosen" id="how-the-variable-is-chosen">
+        <p><code>name</code> picks the variable of that name that exists at the place of the handler. A variable that is declared
+            later, or whose block has ended, does not count. Without <code>name</code>, the engine takes the one variable of the
+            parameter's type, and needs exactly one.</p>
+        <p>The <code>@Local</code> parameters come last, after the target's arguments and after a callback. These mistakes are reported,
+            the first two when the class is woven, the third while <code>javac</code> runs:</p>
+        <code-block lang="plain text" src="samples/locals/refused.txt"/>
+        <p>Without <code>name</code>, both <code>sum</code> and <code>shipping</code> are <code>int</code>, so the request is ambiguous:
+            <a href="diagnostic-codes.topic" anchor="aw1051">AW1051</a>. A misspelled name is
+            <a href="diagnostic-codes.topic" anchor="aw1050">AW1050</a>, and the message lists the variables that exist there.
+            A carrier without <code>mutable = true</code> is <code>AW1054</code>.</p>
+    </chapter>
+
+    <chapter title="Weave a library compiled without variable names" id="the-target-needs-the-names">
+        <p>Variable names exist in a class file only when its source was compiled with <code>-g</code>. Maven compiles with it by
+            default. A library compiled without it has no names, and weaving it reports
+            <a href="diagnostic-codes.topic" anchor="aw1052">AW1052</a> for each <code>@Local</code>:</p>
+        <code-block lang="plain text" src="samples/locals/no-debug.txt"/>
+        <p>Then the handler cannot read the variable by name. <code>@Local(index = n)</code> names the slot of the variable
+            in the bytecode instead, which you read with <code>javap -c</code>. A slot can hold another variable after a recompilation of
+            the library, so prefer the name where you can.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="tasks">
+            <a href="inject-at-a-call-a-field-or-a-throw.topic"/>
+            <a href="return-early-or-change-the-result.topic"/>
+        </category>
+    </seealso>
+</topic>

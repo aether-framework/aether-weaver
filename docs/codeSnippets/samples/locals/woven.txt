@@ -1,0 +1,4 @@
+Ada: sum 1200, shipping 490
+1200
+Bob: sum 1200, shipping 490
+1690
