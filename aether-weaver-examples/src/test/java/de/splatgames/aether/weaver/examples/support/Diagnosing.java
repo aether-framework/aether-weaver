@@ -31,9 +31,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * Runs the samples of the test-and-diagnose section where they go wrong on purpose.
  *
- * <p>{@link Samples} asserts that a sample compiles and that the goal {@code weave} succeeds. The pages of this section
- * show what a reader sees when neither holds: the compiler's diagnostics, the log of a failed goal, the explain report
- * and the dump. These helpers run the same tools and return what they printed instead of failing.
+ * <p>{@link Samples} asserts that a sample compiles and that the goal {@code weave} succeeds. The pages of
+ * "Test and diagnose" show what a reader sees when neither holds: the compiler's diagnostics, the log of a failed
+ * goal, the explain report and the dump. These helpers run the same tools and return what they printed instead of failing.
  *
  * @author Erik Pförtner
  * @since 0.1.0

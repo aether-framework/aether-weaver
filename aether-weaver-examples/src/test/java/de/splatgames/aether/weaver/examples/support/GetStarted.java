@@ -27,7 +27,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Helpers for the pages of the section "Get started": a first compilation, what a class declares, and what a program
  * prints when it fails.
  *
- * <p>{@link Samples} covers runs that succeed. The pages of this section also show the note of a reader's first
+ * <p>{@link Samples} covers runs that succeed. The pages of "Get started" also show the note of a reader's first
  * compilation, the members of a class before and after weaving, and the first line a JVM prints when a class that
  * the woven code needs is missing.
  *
