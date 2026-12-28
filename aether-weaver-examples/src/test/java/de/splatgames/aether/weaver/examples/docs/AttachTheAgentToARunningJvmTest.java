@@ -72,9 +72,8 @@ class AttachTheAgentToARunningJvmTest {
         command.add(String.join(File.pathSeparator, classpath.stream().map(Path::toString).toList()));
         command.add(PACKAGE + ".Shop");
         final Process shop = new ProcessBuilder(command).redirectErrorStream(true).start();
-        try {
-            final BufferedReader out = new BufferedReader(
-                    new InputStreamReader(shop.getInputStream(), StandardCharsets.UTF_8));
+        try (BufferedReader out = new BufferedReader(
+                new InputStreamReader(shop.getInputStream(), StandardCharsets.UTF_8))) {
             final StringBuilder printed = new StringBuilder();
             String line;
             while ((line = out.readLine()) != null) {

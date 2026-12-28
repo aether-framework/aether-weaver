@@ -16,4 +16,8 @@ public class Checkout {
         customers.add(cart.customer());
         return sum + shipping;
     }
+
+    public List<String> customers() {
+        return List.copyOf(customers);
+    }
 }
