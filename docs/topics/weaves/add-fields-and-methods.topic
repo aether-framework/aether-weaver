@@ -42,7 +42,7 @@
             at 0, <code>false</code>, or <code>null</code>, as <code>count</code> does.</p>
         <p>An instance field with an initializer, such as <code>private int limit = 3;</code>, passes
             <code>javac</code> and the processor. But <code>javac</code> moves the value into a constructor of the weave,
-            and the engine refuses a weave with a constructor. The testkit reports
+            and the engine refuses a weave with a constructor when it weaves. A test with the testkit reports
             <a href="diagnostic-codes.topic" anchor="aw1081">AW1081</a>:</p>
         <code-block lang="plain text" src="samples/problems/initializer.txt"/>
         <p>A <code>static final</code> constant is a different case. <code>javac</code> copies its value into every

@@ -38,11 +38,9 @@
     </chapter>
 
     <chapter title="AW1022 '*' matches 2 methods on com.example.problems.Checkout, and allow is not set" id="aw1022">
-        <p>The selector is the wildcard <code>*</code>, and it matched several methods:</p>
-        <code-block lang="plain text" src="samples/problems/wildcard.txt"/>
-        <p>Setting <code>allow</code> only silences this message of the processor. The engine accepts one method per
-            declaration and refuses every match of several methods with <code>AW1021</code> when the build weaves. Write
-            one declaration per method, each with its parameter types.</p>
+        <p>The selector is the wildcard <code>*</code>, and the target has more than one method. The message lists
+            them after <code>matches:</code>. A declaration changes one method, so write one declaration per method,
+            each with its parameter types, such as <code>total(String)</code> and <code>total(String, int)</code>.</p>
     </chapter>
 
     <chapter title="AW1043 no invocation matched INVOKE target=PriceList.lookup in total(String)" id="aw1043">
@@ -82,8 +80,8 @@
 
     <chapter title="AW1081 weave com.example.problems.CheckoutLimit declares a constructor" id="aw1081">
         <p>The weave declares a field with an initializer, such as <code>private int limit = 3;</code>. The weave has
-            no constructor in its source, but <code>javac</code> writes one to set the field. The testkit refuses the
-            weave:</p>
+            no constructor in its source, but <code>javac</code> writes one to set the field. Weaving refuses the
+            weave, here in a test with the testkit:</p>
         <code-block lang="plain text" src="samples/problems/initializer.txt"/>
         <p>Look for <code>=</code> in the field declarations of the weave, and for a constructor. Remove the
             initializer, so that the field starts at its default value; see
@@ -96,7 +94,7 @@
         <code-block lang="plain text" src="samples/problems/static-instance-handler.txt"/>
         <p>Check <code>kind</code> in <code>@Weave</code>. If the handler needs the fields of the target, remove
             <code>kind = Weave.Kind.STATIC</code>. Otherwise declare the handler <code>public static</code>; it receives
-            the arguments of the target method, not the target. See
+            the arguments of the target method. See
             <a href="weave-without-new-members.topic">weaves that add no members</a>.</p>
     </chapter>
 

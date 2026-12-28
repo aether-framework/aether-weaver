@@ -56,10 +56,8 @@
         <p>A shadow binds only to a member that the class file of the target declares. A field that another weave merges
             into <code>Checkout</code> is not one, whatever the priorities of the two weaves:</p>
         <code-block lang="plain text" src="samples/members/shadow-of-a-merged-field.txt"/>
-        <p>The processor reports <code>AW1030</code>, as shown. Without the processor, the engine refuses the shadow
-            too. It reports <a href="diagnostic-codes.topic" anchor="aw1034">AW1034</a> when the adding weave does not
-            have a strictly higher priority, and <code>AW1030</code> otherwise. Keep the field and the code that reads it
-            in one weave.</p>
+        <p>The processor reports <code>AW1030</code>, as shown, and the engine refuses the same shadow when it weaves.
+            Keep the field and the code that reads it in one weave.</p>
         <p>A static weave never becomes part of its target, so it has nothing to shadow. <code>@Shadow</code> there fails
             with <code>AW1090</code>; see <a href="weave-without-new-members.topic">weaves that add no members</a>.</p>
     </chapter>

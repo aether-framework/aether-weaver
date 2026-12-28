@@ -16,8 +16,7 @@
     <p>A <tooltip term="static weave">static weave</tooltip> stays a class of its own. The woven
         <code>total(long)</code> calls <code>CheckoutTrace.beforeTotal</code> across the class boundary, so the weave
         class must be on the class path at run time. The handler receives the arguments of the target method, here
-        <code>cents</code>, and no reference to the checkout. State lives in static fields, which all checkouts
-        share.</p>
+        <code>cents</code>. State lives in static fields, which all checkouts share.</p>
 
     <chapter title="Check that the target keeps its members" id="check-the-target">
         <p>Two calls of <code>total(500)</code> on the woven checkout print this:</p>
