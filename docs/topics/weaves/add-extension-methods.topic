@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="add-extension-methods" title="Add extension methods">
+    <link-summary id="summary">Let callers write cart.sum() for a method the class never declared, with the experimental Extension annotation and the goals stubs and weave.</link-summary>
+    <web-summary rel="summary"/>
+
+    <p>Experimental, without a promise of compatibility: give a library class a method that its author never wrote.
+        Callers write <code>cart.sum()</code>, and the build turns that into a call of a static method of yours.
+        <code>Cart</code> is the class of the library:</p>
+    <code-block lang="java" src="regions/add-extension-methods-cart.java"/>
+
+    <p>A class marked <code>@Extension</code> holds the method. Its first parameter, marked <code>@Receiver</code>, is
+        the cart that the caller writes before the dot:</p>
+    <code-block lang="java" src="regions/add-extension-methods-holder.java"/>
+    <p>Every <code>public static</code> method of the class is offered to its receiver. <code>Nulls.CHECKED</code> makes a call on <code>null</code> fail at once with a
+        message that names the extension, as a call of a real method would.</p>
+    <p>All types of the package <code>api.experimental</code>, such as
+        <a href="%api%/de/splatgames/aether/weaver/api/experimental/Receiver.html"><code>Receiver</code></a>, carry <code>@ApiStatus.Experimental</code>. Their form can change in any release, so keep code that names
+        them in few places.</p>
+
+    <procedure title="Build the extension and its callers" id="build">
+        <step>
+            <p>Compile the class with the extension with the annotation processor. It records the extension in the
+                <tooltip term="manifest">manifest</tooltip>. Run the goal <code>weave</code> over the same classes; it
+                adds the check for <code>null</code>.</p>
+        </step>
+        <step>
+            <p>In the module of the callers, run the goal <code>stubs</code> before <code>javac</code>. It writes a copy
+                of <code>Cart</code> that declares <code>sum()</code>, and says where javac must find it:</p>
+            <code-block lang="plain text" src="samples/extension/stubs.txt"/>
+        </step>
+        <step>
+            <p>Compile the callers with that folder ahead of the library on the class path:</p>
+            <code-block lang="java" src="samples/extension/CartReport.java.sample"/>
+        </step>
+        <step>
+            <p>Run the goal <code>weave</code> over the classes of the callers. It rewrites <code>cart.sum()</code> to
+                a call of <code>CartExtensions.sum(cart)</code> and logs one rewritten class:</p>
+            <code-block lang="plain text" src="samples/extension/weave.txt"/>
+        </step>
+    </procedure>
+
+    <chapter title="Check the rewritten call" id="check">
+        <p>The program runs with the real <code>Cart</code> of the library on its class path, not with the stub. It
+            prints the sum of 12.50 and 3.99, then the message of the refused call on <code>null</code>:</p>
+        <code-block lang="plain text" src="samples/extension/output.txt"/>
+    </chapter>
+
+    <chapter title="Know which step does what" id="steps">
+        <p>The goal <code>stubs</code> configures nothing. It writes the stubs and prints what the compiler needs. A
+            build that does not pass this on compiles against the real <code>Cart</code>, and <code>javac</code> stops
+            with <code>cannot find symbol</code> at <code>cart.sum()</code>. The stub is never on the class path at run
+            time: after the goal <code>weave</code>, no call of <code>Cart.sum</code> is left.</p>
+        <p><a href="%api%/de/splatgames/aether/weaver/api/experimental/Extension.html"><code>Extension</code></a>
+            also has the elements <code>scope</code> and <code>require</code>, which the goal <code>stubs</code>
+            reads. Mistakes in an extension class are reported as diagnostic codes from
+            <code>AW1300</code> to <code>AW1316</code>.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="reference">
+            <a href="maven-goals-and-parameters.topic"/>
+        </category>
+        <category ref="tasks">
+            <a href="weave-at-build-time-with-maven.topic"/>
+        </category>
+    </seealso>
+</topic>

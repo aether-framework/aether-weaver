@@ -1,0 +1,2 @@
+sum: 1649
+com.example.extension.Cart.sum was called on null (the extension in com.example.extension.CartExtensions declares its receiver @Receiver(nulls = CHECKED))
