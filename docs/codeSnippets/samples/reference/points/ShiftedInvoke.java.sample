@@ -1,0 +1,17 @@
+package com.example.reference.points;
+
+import de.splatgames.aether.weaver.api.At;
+import de.splatgames.aether.weaver.api.Inject;
+import de.splatgames.aether.weaver.api.Point;
+import de.splatgames.aether.weaver.api.Result;
+import de.splatgames.aether.weaver.api.Weave;
+
+@Weave(Checkout.class)
+public final class ShiftedInvoke {
+
+    @Inject(method = "total(Cart)",
+            at = @At(value = Point.INVOKE, target = "PriceList.price", shift = At.Shift.AFTER))
+    private void record(@Result int price) {
+        PointTrace.add("shifted " + price);
+    }
+}

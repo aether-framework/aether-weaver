@@ -1,0 +1,91 @@
+package com.example.reference.points;
+
+import de.splatgames.aether.weaver.api.At;
+import de.splatgames.aether.weaver.api.Inject;
+import de.splatgames.aether.weaver.api.Point;
+import de.splatgames.aether.weaver.api.Redirect;
+import de.splatgames.aether.weaver.api.Weave;
+
+public final class PointMistakes {
+}
+
+@Weave(Checkout.class)
+final class HeadShifted {
+    @Inject(method = "total(Cart)", at = @At(value = Point.HEAD, shift = At.Shift.AFTER))
+    private void headShifted() {
+    }
+}
+
+@Weave(Checkout.class)
+final class HeadWithTarget {
+    @Inject(method = "total(Cart)", at = @At(value = Point.HEAD, target = "PriceList.price"))
+    private void headWithTarget() {
+    }
+}
+
+@Weave(Checkout.class)
+final class InvokeWithoutTarget {
+    @Inject(method = "total(Cart)", at = @At(Point.INVOKE))
+    private void invokeWithoutTarget() {
+    }
+}
+
+@Weave(Checkout.class)
+final class OrdinalTooFar {
+    @Inject(method = "total(Cart)", at = @At(value = Point.CONSTANT, target = "int:100", ordinal = 2))
+    private void ordinalTooFar() {
+    }
+}
+
+@Weave(Checkout.class)
+final class FieldOtherAccess {
+    @Inject(method = "total(Cart)", at = @At(value = Point.FIELD, target = "discount", access = At.Access.PUT))
+    private void fieldOtherAccess() {
+    }
+}
+
+@Weave(Checkout.class)
+final class RedirectAtHead {
+    @Redirect(method = "total(Cart)", at = @At(Point.HEAD))
+    private static void redirectAtHead() {
+    }
+}
+
+@Weave(Checkout.class)
+final class RedirectAfterCall {
+    @Redirect(method = "total(Cart)", at = @At(value = Point.INVOKE_AFTER, target = "PriceList.price"))
+    private static int redirectAfterCall(PriceList prices, String item) {
+        return 0;
+    }
+}
+
+@Weave(Checkout.class)
+final class RedirectShifted {
+    @Redirect(method = "total(Cart)",
+            at = @At(value = Point.INVOKE, target = "PriceList.price", shift = At.Shift.BEFORE))
+    private static int redirectShifted(PriceList prices, String item) {
+        return 0;
+    }
+}
+
+@Weave(Checkout.class)
+final class UnknownCustomPoint {
+    @Inject(method = "total(Cart)", at = @At(custom = "shop:NOWHERE"))
+    private void unknownCustomPoint() {
+    }
+}
+
+@Weave(Checkout.class)
+final class OptionalNothing {
+    @Inject(method = "total(Cart)", at = @At(value = Point.INVOKE, target = "PriceList.discount()"), require = 0)
+    private void optionalNothing() {
+    }
+}
+
+@Weave(Checkout.class)
+final class ThrowIgnoresTarget {
+    @Inject(method = "total(Cart)", at = @At(value = Point.THROW, target = "java.lang.IllegalStateException"),
+            allow = 1)
+    private void throwIgnoresTarget() {
+    }
+}

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="injection-points" title="Injection points">
+    <show-structure for="chapter" depth="1"/>
+    <link-summary id="summary">Where each Point constant lands in a method, which target it needs, and how ordinal, shift, access, and slices narrow it.</link-summary>
+    <web-summary rel="summary"/>
+
+    <p>An injection point names the place inside the target method where a handler runs. <code>@At</code> chooses one of nine built-in points, and its other elements narrow the matches. A point that matches nothing fails the weave unless <code>require = 0</code>.</p>
+
+    <chapter title="The nine points" id="the-nine-points">
+        <p>Each row shows an <code>@At</code> from a tested weave on <code>Checkout.total(Cart)</code>, and where the handler runs:</p>
+        <table>
+            <tr><td>Point</td><td>Example</td><td>Runs</td><td>Target</td></tr>
+            <tr><td><code>HEAD</code></td><td><code>@At(Point.HEAD)</code></td><td>once, before the first instruction; in a constructor after its <code>super()</code> call</td><td>refused</td></tr>
+            <tr><td><code>RETURN</code></td><td><code>@At(Point.RETURN)</code></td><td>before every return instruction, early ones included</td><td>refused</td></tr>
+            <tr><td><code>TAIL</code></td><td><code>@At(Point.TAIL)</code></td><td>before the last return instruction of the body only, so not after an early return</td><td>refused</td></tr>
+            <tr><td><code>INVOKE</code></td><td><code>target = "PriceList.price"</code></td><td>before each matched call</td><td>required, method selector</td></tr>
+            <tr><td><code>INVOKE_AFTER</code></td><td><code>target = "PriceList.price"</code></td><td>after each matched call; <code>@Result</code> receives its value</td><td>required, method selector</td></tr>
+            <tr><td><code>FIELD</code></td><td><code>target = "discount", access = At.Access.GET</code></td><td>before each matched field access</td><td>required, field selector</td></tr>
+            <tr><td><code>NEW</code></td><td><code>target = "Receipt"</code></td><td>before the <code>new</code> instruction, so before the constructor and its arguments</td><td>required, class name</td></tr>
+            <tr><td><code>CONSTANT</code></td><td><code>target = "int:100"</code></td><td>before each load of the constant</td><td>optional; none matches every constant</td></tr>
+            <tr><td><code>THROW</code></td><td><code>@At(Point.THROW)</code></td><td>before each <code>athrow</code></td><td>ignored</td></tr>
+        </table>
+        <p>A missing required target, or a target on <code>HEAD</code>, <code>RETURN</code>, or <code>TAIL</code>, is <a href="diagnostic-codes.topic" anchor="aw1043">AW1043</a>. <code>THROW</code> takes a target without complaint and matches every <code>athrow</code> anyway.</p>
+    </chapter>
+
+    <chapter title="What a target matches" id="what-a-target-matches">
+        <p>A target of <code>INVOKE</code> or <code>FIELD</code> is a selector. <code>NEW</code> compares the class name as text. Each row shows the rule:</p>
+        <table>
+            <tr><td>Point</td><td>Matches</td></tr>
+            <tr><td><code>INVOKE</code>, <code>INVOKE_AFTER</code></td><td><code>invokevirtual</code>, <code>invokestatic</code>, <code>invokeinterface</code>, <code>invokespecial</code>; never <code>invokedynamic</code></td></tr>
+            <tr><td><code>FIELD</code></td><td>reads and writes, filtered by <code>access</code></td></tr>
+            <tr><td><code>NEW</code></td><td>the binary name, or a name ending in a dot and the target</td></tr>
+            <tr><td><code>CONSTANT</code></td><td>the value of a constant selector, also when the compiler wrote <code>bipush</code></td></tr>
+        </table>
+        <p>A lambda or a string concatenation is an <code>invokedynamic</code>. When its bootstrap names the target, the engine adds the note <a href="diagnostic-codes.topic" anchor="aw1103">AW1103</a>. The selector forms are listed in <a href="selector-syntax.topic">Selector syntax</a>.</p>
+    </chapter>
+
+    <chapter title="Ordinal, access, and shift" id="ordinal-access-and-shift">
+        <p>The other elements of <code>@At</code> narrow or move the matched positions. Each row names one element:</p>
+        <table>
+            <tr><td>Element</td><td>Default</td><td>Effect</td><td>Misuse</td></tr>
+            <tr><td><code>ordinal</code></td><td><code>-1</code>, every match</td><td>keeps the match at this index, counted from 0 inside the slice</td><td>past the last: <a href="diagnostic-codes.topic" anchor="aw1110">AW1110</a></td></tr>
+            <tr><td><code>access</code></td><td><code>ANY</code></td><td><code>FIELD</code> only: <code>GET</code>, <code>PUT</code>, <code>STATIC_GET</code>, <code>STATIC_PUT</code></td><td>no access of that kind: <a href="diagnostic-codes.topic" anchor="aw1043">AW1043</a></td></tr>
+            <tr><td><code>shift</code></td><td><code>NONE</code></td><td><code>BEFORE</code> one code element back, <code>AFTER</code> one forward, <code>BY</code> uses <code>by</code></td><td>on <code>HEAD</code>: <a href="diagnostic-codes.topic" anchor="aw1102">AW1102</a></td></tr>
+            <tr><td><code>by</code></td><td><code>0</code></td><td>code elements to move with <code>Shift.BY</code>; labels and line numbers count</td><td>more than 4: warning <a href="diagnostic-codes.topic" anchor="aw1112">AW1112</a></td></tr>
+        </table>
+        <p>A shift that leaves the method or the slice is <a href="diagnostic-codes.topic" anchor="aw1111">AW1111</a>, and drops every match of that <code>@At</code>. A tested weave shifts <code>INVOKE</code> on <code>PriceList.price</code> by <code>AFTER</code>. The handler then runs where <code>INVOKE_AFTER</code> runs, and its <code>@Result</code> parameter receives the price.</p>
+    </chapter>
+
+    <chapter title="Slices" id="slices">
+        <p>A slice limits the search to a part of the method. <code>slice = @Slice()</code> on the injector declares one, and <code>@At(slice = "id")</code> picks it by its <code>id</code>:</p>
+        <table>
+            <tr><td>Part</td><td>Rule</td></tr>
+            <tr><td><code>from</code>, <code>to</code></td><td>default <code>HEAD</code> and <code>TAIL</code>; each bound uses its first match, ordinal 0</td></tr>
+            <tr><td>Region</td><td>from the <code>from</code> position up to the <code>to</code> position, which is left out</td></tr>
+            <tr><td>Unknown <code>slice</code> id</td><td>no slice; the whole method, without a report</td></tr>
+            <tr><td><code>from</code> matches nothing</td><td><a href="diagnostic-codes.topic" anchor="aw1120">AW1120</a></td></tr>
+            <tr><td><code>to</code> matches nothing</td><td><a href="diagnostic-codes.topic" anchor="aw1121">AW1121</a></td></tr>
+            <tr><td>Bound ordinal past its matches</td><td>an empty region, without a report of its own</td></tr>
+            <tr><td><code>to</code> before <code>from</code></td><td><a href="diagnostic-codes.topic" anchor="aw1122">AW1122</a></td></tr>
+        </table>
+        <p>Because <code>to</code> is left out, <code>@Slice()</code> with <code>Point.RETURN</code> matches the early return of <code>total</code> and not the last one.</p>
+    </chapter>
+
+    <chapter id="points-of-redirect-and-wrap">
+        <title>Points of <code>@Redirect</code> and <code>@Wrap</code></title>
+        <p><code>@Redirect</code> and <code>@Wrap</code> replace one operation, so they accept only <code>INVOKE</code>, <code>FIELD</code>, and <code>NEW</code>. Any other point, <code>INVOKE_AFTER</code> included, is <a href="diagnostic-codes.topic" anchor="aw1061">AW1061</a>. Any <code>shift</code> is <a href="diagnostic-codes.topic" anchor="aw1102">AW1102</a>.</p>
+        <p>A <code>custom</code> point replaces <code>value</code> and names a point of a plugin. A name that no plugin declares is <a href="diagnostic-codes.topic" anchor="aw1101">AW1101</a>.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="reference">
+            <a href="handler-signatures.topic"/>
+            <a href="annotations.topic"/>
+        </category>
+    </seealso>
+</topic>
