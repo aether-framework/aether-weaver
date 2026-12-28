@@ -7,8 +7,7 @@
     <web-summary rel="summary"/>
 
     <p>The IntelliJ plugin draws the code of each handler into the target where it runs, and checks a weave while
-        you type it. It is not on the JetBrains Marketplace. Build it from the source repository, and
-        install the archive from disk.</p>
+        you type it. Build it from the source repository, and install the archive from disk.</p>
 
     <chapter title="Build and install the plugin" id="build-and-install-the-plugin">
         <p>The build needs JDK %java% and the source repository of Aether Weaver. The plugin needs IntelliJ IDEA 2026.2 or
