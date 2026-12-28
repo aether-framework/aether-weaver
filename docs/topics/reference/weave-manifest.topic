@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="weave-manifest" title="The weave manifest">
+    <link-summary id="summary">Every field of META-INF/aether/weaves.json with its default, what a driver reads from it, and what happens to a broken entry.</link-summary>
+    <web-summary rel="summary"/>
+
+    <p>While <code>javac</code> runs, the annotation processor writes <path>META-INF/aether/weaves.json</path>, the list of weaves
+        and extensions of one jar or class directory. The Maven plugin, the agent, and the weaving class loader find weaves only
+        through it. Its root object has four keys, in this order:</p>
+    <table>
+        <tr><td>Key</td><td>Default when absent</td><td>Meaning</td></tr>
+        <tr><td><code>version</code></td><td><code>1</code></td><td>the schema version; a version greater than 1 refuses the whole document</td></tr>
+        <tr><td><code>generator</code></td><td><code>unknown</code></td><td>free text that names the writer; nothing acts on it</td></tr>
+        <tr><td><code>weaves</code></td><td>empty</td><td>one object per weave class</td></tr>
+        <tr><td><code>extensions</code></td><td>empty</td><td>one object per extension method or constant</td></tr>
+    </table>
+    <p>Drivers take only <code>class</code> from a weave entry and read everything else from the class file of the weave. The other
+        fields describe the weave for tools that do not read class files.</p>
+
+    <chapter title="An example" id="an-example">
+        <p>This weave of the shop has a priority, a tag, a <code>@Unique</code> field, and two handlers:</p>
+        <code-block lang="java" src="regions/weave-manifest-weave.java"/>
+        <p>Compiled with the processor, it produces this manifest, which the test compares byte for byte:</p>
+        <code-block lang="json" src="samples/manifest/weaves.json" collapsible="true" collapsed-title="weaves.json"/>
+        <p>The processor writes no manifest for a module that declares neither a weave nor an extension. A missing file therefore does
+            not tell you whether the processor ran. If a manifest from an earlier compilation exists, the processor merges the new
+            entries into it by class name.</p>
+    </chapter>
+
+    <chapter title="Weave entries" id="weave-entries">
+        <p>Each object in <code>weaves</code> has these keys:</p>
+        <table>
+            <tr><td>Key</td><td>Default when absent</td><td>Meaning</td></tr>
+            <tr><td><code>class</code></td><td>required</td><td>binary name of the weave class</td></tr>
+            <tr><td><code>kind</code></td><td><code>INSTANCE</code></td><td><code>INSTANCE</code> or <code>STATIC</code></td></tr>
+            <tr><td><code>priority</code></td><td><code>0</code></td><td>the <code>priority</code> of <code>@Weave</code></td></tr>
+            <tr><td><code>require</code></td><td><code>REQUIRED</code></td><td>the <code>require</code> of <code>@Weave</code></td></tr>
+            <tr><td><code>phase</code></td><td><code>DEFAULT</code></td><td>the <code>phase</code> of <code>@Weave</code></td></tr>
+            <tr><td><code>tags</code></td><td>empty</td><td>the tags, which the tag filter reads from the class file</td></tr>
+            <tr><td><code>targets</code></td><td>empty</td><td>binary names of the targets</td></tr>
+            <tr><td><code>members</code></td><td>empty</td><td>every field and method that is not a handler</td></tr>
+            <tr><td><code>injectors</code></td><td>empty</td><td>one object per handler declaration</td></tr>
+        </table>
+        <p>A member has <code>disposition</code> (default <code>MERGE</code>), <code>kind</code> (<code>FIELD</code>),
+            <code>name</code>, <code>descriptor</code>, <code>targetName</code> (the name), and <code>unique</code>
+            (<code>false</code>). An injector has <code>kind</code> (<code>INJECT</code>), <code>id</code> (<code>unnamed</code>),
+            <code>handler</code> as name and descriptor, <code>method</code> as selector, <code>points</code>, <code>require</code>
+            and <code>allow</code> (<code>0</code>), and <code>group</code> (empty).</p>
+        <p>A point has <code>point</code> (<code>HEAD</code>), <code>target</code> (empty), <code>ordinal</code> (<code>-1</code>),
+            <code>shift</code> (<code>NONE</code>), <code>by</code> (<code>0</code>), <code>access</code> (<code>ANY</code>), and
+            <code>slice</code> (empty). These are the elements of <code>@At</code>, as the
+            <a href="injection-points.topic">reference of injection points</a> describes them.</p>
+    </chapter>
+
+    <chapter title="Extension entries" id="extension-entries">
+        <p>Each object in <code>extensions</code> describes one extension method. Unlike weave entries, the goals of the Maven plugin
+            act on these fields: they decide which calls are rewritten and which stubs are written.</p>
+        <table>
+            <tr><td>Key</td><td>Default when absent</td><td>Meaning</td></tr>
+            <tr><td><code>class</code>, <code>receiver</code>, <code>name</code>, <code>descriptor</code></td><td>required</td><td>the holder class, the extended type, and the method</td></tr>
+            <tr><td><code>kind</code></td><td><code>instance</code></td><td>the shape of the call it replaces</td></tr>
+            <tr><td><code>require</code></td><td><code>REQUIRED</code></td><td>whether a missing receiver fails the goal <code>stubs</code></td></tr>
+            <tr><td><code>nulls</code></td><td><code>UNCHECKED</code></td><td>the null check of the receiver</td></tr>
+            <tr><td><code>scope</code></td><td><code>PUBLIC</code></td><td>whether other modules see the extension</td></tr>
+        </table>
+        <p>The writer leaves out <code>kind</code>, <code>require</code>, <code>nulls</code>, and <code>scope</code> when they have their
+            default value.</p>
+    </chapter>
+
+    <chapter title="Broken and unknown content" id="broken-and-unknown-content">
+        <p>A manifest is read from whatever is on the class path, so Aether Weaver skips what it cannot use and keeps the rest:</p>
+        <table>
+            <tr><td>The manifest has</td><td>Result</td></tr>
+            <tr><td>a key that Aether Weaver does not know</td><td>ignored, without a diagnostic</td></tr>
+            <tr><td>a value of the wrong JSON type, or <code>null</code></td><td>read as absent, so the default applies</td></tr>
+            <tr><td>text that is not a JSON object</td><td>whole document refused, <a href="diagnostic-codes.topic" anchor="aw2300">AW2300</a></td></tr>
+            <tr><td>a <code>version</code> greater than 1</td><td>whole document refused, <a href="diagnostic-codes.topic" anchor="aw2301">AW2301</a></td></tr>
+            <tr><td>a weave without <code>class</code>, an injector without handler or method</td><td>that entry skipped, <code>AW2300</code></td></tr>
+            <tr><td>an incomplete extension, or one with an unknown <code>kind</code></td><td>that entry skipped, <code>AW2300</code></td></tr>
+            <tr><td>an unknown <code>require</code>, <code>nulls</code>, or <code>scope</code></td><td>entry kept with the default, <code>AW2300</code></td></tr>
+            <tr><td>a member without <code>name</code>, or a blank <code>point</code></td><td><code>IllegalArgumentException</code> from <code>ManifestReader</code></td></tr>
+        </table>
+        <p>This is the report for a manifest of version 2 in a jar named <path>b.jar</path>:</p>
+        <code-block lang="plain text" src="samples/manifest/version-too-new.txt"/>
+        <p>One refused manifest does not stop the others: discovery skips its weaves and reads the rest of the class path.</p>
+    </chapter>
+
+    <chapter title="Problems a driver finds" id="problems-a-driver-finds">
+        <p>Discovery in the agent and the weaving class loader reports three more cases:</p>
+        <deflist type="medium">
+            <def title="No manifest at all" id="no-manifest">
+                <p>No resource of this name is on the class path. The warning <a href="diagnostic-codes.topic" anchor="aw2302">AW2302</a>
+                    asks whether the processor is configured, and the driver weaves nothing.</p>
+            </def>
+            <def title="A class that is missing" id="missing-class">
+                <p>An entry names a weave class that its jar or directory does not contain. The entry is skipped with
+                    <code>AW2300</code>; rebuild the jar. The goal <code>weave</code> skips such an entry without a diagnostic.</p>
+            </def>
+            <def title="A class declared twice" id="declared-twice">
+                <p>Two jars declare a weave class of the same name. Both entries stay, and the warning
+                    <a href="diagnostic-codes.topic" anchor="aw2303">AW2303</a> names both jars.</p>
+            </def>
+        </deflist>
+    </chapter>
+
+    <seealso>
+        <category ref="concepts">
+            <a href="who-can-change-your-classes.topic"/>
+        </category>
+        <category ref="api">
+            <a href="%api%/de/splatgames/aether/weaver/api/manifest/WeaveManifest.html">WeaveManifest</a>
+        </category>
+    </seealso>
+</topic>
