@@ -93,8 +93,10 @@ class FindOutWhyAWeaveDidNotApplyTest {
     void underTheAgent(@TempDir final Path work) {
         final Path classes = compiledAfterTheUpgrade(work);
 
-        Diagnosing.assertMatchesData("diagnose/agent-after-upgrade.txt",
-                Diagnosing.runUnderAgent(work, classes, "explain=true", PACKAGE + ".Main")
-                        .replace(Samples.variable("version"), "%version%"));
+        final String printed = Diagnosing.runUnderAgent(work, classes, "explain=true", PACKAGE + ".Main")
+                .replace(Samples.variable("version"), "%version%");
+        Diagnosing.assertMatchesData("diagnose/agent-after-upgrade.txt", printed);
+        assertThat(printed).as("the page shows the report up to the closing line of the agent")
+                .startsWith(Samples.data("diagnose/agent-report.txt"));
     }
 }

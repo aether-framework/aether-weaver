@@ -45,8 +45,9 @@
                     the correction is in them.</p>
             </def>
         </deflist>
-        <p>The severity is not part of the text. Each driver shows it in its own way: <code>javac</code> prefixes
-            <code>ERROR</code>, and Maven prints the line at <code>[ERROR]</code>.</p>
+        <p>The severity is not part of the text. Each driver shows it in its own way. <code>javac</code> reports the
+            message as an error, a warning, or a note; the processor sample writes that kind in front of it. Maven prints the
+            line at <code>[ERROR]</code> or <code>[WARNING]</code>.</p>
     </chapter>
 
     <chapter title="The first error is the cause" id="the-first-error-is-the-cause">
@@ -76,9 +77,6 @@
         <p>A note is harmless. The processor prints <code>AW1200</code> when the target is compiled in the same round as
             the weave, and the compilation succeeds:</p>
         <code-block lang="plain text" src="samples/diagnose/processor-aw1200.txt"/>
-        <p>The Java agent is the exception. It stays silent about an error in a class that it weaves while the program
-            runs. <a href="find-out-why-a-weave-did-not-apply.topic">Find out why a weave did not
-            apply</a> shows how to see them anyway.</p>
     </chapter>
 
     <chapter title="Predict the result" id="predict-the-result">

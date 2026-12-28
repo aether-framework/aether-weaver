@@ -16,7 +16,7 @@
     <code-block lang="java" src="samples/diagnose/v2/Checkout.java.sample"/>
 
     <chapter title="Print the explain report" id="print-the-explain-report">
-        <p>Run the build with the parameter <code>aether.weaver.explain</code>. The goal <code>weave</code> prints the
+        <p>Run the build with the property <code>aether.weaver.explain</code>. The goal <code>weave</code> prints the
             report after weaving:</p>
         <code-block lang="shell" prompt="$">mvn package -Daether.weaver.explain=true</code-block>
         <p>For the new <code>Checkout</code>, the build prints this:</p>
@@ -52,27 +52,25 @@
     </chapter>
 
     <chapter title="Notice a weave that fails without a failed build" id="notice-a-weave-that-fails-quietly">
-        <p>The goal <code>weave</code> fails the build on an error, so the report is rarely needed there. Two setups stay
-            quiet. With <code>aether.weaver.failOnError=false</code>, the goal logs the same errors, the build passes, and
+        <p>The goal <code>weave</code> fails the build on an error, so the report is rarely needed there. With
+            <code>aether.weaver.failOnError=false</code>, the goal logs the same errors, the build passes, and
             <code>Checkout</code> stays unwoven.</p>
         <p>The program then prints only the total. Before and after the new <code>Checkout</code>, it prints this:</p>
         <compare type="top-bottom" first-title="Before" second-title="After">
             <code-block lang="plain text" src="samples/diagnose/output-before.txt"/>
             <code-block lang="plain text" src="samples/diagnose/output-after-upgrade.txt"/>
         </compare>
-        <p>The Java agent prints the report once, at startup, before it has seen a class. Every handler then says
-            <code>not woven yet</code>:</p>
-        <code-block lang="plain text" src="samples/diagnose/agent-after-upgrade.txt" ignore-vars="false" collapsible="true"
+        <p>The Java agent prints the report once, at startup, before it has seen a class. It shows the plan, and every handler
+            says <code>not woven yet</code>:</p>
+        <code-block lang="plain text" src="samples/diagnose/agent-report.txt" ignore-vars="false" collapsible="true"
                     collapsed-title="Output under -javaagent with explain=true"/>
-        <warning>
-            <p>Under the agent, the new <code>Checkout</code> loads unwoven and nothing prints <code>AW1043</code>. Weave the
-                same classes in a test or in the build to see the error.</p>
-        </warning>
+        <p>Whether a handler finds its place is decided when the class loads, so this report cannot tell. Weave the same
+            classes in the build or in a test, and read the number of sites there.</p>
     </chapter>
 
     <chapter title="Check that every handler applies" id="check-that-every-handler-applies">
         <p>Build with <code>-Daether.weaver.explain=true</code> again. Every <code>INJECT</code> line shows a number of
-            sites, and the last line of the report says <code>Errors: 0</code>:</p>
+            sites, and the line of totals says <code>Errors: 0</code>:</p>
         <code-block lang="plain text" src="samples/diagnose/explain-before-upgrade.txt" ignore-vars="false" collapsible="true"
                     collapsed-title="The report when both handlers apply"/>
         <p>A test with <a href="test-a-weave-with-junit.topic"><code>wasWoven()</code> and

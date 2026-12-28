@@ -50,11 +50,11 @@ java -javaagent:aether-weaver-agent-%version%.jar -cp "$CP" com.example.loadtime
         <p>It halts instead of exiting, so no shutdown hook runs.</p>
         <warning>
             <p>With <code>onError=report</code>, the JVM goes on and defines the class from its original bytes. The class runs
-                unwoven, and the agent prints nothing about it.</p>
+                unwoven.</p>
         </warning>
-        <p>The agent prints diagnostics only until its closing line. What a class reports when it loads later, such as
-            <a href="diagnostic-codes.topic" anchor="aw4090">AW4090</a>, reaches no output. To see those, weave the same classes
-            with the goal <code>weave</code> or in a test.</p>
+        <p>To find a weave that does not apply before the program starts, weave the same classes with the goal
+            <code>weave</code> or in a <a href="test-a-weave-with-junit.topic">test</a>. Both report each diagnostic with its
+            code.</p>
     </chapter>
 
     <chapter title="Check that the agent weaves" id="check-that-the-agent-weaves">

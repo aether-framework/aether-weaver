@@ -30,11 +30,13 @@
     </chapter>
 
     <chapter title="1 planned target were not found in main classes (0 of 1 woven)" id="planned-target-not-found">
-        <p>A weave of this module names a class that the goal did not rewrite. Either the class is not in
-            <path>target/classes</path>, or the classes were woven by an earlier build without <code>mvn clean</code>. Run
-            <code>mvn clean package</code>: if the warning stays, the target lives in a jar. The page
-            <a href="weave-at-build-time-with-maven.topic" anchor="planned-targets">Weave at build time with Maven</a> shows
-            both.</p>
+        <p>A weave of this module names a class that the goal did not weave. Look at the lines next to the warning:</p>
+        <list>
+            <li><p>An <code>[ERROR]</code> with a code: the class is in <path>target/classes</path>, and that error kept the
+                whole class unwoven. Correct the declaration that the error names.</p></li>
+            <li><p>No error: the target is not in <path>target/classes</path>, because it belongs to a jar.
+                Switch on <code>weaveDependencies</code> for the goal.</p></li>
+        </list>
     </chapter>
 
     <chapter title="Aether Weaver ... no weaves to apply" id="no-weaves-to-apply">
@@ -92,8 +94,6 @@
         <code-block lang="plain text" src="samples/loader/woven-twice.txt"/>
         <p>Here the build wove <code>Checkout</code> with one weave, and a later manifest named that weave and a second one. Apply
             each weave with one driver only: drop it from the build or from the run.</p>
-        <p>Under <code>-javaagent</code>, this warning reaches no output, because the agent prints only what happens before its
-            closing line. A handler that runs twice is then the only sign.</p>
     </chapter>
 
     <seealso>
