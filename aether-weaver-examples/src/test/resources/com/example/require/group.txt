@@ -1,0 +1,5 @@
+AW1043 group 'first-lookup' matched 2 positions in total, which is outside its bounds
+    min 1, max 1
+    com.example.require.PriceLookups.beforeFirst(Ljava/lang/String;Ljava/lang/String;)V -> 1 position
+    com.example.require.PriceLookups.beforeSecond(Ljava/lang/String;Ljava/lang/String;)V -> 1 position
+  remedy: a group says 'at least one of these had to work'. If none did, the target has changed in a way none of the alternatives anticipated

@@ -1,0 +1,3 @@
+error: AW1044 com.example.require.PriceLookups.beforeLookup(Ljava/lang/String;Ljava/lang/String;)V matched 2 positions in total(String,String), and allows at most 1
+      injection: unnamed
+    remedy: narrow it with an ordinal or a slice. An upper bound exists so that a target gaining a second matching call is an error rather than a silent doubling of whatever the handler does
