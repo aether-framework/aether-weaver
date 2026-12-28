@@ -1,0 +1,4 @@
+javax.swing.JButton: allowed
+javax.swing.text.JTextComponent: AW3001
+javax.sql.RowSet: AW3001
+java.math.BigDecimal: AW3001

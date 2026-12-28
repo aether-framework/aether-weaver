@@ -1,0 +1,17 @@
+package com.example.policy;
+
+import de.splatgames.aether.weaver.api.At;
+import de.splatgames.aether.weaver.api.Inject;
+import de.splatgames.aether.weaver.api.Point;
+import de.splatgames.aether.weaver.api.Weave;
+
+import java.math.BigDecimal;
+
+@Weave(BigDecimal.class)
+public final class AmountLog {
+
+    @Inject(method = "add(java.math.BigDecimal)", at = @At(Point.HEAD))
+    void beforeAdd() {
+        System.out.println("an amount is added");
+    }
+}
