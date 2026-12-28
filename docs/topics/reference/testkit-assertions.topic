@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="testkit-assertions" title="Testkit assertions">
+    <show-structure for="chapter" depth="1"/>
+    <link-summary id="summary">Every assertion of WovenAssert, and what Weaving, WeaveResult, WeaverExtension, and GoldenFiles check, return, and print on failure.</link-summary>
+    <web-summary rel="summary"/>
+
+    <p>The testkit weaves a class in a unit test and checks the result. <code>Weaving</code> weaves, <code>WeaveResult</code> holds the bytes, and <code>WovenAssert</code> asserts on them. Every failed assertion starts with the binary name of the target in brackets.</p>
+
+    <chapter id="woven-assert">
+        <title>Assertions of <code>WovenAssert</code></title>
+        <p>Start with <code>assertThatWoven(result)</code> and chain the assertions. Each row names one assertion and the start of its failure message:</p>
+        <table>
+            <tr><td>Assertion</td><td>Checks</td><td>Fails with</td></tr>
+            <tr><td><code>wasWoven()</code></td><td>at least one weave applied</td><td><code>nothing was woven into</code></td></tr>
+            <tr><td><code>wasNotWoven()</code></td><td>no weave applied</td><td><code>expected nothing to apply to</code></td></tr>
+            <tr><td><code>verifies()</code></td><td>the bytes pass <code>ClassFile.verify</code></td><td><code>the woven class does not verify:</code></td></tr>
+            <tr><td><code>isAcceptedByTheJvm()</code></td><td>the JVM defines the class</td><td><code>the JVM refused the woven class:</code></td></tr>
+            <tr><td><code>loadsAndRuns(c -> ...)</code></td><td>defines the class and runs the lambda on it</td><td><code>the woven class loaded but did not behave:</code></td></tr>
+            <tr><td><code>isDeterministic()</code></td><td>two passes gave equal bytes</td><td><code>twice produced different bytes</code></td></tr>
+            <tr><td><code>preservesUntargetedMethods("total")</code></td><td>every method not named kept its code</td><td><code>changed in</code> and a diff</td></tr>
+            <tr><td><code>preservesClassVersion()</code></td><td>the class file version is unchanged</td><td><code>the class file version changed from</code></td></tr>
+            <tr><td><code>preservesDebugInfo()</code></td><td>line numbers and local variable tables survived</td><td><code>lost its</code></td></tr>
+            <tr><td><code>reportsNothing(Severity.WARNING)</code></td><td>no diagnostic at that severity or worse</td><td><code>expected nothing at</code></td></tr>
+            <tr><td><code>reports("AW1043")</code></td><td>the code was reported, at any severity</td><td><code>expected AW1043, but</code></td></tr>
+            <tr><td><code>hasMethod("refuseEmpty", "(...)V")</code></td><td>a method with this name and descriptor</td><td><code>has no</code> and the list of methods</td></tr>
+            <tr><td><code>hasField("audited", "Z")</code></td><td>a field with this name and descriptor</td><td><code>has no field</code> and the list of fields</td></tr>
+            <tr><td><code>satisfiesEveryInvariant()</code></td><td><code>verifies</code>, JVM, determinism, version, debug information</td><td>the first that fails</td></tr>
+        </table>
+        <p><code>preservesUntargetedMethods</code> takes method names, so it skips every overload of a named method. An <code>AssertionError</code> thrown inside <code>loadsAndRuns</code> passes through unchanged.</p>
+        <p><code>loadsAndRuns</code> and <code>isAcceptedByTheJvm</code> define the class in a new class loader. Its parent is the loader of the testkit, or the one given to <code>withParent(loader)</code>. On a class that was not woven, the assertions on bytes check the original bytes.</p>
+    </chapter>
+
+    <chapter id="weaving">
+        <title>Results of <code>Weaving</code></title>
+        <p><code>Weaving.of(weaves)</code> reads the class files of the weaves and plans them. Each method of the two classes is listed:</p>
+        <table>
+            <tr><td>Method</td><td>Returns</td></tr>
+            <tr><td><code>Weaving.of(InjectHandlers.class)</code></td><td>a weaving; no argument: <code>give at least one weave class</code></td></tr>
+            <tr><td><code>weave(Checkout.class)</code></td><td>a result; weaves the original bytes twice</td></tr>
+            <tr><td><code>weaver()</code>, <code>diagnostics()</code></td><td>the engine and everything it reported so far</td></tr>
+            <tr><td><code>result.wasWoven()</code></td><td><code>true</code> when <code>woven()</code> is not <code>null</code></td></tr>
+            <tr><td><code>result.original()</code>, <code>woven()</code>, <code>secondPass()</code></td><td>the bytes before, after the first pass, after the second</td></tr>
+            <tr><td><code>result.effective()</code></td><td>the woven bytes, or the original when nothing applied</td></tr>
+            <tr><td><code>result.codes(Severity.DEBUG)</code></td><td>the codes at that severity or worse</td></tr>
+            <tr><td><code>result.binaryName()</code></td><td><code>com.example.reference.handlers.Checkout</code></td></tr>
+        </table>
+        <p>A class without <code>@Weave</code>, or a weave with an error, is refused by <code>Weaving.of</code> with an <code>IllegalArgumentException</code>. Its message contains <code>is not a usable weave class</code> and the diagnostics.</p>
+    </chapter>
+
+    <chapter id="weaver-extension">
+        <title>Parameters from <code>WeaverExtension</code></title>
+        <p>With <code>@ExtendWith(WeaverExtension.class)</code>, a test method can declare a <code>Weaving</code> parameter. The extension builds it from the nearest <code>@Weaves</code>:</p>
+        <table>
+            <tr><td>Situation</td><td>Result</td></tr>
+            <tr><td><code>@Weaves</code> on the method and the class</td><td>the method wins</td></tr>
+            <tr><td>only on the class, or an enclosing class</td><td>that one; it is also inherited</td></tr>
+            <tr><td>none found</td><td><code>a Weaving parameter needs an @Weaves declaration</code></td></tr>
+            <tr><td><code>@Weaves({})</code></td><td><code>names no weave class</code></td></tr>
+            <tr><td>a weave that <code>Weaving.of</code> refuses</td><td><code>could not be planned:</code> and the reason</td></tr>
+        </table>
+        <p>Each failure is a <code>ParameterResolutionException</code>, so JUnit reports the test as failed before it runs.</p>
+    </chapter>
+
+    <chapter id="golden-files">
+        <title><code>GoldenFiles</code></title>
+        <p><code>GoldenFiles.in(directory)</code> compares woven bytes with a stored class file. <code>verify("checkout", result)</code> behaves as each row says:</p>
+        <table>
+            <tr><td>Situation</td><td>Result</td></tr>
+            <tr><td>no golden file yet</td><td>writes <code>checkout.class</code> and <code>checkout.txt</code>, then fails: <code>did not exist and has been written</code></td></tr>
+            <tr><td>equal bytes</td><td>passes</td></tr>
+            <tr><td>different bytes</td><td>writes <code>checkout.actual.class</code>, then fails with a diff of the two listings</td></tr>
+            <tr><td><code>-Dgolden.update=true</code></td><td>overwrites the golden file and passes</td></tr>
+            <tr><td>blank name, or a name outside the directory</td><td><code>IllegalArgumentException</code></td></tr>
+        </table>
+        <p>The <code>.txt</code> file is a readable listing of the class, so a review shows what changed. A new JDK can change the golden bytes, because <code>javac</code> compiled the target. <code>GoldenFiles.updating()</code> tells whether the property is set.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="reference">
+            <a href="diagnostic-codes.topic"/>
+        </category>
+    </seealso>
+</topic>
