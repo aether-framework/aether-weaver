@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="maven-goals-and-parameters" title="Maven goals and parameters">
+    <link-summary id="summary">The four goals of the Maven plugin with their phases, and every parameter with its property, its default, and what it changes.</link-summary>
+    <web-summary rel="summary"/>
+
+    <p>The Maven plugin <code>%group%:%maven-plugin%</code> has four goals. It needs Maven %maven% and Java %java%, and its prefix is
+        <code>aether-weaver</code>, so <code>mvn aether-weaver:audit</code> runs the goal <code>audit</code>.</p>
+    <table>
+        <tr><td>Goal</td><td>Default phase</td><td>Resolves</td><td>Needs a project</td></tr>
+        <tr><td><a anchor="weave"><code>weave</code></a></td><td><code>process-classes</code></td><td>compile and runtime scope</td><td>yes</td></tr>
+        <tr><td><a anchor="weave-tests"><code>weave-tests</code></a></td><td><code>process-test-classes</code></td><td>test scope</td><td>yes</td></tr>
+        <tr><td><a anchor="audit"><code>audit</code></a></td><td>none</td><td>nothing</td><td>no</td></tr>
+        <tr><td><a anchor="stubs"><code>stubs</code></a></td><td><code>generate-sources</code></td><td>compile scope</td><td>yes</td></tr>
+    </table>
+    <p>All four goals are marked thread-safe. A property is
+        set on the command line as <code>-Daether.weaver.skip=true</code>; a parameter without a property is set only in the
+        <code>configuration</code> of the plugin.</p>
+
+    <chapter id="weave">
+        <title><code>weave</code> for the main classes</title>
+        <p>Rewrites the class files in <path>target/classes</path> in place. It applies the weaves of the module's own manifest, and
+            rewrites calls to extension methods that the manifests of the compile class path declare. A module without a manifest
+            and without extensions is left alone, and only a debug line says so.</p>
+        <table>
+            <tr><td>Parameter</td><td>Property</td><td>Default</td><td>Effect</td></tr>
+            <tr><td><code>skip</code></td><td><code>aether.weaver.skip</code></td><td><code>false</code></td><td>does nothing and logs that it skipped; the same property skips <code>weave-tests</code> and <code>stubs</code></td></tr>
+            <tr><td><code>failOnError</code></td><td><code>aether.weaver.failOnError</code></td><td><code>true</code></td><td>fails the build if any diagnostic is an error; the class files are already rewritten by then</td></tr>
+            <tr><td><code>explain</code></td><td><code>aether.weaver.explain</code></td><td><code>false</code></td><td>logs the <tooltip term="explain report">explain report</tooltip> after weaving</td></tr>
+            <tr><td><code>dumpDirectory</code></td><td><code>aether.weaver.dump</code></td><td>none</td><td>writes the bytes before and after weaving of each rewritten class into this directory</td></tr>
+            <tr><td><code>weaveDependencies</code></td><td><code>aether.weaver.weaveDependencies</code></td><td><code>false</code></td><td>also weaves the jars of all resolved dependencies</td></tr>
+            <tr><td><code>allowSigned</code></td><td><code>aether.weaver.allowSigned</code></td><td><code>false</code></td><td>weaves signed dependency jars with the warning <code>AW3020</code>, instead of refusing them with <code>AW3002</code></td></tr>
+            <tr><td><code>dependencyOutputDirectory</code></td><td>none</td><td><path>target/aether-weaver/dependencies</path></td><td>where woven copies of dependency classes go</td></tr>
+        </table>
+        <p>A class file that no weave changes is not written again, so its modification time stays. A weave whose target is not among the
+            class files makes the goal warn. The warning counts the planned targets that it did not find.</p>
+        <p>With <code>weaveDependencies</code>, each dependency jar stays untouched. Only the changed classes are written to
+            <code>dependencyOutputDirectory</code>, and <a href="diagnostic-codes.topic" anchor="aw2501">AW2501</a> lists them. That
+            directory is on no class path until you put it ahead of the jars. A signed jar is refused as a whole with
+            <a href="diagnostic-codes.topic" anchor="aw3002">AW3002</a>, whether or not a weave targets it, and
+            <code>allowSigned</code> has no effect without <code>weaveDependencies</code>.</p>
+    </chapter>
+
+    <chapter id="weave-tests">
+        <title><code>weave-tests</code> for the test classes</title>
+        <p>Does for <path>target/test-classes</path> what <code>weave</code> does for the main classes. It applies the weaves of the
+            manifest in <path>target/test-classes</path>, so a weave of the main sources does not change a test class. It reads
+            extensions from the test class path.</p>
+        <table>
+            <tr><td>Parameter</td><td>Property</td><td>Default</td><td>Effect</td></tr>
+            <tr><td><code>skip</code></td><td><code>aether.weaver.skip</code></td><td><code>false</code></td><td>as for <code>weave</code></td></tr>
+            <tr><td><code>failOnError</code></td><td><code>aether.weaver.failOnError</code></td><td><code>true</code></td><td>as for <code>weave</code></td></tr>
+            <tr><td><code>explain</code></td><td><code>aether.weaver.explain</code></td><td><code>false</code></td><td>as for <code>weave</code></td></tr>
+            <tr><td><code>dumpDirectory</code></td><td><code>aether.weaver.dump</code></td><td>none</td><td>as for <code>weave</code></td></tr>
+        </table>
+        <p>The goal has no parameter for dependencies or signed jars.</p>
+    </chapter>
+
+    <chapter id="audit">
+        <title><code>audit</code> of a jar or directory</title>
+        <p>Lists the woven classes of a jar or a class directory, from the record that the engine writes into each woven class. It
+            changes nothing and runs without a project, so you can audit any jar.</p>
+        <table>
+            <tr><td>Parameter</td><td>Property</td><td>Default</td><td>Effect</td></tr>
+            <tr><td><code>artifact</code></td><td><code>aether.weaver.artifact</code></td><td><path>target/classes</path></td><td>the jar or directory to read; the goal fails if it does not exist</td></tr>
+        </table>
+        <p>The report names each woven class in name order, then each weave, kind, handler, and target that changed it. The last line
+            counts classes and modifications and names the fingerprints. A jar without woven classes gets the single line
+            <code>no woven classes in</code> and its name. <a href="check-which-classes-of-a-jar-are-woven.topic">Checking which classes
+            of a jar are woven</a> shows the output.</p>
+    </chapter>
+
+    <chapter id="stubs">
+        <title><code>stubs</code> for extension methods</title>
+        <p>Writes compile-time stubs for the receivers of extension methods on the compile class path, so that calls to the extensions
+            compile. A stub is the class file of the receiver with the contributed members added. The module's own classes are not
+            touched.</p>
+        <table>
+            <tr><td>Parameter</td><td>Property</td><td>Default</td><td>Effect</td></tr>
+            <tr><td><code>skip</code></td><td><code>aether.weaver.skip</code></td><td><code>false</code></td><td>writes no stubs</td></tr>
+            <tr><td><code>outputDirectory</code></td><td>none</td><td><path>target/aether-weaver/stubs</path></td><td>where the stubs go</td></tr>
+        </table>
+        <p>A receiver of a JDK module goes into <path>patch/</path> and the module name, any other receiver into
+            <path>classpath/</path>. The goal logs the compiler arguments that point <code>javac</code> there. If the receiver of a
+            required extension is found neither on the compile class path nor in the JDK, the goal fails. An extension with <code>require = OPTIONAL</code> is
+            skipped instead.</p>
+    </chapter>
+
+    <chapter title="Set parameters in the pom" id="set-parameters-in-the-pom">
+        <p>This execution weaves the dependencies as well and writes their classes to a directory of its own:</p>
+        <code-block lang="xml" ignore-vars="false"><![CDATA[<plugin>
+    <groupId>%group%</groupId>
+    <artifactId>%maven-plugin%</artifactId>
+    <version>%version%</version>
+    <executions>
+        <execution>
+            <goals><goal>weave</goal></goals>
+            <configuration>
+                <weaveDependencies>true</weaveDependencies>
+                <dependencyOutputDirectory>target/woven-deps</dependencyOutputDirectory>
+            </configuration>
+        </execution>
+    </executions>
+</plugin>]]></code-block>
+    </chapter>
+
+    <seealso>
+        <category ref="tasks">
+            <a href="weave-at-build-time-with-maven.topic"/>
+            <a href="weave-the-classes-of-a-dependency.topic"/>
+        </category>
+    </seealso>
+</topic>
