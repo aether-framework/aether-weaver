@@ -133,7 +133,7 @@
         </chapter>
         <chapter title="AW1043: No injection point matched" id="aw1043">
             <p>An injection matched fewer positions than <code>require</code>, one when unset: no <code>@At</code>, a missing or forbidden <code>target</code>, an empty search, or a <code>@Group</code> total outside its bounds. Default severity error. Reported by the engine.</p>
-            <p>Compare the point with the candidates in the message, and correct the <code>target</code>, the <code>ordinal</code>, or the slice.</p>
+            <p>Compare the point with the candidates in the message, and correct the <code>target</code>, the <code>ordinal</code>, or the slice. For <code>RETURN</code> or <code>TAIL</code> in a method that only throws, set <code>require = 0</code>.</p>
         </chapter>
         <chapter title="AW1044: More points matched than allow permits" id="aw1044">
             <p>An injection matched more positions than its positive <code>allow</code> permits. An <code>allow</code> of <code>0</code> sets no limit, and a declaration in a <code>@Group</code> is not counted on its own. Default severity error. Reported by the engine.</p>

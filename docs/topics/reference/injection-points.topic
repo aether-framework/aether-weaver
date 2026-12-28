@@ -7,7 +7,7 @@
     <link-summary id="summary">Where each Point constant lands in a method, which target it needs, and how ordinal, shift, access, and slices narrow it.</link-summary>
     <web-summary rel="summary"/>
 
-    <p>An injection point names the place inside the target method where a handler runs. <code>@At</code> chooses one of nine built-in points, and its other elements narrow the matches. A point that matches nothing is reported as <code>AW1043</code>.</p>
+    <p>An injection point names the place inside the target method where a handler runs. <code>@At</code> chooses one of nine built-in points, and its other elements narrow the matches.</p>
 
     <chapter title="The nine points" id="the-nine-points">
         <p>Each row shows an <code>@At</code> from a tested weave on <code>Checkout.total(Cart)</code>, and where the handler runs:</p>
@@ -24,6 +24,7 @@
             <tr><td><code>THROW</code></td><td><code>@At(Point.THROW)</code></td><td>before each <code>athrow</code></td><td>ignored</td></tr>
         </table>
         <p>A missing required target, or a target on <code>HEAD</code>, <code>RETURN</code>, or <code>TAIL</code>, is <a href="diagnostic-codes.topic" anchor="aw1043">AW1043</a>. <code>THROW</code> takes a target without complaint and matches every <code>athrow</code> anyway.</p>
+        <p>A point that matches nothing is also AW1043. In a method that only throws, <code>RETURN</code> and <code>TAIL</code> find nothing; set <code>require = 0</code> there.</p>
     </chapter>
 
     <chapter title="What a target matches" id="what-a-target-matches">
