@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="how-a-weave-becomes-part-of-its-target" title="How a weave becomes part of its target">
+    <link-summary id="summary">An instance weave is copied into its target and never loads; a static weave stays a class of its own that the target calls.</link-summary>
+    <web-summary rel="summary"/>
+    <p>An <tooltip term="instance weave">instance weave</tooltip> is copied into its target: its fields become fields of each
+        object. A static weave stays a class of its own, which the target calls. Both weaves here count the payments of this
+        <code>Checkout</code>:</p>
+    <code-block lang="java" src="regions/how-a-weave-becomes-part-of-its-target-checkout.java"/>
+
+    <chapter title="Two weaves that count payments" id="two-weaves-that-count-payments">
+        <p><code>CountPayments</code> is an instance weave, the kind that <code>@Weave</code> declares when you name no kind. It keeps the count in a field:</p>
+        <code-block lang="java" src="regions/how-a-weave-becomes-part-of-its-target-instance.java"/>
+        <p><code>CountAllPayments</code> declares <code>kind = Weave.Kind.STATIC</code>. Its counter is a static field, and its handler is
+            <code>public static</code>:</p>
+        <code-block lang="java" src="regions/how-a-weave-becomes-part-of-its-target-static.java"/>
+        <p>The program pays twice at one checkout and once at a second:</p>
+        <code-block lang="java" src="regions/how-a-weave-becomes-part-of-its-target-main.java"/>
+        <p>Woven with each weave on its own, it prints:</p>
+        <compare type="top-bottom" first-title="Instance weave" second-title="Static weave">
+            <code-block lang="plain text" src="samples/model/instance-output.txt"/>
+            <code-block lang="plain text" src="samples/model/static-output.txt"/>
+        </compare>
+        <p>The instance weave counts each checkout from 1, because <code>payments</code> became a field of <code>Checkout</code>. The static
+            weave counts all three payments, because its <code>payments</code> stays a static field of <code>CountAllPayments</code>.</p>
+    </chapter>
+
+    <chapter title="What is copied into the target" id="what-is-copied">
+        <p>The members of the woven <code>Checkout</code> show the difference. With the instance weave, the class file of
+            <code>Checkout</code> lists these fields and methods:</p>
+        <code-block lang="plain text" src="samples/model/instance-members.txt"/>
+        <p>The field <code>payments</code> and the handler <code>count(int)</code> are members of <code>Checkout</code>, under their own
+            names. The woven <code>pay</code> calls <code>count</code> on the checkout itself, so <code>payments++</code> in the handler
+            changes the field of that checkout. With the static weave, <code>Checkout</code> keeps exactly the members it had:</p>
+        <code-block lang="plain text" src="samples/model/static-members.txt"/>
+        <p>The woven <code>pay</code> then calls <code>CountAllPayments.count</code> like any static method of another class. Java's access
+            rules apply to that call, which is why the handler and its class are <code>public</code>.</p>
+    </chapter>
+
+    <chapter title="The instance weave class never loads" id="the-weave-class-never-loads">
+        <p>After weaving, nothing refers to <code>CountPayments</code>, because its code lives in <code>Checkout</code>. The test that runs
+            the sample records the classes that the program loads. With the instance weave, <code>CountPayments</code> is not among
+            them. With the static weave, <code>CountAllPayments</code> is, because the woven <code>pay</code> calls it.</p>
+        <p>An instance weave is a template, not an object: no code of the woven program creates or calls it.
+            A member that might clash with a member of the target needs a name of its own. <a href="add-fields-and-methods.topic">Add fields and methods to a class</a> shows how.</p>
+    </chapter>
+
+    <chapter title="What a static weave cannot declare" id="what-a-static-weave-cannot-declare">
+        <p>A static weave is never copied, so nothing of it becomes a member of the target. The annotation processor refuses,
+            while <code>javac</code> runs, what would need the copy:</p>
+        <table>
+            <tr><td>In a static weave</td><td>Reported</td></tr>
+            <tr><td>a handler that is not <code>static</code></td><td><a href="diagnostic-codes.topic" anchor="aw1005">AW1005</a></td></tr>
+            <tr><td>a field marked <code>@Unique</code></td><td><a href="diagnostic-codes.topic" anchor="aw1091">AW1091</a></td></tr>
+        </table>
+        <p>A static weave that declares <code>@Unique private int payments</code> fails the compilation with this message:</p>
+        <code-block lang="plain text" src="samples/model/static-unique.txt"/>
+        <p>A static weave is still worth its limits. It adds no member to the target, and a class that is already loaded cannot gain
+            members. Only such a weave can change a class that a late Java agent finds loaded:
+            <a href="weave-without-new-members.topic">weave without adding members</a> shows how to write one.</p>
+    </chapter>
+
+    <chapter title="Predict a weave" id="predict-a-weave">
+        <p>Three questions tell you what a weave does to <code>Checkout</code> before you run it:</p>
+        <table>
+            <tr><td>Question</td><td>Instance weave</td><td>Static weave</td></tr>
+            <tr><td>Where does a field of the weave live?</td><td>in each <code>Checkout</code></td><td>once, in the weave class</td></tr>
+            <tr><td>Does <code>Checkout</code> gain members?</td><td>yes: fields and handlers</td><td>no</td></tr>
+            <tr><td>Does the weave class load?</td><td>never</td><td>yes, the target calls it</td></tr>
+        </table>
+        <p>A value per checkout therefore needs an instance weave. Its handler uses the field like a field of
+            <code>Checkout</code>.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="tasks">
+            <a href="use-private-members-of-the-target.topic"/>
+        </category>
+    </seealso>
+</topic>

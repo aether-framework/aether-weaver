@@ -1,0 +1,2 @@
+AW1091 @Unique member 'payments' in com.example.model.CountAllPaymentsUnique belongs to a static weave, which is never merged into its target, so there is nothing for the declaration to bind to
+    remedy: declare the weave @Weave(kind = Kind.INSTANCE) if it is meant to be merged, or reach the target's state through the handler's parameters instead
