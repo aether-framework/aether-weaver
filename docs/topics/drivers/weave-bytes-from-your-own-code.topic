@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="weave-bytes-from-your-own-code" title="Weave bytes from your own code">
+    <link-summary id="summary">Build a Weaver from the class file of a weave and turn the bytes of a class into woven bytes in a tool of your own, without a driver.</link-summary>
+    <web-summary rel="summary"/>
+
+    <p>Your tool holds class files as bytes, for example from an archive it rewrites, and none of the drivers fits. Build a
+        <code>Weaver</code> from the class file of the weave, then hand it the bytes of each class:</p>
+    <code-block lang="java" src="regions/weave-bytes-from-your-own-code-weaver.java"/>
+    <p><code>WeaveClassParser</code> reads the annotations of the weave from its bytes; the weave class is never loaded. The
+        parser returns nothing for bytes without <code>@Weave</code>, and for a weave with an error, which it reports to the
+        list. The class source gives the engine the bytes of the weave class again, because an
+        <tooltip term="instance weave">instance weave</tooltip> copies its handler into the target.</p>
+
+    <chapter title="Weave one class" id="weave-one-class">
+        <p><code>weave</code> takes the internal name of the class, with slashes, and its bytes:</p>
+        <code-block lang="java" src="regions/weave-bytes-from-your-own-code-weave.java"/>
+        <p>The result is the woven class file, or <code>null</code> when the class is to stay as it is. <code>null</code> covers a
+            class that no weave names and a class the engine refused; a refusal has reported its diagnostic to the list first. The
+            original array is not changed.</p>
+        <p>The woven bytes carry a record of the plan. Handed to the same weaver again, they come back as <code>null</code>, so
+            weaving twice does not apply a weave twice.</p>
+    </chapter>
+
+    <chapter title="Check the woven class" id="check-the-woven-class">
+        <p>Define the woven bytes of <code>Checkout</code> in a class loader that has not loaded the original, and call
+            <code>total()</code>. It prints the line of the weave first:</p>
+        <code-block lang="plain text" src="samples/api/output.txt"/>
+        <p>For tests, the <a href="test-a-weave-with-junit.topic">testkit</a> does all of this with one call and checks the result
+            with the verifier of the JVM.</p>
+    </chapter>
+
+    <chapter title="What the builder sets" id="what-the-builder-sets">
+        <p>Without further calls, the weaver uses the standard weave policy and strict verification: a woven class that the
+            verifier refuses throws a <code>WeaveException</code>. It treats its input as build output, so a class woven by another
+            plan is refused with <a href="diagnostic-codes.topic" anchor="aw2201">AW2201</a>. For bytes that a JVM is about to
+            load, call <code>driver(Weaver.Driver.LOAD)</code>: such a class is then woven again with
+            <a href="diagnostic-codes.topic" anchor="aw2202">AW2202</a>.</p>
+        <p><code>explain(true)</code> builds the explain report, which <code>weaver.explain()</code> returns as text. The other
+            settings are in the API documentation of
+            <a href="%api%/de/splatgames/aether/weaver/engine/WeaverBuilder.html"><code>WeaverBuilder</code></a>.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="api">
+            <a href="%api%/de/splatgames/aether/weaver/engine/Weaver.html"/>
+        </category>
+    </seealso>
+</topic>

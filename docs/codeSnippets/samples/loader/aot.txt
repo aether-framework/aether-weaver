@@ -1,0 +1,5 @@
+AW2401 a weaving class loader was created in a JVM started with -XX:AOTCache=app.aot
+    classes in the cache are loaded eagerly: a class the application never referenced was measured being defined by the application class loader at 0.019s, where the same run without the cache never loaded it at all
+    so any target a parent of this loader can also see is very likely to be defined, unwoven, before this loader gets to it
+    what this loader does define is still woven correctly — the JVM rejects a cached copy whose bytes differ — but it rejects it without saying so, so the cache also stops paying for exactly these classes
+  remedy: weave at build time instead: the woven classes are then the classes, and the AOT cache has nothing unusual to deal with

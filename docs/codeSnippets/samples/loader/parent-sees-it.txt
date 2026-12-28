@@ -1,0 +1,4 @@
+AW2303 com.example.loader.plugin.CheckoutLog is declared by two artefacts: weaves.json and weaves.json
+    each is read from its own artefact, so neither takes the other's bytes — but only one class of that name can be loaded, and which one is the classpath's decision rather than this framework's
+  remedy: remove the duplicate dependency, or rename one of the weaves
+12.50 EUR

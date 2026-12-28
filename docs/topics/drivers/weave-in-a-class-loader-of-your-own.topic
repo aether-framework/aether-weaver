@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="weave-in-a-class-loader-of-your-own" title="Weave in a class loader of your own">
+    <link-summary id="summary">Load plugins through a WeavingClassLoader that weaves the classes it defines: roots, parent, configuration, diagnostics, and closing it.</link-summary>
+    <web-summary rel="summary"/>
+
+    <p>Your program loads plugins from a directory, and a weave of the plugin must change its <code>Checkout</code>. Load the
+        plugin through a <code>WeavingClassLoader</code>: it reads the weaves of the plugin, then weaves each class it defines.</p>
+    <code-block lang="java" src="regions/weave-in-a-class-loader-of-your-own-host.java"/>
+    <p><code>create</code> takes the roots to load from, the parent, the configuration, and a listener for diagnostics. The
+        <tooltip term="manifest">manifest</tooltip> in the plugin directory names the weave; the listener prints what the loader
+        reports. Closing the loader also closes the jar files it opened.</p>
+    <p>The configuration comes from the system properties of the host, so <code>-Daether.weaver.dump=woven</code> works here
+        too:</p>
+    <code-block lang="java" src="regions/configure-a-run-loader.java"/>
+
+    <chapter title="Read what the plugin prints" id="read-what-the-plugin-prints">
+        <p>The plugin calls <code>total()</code>, and the loader defined <code>Checkout</code> woven:</p>
+        <code-block lang="java" src="regions/weave-in-a-class-loader-of-your-own-plugin.java"/>
+        <p>The host prints:</p>
+        <code-block lang="plain text" src="samples/loader/output.txt"/>
+        <p>The host itself needs <code>%runtime%</code> on its class path. The plugin directory must not be on it.</p>
+    </chapter>
+
+    <chapter title="Keep the plugin away from the parent" id="keep-the-plugin-away-from-the-parent">
+        <p>The loader asks its parent first, as every class loader of the JDK does. If the parent can see <code>Checkout</code>,
+            the parent defines it, unwoven, and the weaving loader is never asked. With the plugin directory also on the class path
+            of the host, the run prints this:</p>
+        <code-block lang="plain text" src="samples/loader/parent-sees-it.txt"/>
+        <p><a href="diagnostic-codes.topic" anchor="aw2303">AW2303</a> says that the loader found the manifest twice, through
+            the parent and through its root. No diagnostic says that <code>Checkout</code> stayed unwoven. Put the roots that
+            must be woven on the weaving loader alone.</p>
+    </chapter>
+
+    <chapter title="What the loader reports" id="what-the-loader-reports">
+        <p>The listener receives every diagnostic: the ones of finding and planning the weaves during <code>create</code>, and
+            the ones of each class as it is defined. A key of the configuration that does not exist, such as
+            <code>-Daether.weaver.explian=true</code>, arrives as <a href="diagnostic-codes.topic" anchor="aw2310">AW2310</a>,
+            and the plugin runs as before:</p>
+        <code-block lang="plain text" src="samples/loader/unknown-key.txt"/>
+        <p>A JVM started with an AOT cache gets <a href="diagnostic-codes.topic" anchor="aw2401">AW2401</a> once, when the
+            loader is created. Classes from the cache load early, so a target that the parent can also see is likely to be
+            defined unwoven first:</p>
+        <code-block lang="plain text" src="samples/loader/aot.txt"/>
+        <p>Weave at build time instead when the program runs with <code>-XX:AOTCache</code>.</p>
+    </chapter>
+
+    <chapter title="Signed jars and failures" id="signed-jars-and-failures">
+        <p>A class from a signed jar is defined from its original bytes with
+            <a href="diagnostic-codes.topic" anchor="aw3002">AW3002</a>, unless the configuration sets
+            <code>policy.allowSigned=true</code>. When weaving a class throws, the loader reports
+            <a href="diagnostic-codes.topic" anchor="aw4090">AW4090</a>. With <code>onError=fail</code>, the default,
+            <code>loadClass</code> then throws <code>ClassNotFoundException</code>; with <code>onError=report</code>, the class is
+            defined unwoven.</p>
+        <p>The setting <code>enabled=false</code> does not switch this loader off. Leave the weaves out of the plugin, or load it
+            with an ordinary <code>URLClassLoader</code>.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="tasks">
+            <a href="configure-a-run.topic"/>
+        </category>
+        <category ref="api">
+            <a href="%api%/de/splatgames/aether/weaver/runtime/WeavingClassLoader.html"/>
+        </category>
+    </seealso>
+</topic>
