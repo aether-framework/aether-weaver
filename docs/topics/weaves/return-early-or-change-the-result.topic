@@ -45,7 +45,7 @@
             <tr><td>returns <code>int</code></td><td><code>ReturnableCallback&lt;Integer&gt;</code></td><td>at <code>RETURN</code> and <code>TAIL</code></td></tr>
         </table>
         <p>The callback stands after the arguments of the target that the handler takes. Each of these four handlers breaks one of
-            the rules. Two are refused while <code>javac</code> runs, two when the class is woven:</p>
+            the rules. One is refused while <code>javac</code> runs, the other three when the class is woven:</p>
         <code-block lang="plain text" src="samples/callback/refused.txt"/>
         <p><code>(compile)</code> means that the annotation processor fails the compilation. <code>(weave)</code> means that the
             <tooltip term="engine">engine</tooltip> refuses the weave when it weaves <code>Checkout</code>, for example in the goal
