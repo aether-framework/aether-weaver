@@ -6,7 +6,7 @@
     <snippet id="add-dependencies">
         <tabs group="build-tool">
             <tab title="Maven" group-key="maven">
-                <p>These blocks belong into the element <code>project</code> of your <path>pom.xml</path>. The first
+                <p>These blocks belong in the element <code>project</code> of your <path>pom.xml</path>. The first
                     property makes Maven compile for Java %java%, which the library needs:</p>
                 <code-block lang="xml" ignore-vars="false"><![CDATA[<properties>
     <maven.compiler.release>%java%</maven.compiler.release>

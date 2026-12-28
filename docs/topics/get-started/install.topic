@@ -12,7 +12,8 @@
     <p>To check the setup, write a weave, as the next page does, and run <code>mvn verify</code>. The goal
         <code>weave</code> then prints one line, here for one weave that changed one class:</p>
     <code-block lang="plain text" src="samples/quickstart/build-log.txt"/>
-    <p>Without that line, nothing was woven. A build without weaves prints no such line either.</p>
+    <p>Without that line, or with <code>0 classes rewritten</code> in it, nothing was woven. A build without
+        weaves prints no such line either.</p>
     <chapter title="What each part does" id="what-each-part-does">
         <p>Each entry of the Maven blocks has one job:</p>
         <deflist type="medium">
