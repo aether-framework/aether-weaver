@@ -2,8 +2,11 @@ package de.splatgames.aether.weaver.examples.docs;
 
 import com.example.reference.handlers.Cart;
 import com.example.reference.handlers.Checkout;
+import com.example.reference.handlers.HandlerTrace;
 import com.example.reference.handlers.PriceList;
 import com.example.reference.selectors.DescriptorSelector;
+import com.example.reference.selectors.NamedTargets;
+import com.example.reference.selectors.StringConstant;
 import de.splatgames.aether.weaver.api.diagnostic.Severity;
 import de.splatgames.aether.weaver.api.select.ConstantSelector;
 import de.splatgames.aether.weaver.api.select.FieldSelector;
@@ -12,14 +15,10 @@ import de.splatgames.aether.weaver.api.select.MemberSelector;
 import de.splatgames.aether.weaver.api.select.MethodSelector;
 import de.splatgames.aether.weaver.api.select.SelectorSyntaxException;
 import de.splatgames.aether.weaver.examples.support.ReferenceSamples;
-import de.splatgames.aether.weaver.testkit.WeaveResult;
 import de.splatgames.aether.weaver.testkit.Weaving;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
-import java.net.URLClassLoader;
-import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -51,8 +50,10 @@ class SelectorSyntaxTest {
     /** Descriptor selectors: each is its own canonical form. */
     private static final List<String> DESCRIPTORS = List.of(
             "desc:com/example/shop/Checkout.total(Lcom/example/shop/Cart;)I",
-            "desc:total(Lcom/example/shop/Cart;)I",
-            "desc:com/example/shop/Checkout.discount:I");
+            "desc:total(Lcom/example/shop/Cart;)I");
+
+    /** A field selector in descriptor form, which the page does not show. */
+    private static final String FIELD_DESCRIPTOR = "desc:com/example/shop/Checkout.discount:I";
 
     /** Texts that do not parse, and the code of each. */
     private static final Map<String, String> MISTAKES = new LinkedHashMap<>();
@@ -66,25 +67,17 @@ class SelectorSyntaxTest {
         METHODS.put("Checkout.total(Cart)", "Checkout.total(Cart)");
         METHODS.put("#total", "total");
         METHODS.put("src:total(Cart)", "total(Cart)");
-        METHODS.put("*", "*");
-        METHODS.put("total(*)", "total(*)");
         METHODS.put("addAll(java.util.List<String>)", "addAll(java.util.List)");
         METHODS.put("fill(String[], int)", "fill(String[], int)");
-        METHODS.put("<init>(PriceList)", "<init>(PriceList)");
-        METHODS.put("<clinit>()", "<clinit>()");
 
         FIELDS.put("discount", "discount");
-        FIELDS.put("discount:int", "discount:int");
-        FIELDS.put("Checkout.discount:int", "Checkout.discount:int");
+        FIELDS.put("Checkout.discount", "Checkout.discount");
+        FIELDS.put("#discount", "discount");
 
         CONSTANTS.put("int:42", "int:42");
         CONSTANTS.put("long:42", "long:42");
         CONSTANTS.put("float:1.5", "float:1.5");
         CONSTANTS.put("double:1.5", "double:1.5");
-        CONSTANTS.put("string:\"total\"", "string:\"total\"");
-        CONSTANTS.put("class:com.example.shop.Cart", "class:com.example.shop.Cart");
-        CONSTANTS.put("class:desc:Lcom/example/shop/Cart;", "class:com.example.shop.Cart");
-        CONSTANTS.put("null", "null");
 
         MISTAKES.put("", "AW1015");
         MISTAKES.put("get*", "AW1015");
@@ -147,7 +140,7 @@ class SelectorSyntaxTest {
     @Test
     @DisplayName("each descriptor selector is its own canonical form")
     void descriptorSelectors() {
-        for (final String text : List.of(DESCRIPTORS.get(0), DESCRIPTORS.get(2))) {
+        for (final String text : List.of(DESCRIPTORS.get(0), FIELD_DESCRIPTOR)) {
             final MemberKind kind = text.contains("(") ? MemberKind.METHOD : MemberKind.FIELD;
             assertThat(MemberSelector.parse(text, kind).canonical()).as(text).hasValue(text);
         }
@@ -180,32 +173,30 @@ class SelectorSyntaxTest {
     }
 
     @Test
-    @DisplayName("the engine matches a parameter wildcard, and the annotation processor refuses it with AW1020")
-    void parameterWildcard(@TempDir final Path work) throws Exception {
-        final Path source = ReferenceSamples.fixture("reference/selectors/WildcardParameter.java.sample", work);
-        final String printed = ReferenceSamples.compileAnyway(work.resolve("checked"), true, List.of(source));
-        assertThat(ReferenceSamples.codes(printed, "ERROR")).as(printed).containsExactly("AW1020");
-
-        ReferenceSamples.compileAnyway(work.resolve("classes"), false, List.of(source));
-        try (URLClassLoader loader = ReferenceSamples.loader(work.resolve("classes"))) {
-            assertCancelsEmptyCarts(loader.loadClass("com.example.reference.selectors.WildcardParameter"));
-        }
+    @DisplayName("a call and a field are named by their name, with or without the owner")
+    void namedTargetsMatch() {
+        HandlerTrace.drain();
+        assertThatWoven(Weaving.of(NamedTargets.class).weave(Checkout.class)).wasWoven()
+                .reportsNothing(Severity.WARNING).loadsAndRuns(checkout -> {
+                    final Object instance = checkout.getConstructor(PriceList.class).newInstance(new PriceList());
+                    checkout.getMethod("grant", int.class).invoke(instance, 3);
+                    checkout.getMethod("total", Cart.class).invoke(instance, new Cart(List.of("ab", "cde")));
+                });
+        assertThat(HandlerTrace.drain()).containsExactly("Checkout.discount 3", "#price", "#price");
+        ReferenceSamples.assertPageShows(PAGE, "<code>#price</code>", "<code>PriceList.price</code>",
+                "<code>price</code>");
     }
 
     @Test
-    @DisplayName("the engine matches a call target with a parameter list; the annotation processor reports AW1043")
-    void callTargetWithParameters(@TempDir final Path work) throws Exception {
-        final ReferenceSamples.Compiled compiled =
-                ReferenceSamples.compileFixture("reference/selectors/CallWithParameters.java.sample", work);
-        assertThat(compiled.processorErrors()).as(compiled.processorOutput()).containsExactly("AW1043");
-        try (URLClassLoader loader = ReferenceSamples.loader(compiled.classes())) {
-            final Class<?> weave = loader.loadClass("com.example.reference.selectors.CallWithParameters");
-            final WeaveResult result = Weaving.of(weave).weave(Checkout.class);
-            assertThatWoven(result).wasWoven().reportsNothing(Severity.WARNING)
-                    .loadsAndRuns(checkout -> assertThat(checkout.getMethod("total", Cart.class)
-                            .invoke(checkout.getConstructor(PriceList.class).newInstance(new PriceList()),
-                                    new Cart(List.of("ab")))).isEqualTo(-1));
-        }
+    @DisplayName("a CONSTANT target that is no constant selector matches the printed value after the first colon")
+    void stringConstantMatchesAsText() {
+        assertThat(MemberSelector.parse("string:EUR", MemberKind.METHOD)).isNotInstanceOf(ConstantSelector.class);
+        HandlerTrace.drain();
+        assertThatWoven(Weaving.of(StringConstant.class).weave(Checkout.class)).wasWoven()
+                .reportsNothing(Severity.WARNING)
+                .loadsAndRuns(checkout -> assertThat(checkout.getMethod("currency").invoke(null)).isEqualTo("EUR"));
+        assertThat(HandlerTrace.drain()).containsExactly("string:EUR");
+        ReferenceSamples.assertPageShows(PAGE, "<code>string:total</code>");
     }
 
     private static void assertCancelsEmptyCarts(final Class<?> weave) {
