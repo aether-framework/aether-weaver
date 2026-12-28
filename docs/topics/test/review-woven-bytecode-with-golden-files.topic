@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="review-woven-bytecode-with-golden-files" title="Review woven bytecode with golden files">
+    <link-summary id="summary">Commit the woven bytes of a class next to its disassembly, and let a test fail with a bytecode diff when the weaving changes.</link-summary>
+    <web-summary rel="summary"/>
+
+    <p>Commit the woven bytes of <code>Checkout</code> as a golden file. A test then fails with a bytecode diff when the
+        weave, the target, or Aether Weaver changes them.</p>
+
+    <p>This test compares the audit weave of <code>Checkout</code> with the golden file
+        <code>checkout-audited</code>:</p>
+    <code-block lang="java" src="regions/golden-verify.java"/>
+    <p>The weave and the annotations of the test class are the ones from
+        <a href="test-a-weave-with-junit.topic">Test a weave with JUnit</a>. The
+        directory is relative to the working directory of the test, which is the project directory under Maven.</p>
+
+    <chapter title="Accept the first golden file" id="accept-the-first-golden-file">
+        <p>The first run always fails. It writes the golden file and asks you to read it before you commit it:</p>
+        <code-block lang="plain text" src="samples/testing/golden-first-run.txt"/>
+        <p>A golden file that passed on the run that created it would record whatever the weave did that day. After the
+            run, the directory holds two files:</p>
+        <code-block lang="plain text" src="samples/testing/golden-files.txt"/>
+        <p>The test compares the bytes of <path>checkout-audited.class</path>. The file
+            <path>checkout-audited.txt</path> is the disassembly of those bytes, and nothing reads it: a hand-edited
+            <path>.txt</path> still passes.</p>
+        <p>Read the <path>.txt</path>, then commit both files. The next run passes.</p>
+        <code-block lang="plain text" src="samples/testing/checkout-audited.txt" collapsible="true"
+                    collapsed-title="checkout-audited.txt"/>
+    </chapter>
+
+    <chapter title="Read a difference" id="read-a-difference">
+        <p>When the woven bytes differ from the golden file, the test fails with a diff of the two disassemblies. Here
+            the golden file held <code>Checkout</code> as it was before the weave applied:</p>
+        <code-block lang="plain text" src="samples/testing/golden-difference.txt" collapsible="true"
+                    collapsed-title="The failure message"/>
+        <p>Lines with <code>+</code> are in the woven bytes and missing from the golden file. The weave adds the call to
+            <code>beforeTotal</code> at the start of <code>total</code>, which moves the branch offsets, and adds the
+            method <code>beforeTotal</code> itself.</p>
+        <p>The failed run leaves the woven bytes next to the golden file, as a pair with <code>.actual</code> in the
+            name:</p>
+        <code-block lang="plain text" src="samples/testing/golden-files-after-difference.txt"/>
+    </chapter>
+
+    <chapter title="Accept an intended change" id="accept-an-intended-change">
+        <p>When the difference is what you wanted, run the tests once with the property <code>golden.update</code>:</p>
+        <code-block lang="shell" prompt="$">mvn test -Dgolden.update=true</code-block>
+        <p>The run rewrites every golden file it touches and passes without comparing anything. Only the value
+            <code>true</code> counts. Read the diff of the <path>.txt</path> files in your version control before you
+            commit them.</p>
+        <warning>
+            <p>A build with <code>golden.update=true</code> checks nothing, so never set it in continuous integration.
+                The test can ask <code>GoldenFiles.updating()</code> and refuse to run under it.</p>
+        </warning>
+        <p>The update leaves the <code>.actual</code> pair in place. Delete it yourself, or keep it out of version
+            control with a line such as <code>*.actual.*</code> in <path>.gitignore</path>.</p>
+    </chapter>
+
+    <chapter title="Expect a difference after a JDK upgrade" id="expect-a-difference-after-a-jdk-upgrade">
+        <p>The golden file holds what the engine made of the class file that <code>javac</code> wrote. A new JDK can
+            compile <code>Checkout</code> to other bytes, and the test fails although the weave is unchanged. The failure
+            message ends with that reminder. Compare the <path>.txt</path> diff: if only constant pool numbers and the
+            compiler's own instructions moved, accept the change.</p>
+    </chapter>
+
+    <chapter title="Check that the golden file guards the weave" id="check-that-the-golden-file-guards-the-weave">
+        <p>Commit the two files and run <code>mvn test</code>; the test passes. Change the handler of the weave, for example
+            the text it records, and run it again. The test fails with a diff that shows the changed instruction.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="reference">
+            <a href="testkit-assertions.topic"/>
+        </category>
+    </seealso>
+</topic>

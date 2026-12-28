@@ -1,0 +1,4 @@
+FAILED matchesTheReviewedBytecode(Weaving)
+
+matchesTheReviewedBytecode(Weaving):
+the golden file for 'checkout-audited' did not exist and has been written to src/test/golden/checkout-audited.class. Read the .txt rendering next to it before committing: a new fixture that passed on its first run would record whatever the code did that day as correct.
