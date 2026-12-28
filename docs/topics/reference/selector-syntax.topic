@@ -35,7 +35,7 @@
             <tr><td><code>Checkout.total(Cart)</code></td><td>also checks that the owner is a class named <code>Checkout</code></td></tr>
             <tr><td><code>#total</code></td><td>a name without an owner; mostly useful as an <code>INVOKE</code> target</td></tr>
             <tr><td><code>src:total(Cart)</code></td><td>the same as <code>total(Cart)</code>, with constant forms turned off</td></tr>
-            <tr><td><code>*</code></td><td>any name; more than one match needs <code>allow</code></td></tr>
+            <tr><td><code>*</code></td><td>any name; as <code>method</code>, it must still match one method, or the engine reports <a href="diagnostic-codes.topic" anchor="aw1021">AW1021</a></td></tr>
             <tr><td><code>total(*)</code></td><td>one parameter of any type; the engine accepts it, the annotation processor reports <a href="diagnostic-codes.topic" anchor="aw1020">AW1020</a></td></tr>
             <tr><td><code>addAll(java.util.List&lt;String&gt;)</code></td><td>type arguments are dropped: <code>addAll(java.util.List)</code></td></tr>
             <tr><td><code>fill(String[], int)</code></td><td>arrays with <code>[]</code>; a space after the comma is allowed</td></tr>
