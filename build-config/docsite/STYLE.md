@@ -43,8 +43,8 @@ If two rules collide, the higher one in this order wins: true, useful, complete 
    - A weave changes a class only when that class passes through a driver. A class that never loads is never woven.
    - An instance weave is copied into its target; the weave class itself never loads.
    - A class that is already loaded cannot gain members. An agent attached late weaves it only if the weave adds none.
-   - The standard policy never weaves `java.*` or Aether Weaver itself, and refuses other JDK packages and signed jars unless the
-     configuration allows them.
+   - The standard policy never weaves `java.*`, other JDK packages, or Aether Weaver itself. The goal for dependencies and the
+     weaving class loader refuse signed jars unless the configuration allows them.
    - A weave cannot add an interface to its target.
 7. State what is lost where it can happen, on the page itself and not behind a link: a class that loads unwoven, a weave that
    matched nothing, a field initializer that does not travel with a merged field, a process that halts.
