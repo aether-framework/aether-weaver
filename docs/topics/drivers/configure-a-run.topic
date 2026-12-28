@@ -22,8 +22,9 @@ java -javaagent:aether-weaver-agent-%version%.jar=onError=report -cp "$CP" Main<
             <tr><td><code>onError</code></td><td><code>fail</code>, <code>report</code></td>
                 <td>what a class gets whose weaving throws</td></tr>
             <tr><td><code>verification</code></td><td><code>strict</code>, <code>report</code>, <code>off</code></td>
-                <td>a class the verifier refuses throws, or loads unwoven; <code>off</code> checks nothing</td></tr>
-            <tr><td><code>dump</code></td><td>a directory</td><td>writes original, woven class, and diff</td></tr>
+                <td>a woven class the verifier refuses: <code>strict</code> treats it as a failure for <code>onError</code>,
+                    <code>report</code> keeps the original class; <code>off</code> checks nothing</td></tr>
+            <tr><td><code>dump</code></td><td>a directory, or <code>off</code></td><td>writes original, woven class, and diff</td></tr>
             <tr><td><code>explain</code></td><td><code>true</code>, <code>false</code></td><td>prints the explain report</td></tr>
             <tr><td><code>tags.include</code>, <code>tags.exclude</code></td><td>tags, separated by commas</td>
                 <td>keeps weaves by their <code>tags</code></td></tr>
@@ -33,7 +34,7 @@ java -javaagent:aether-weaver-agent-%version%.jar=onError=report -cp "$CP" Main<
                 <td>lets the loader weave classes of signed jars</td></tr>
         </table>
         <p>The keys <code>phase</code>, <code>weave[NAME].priority</code>, <code>injector[NAME].enabled</code>, and
-            <code>policy.allowPackage</code> are read without a diagnostic, but no driver acts on them. The complete list is on
+            <code>policy.allowPackage</code> have no effect in the drivers of this release. The complete list is on
             the page <a href="configuration-keys.topic">Configuration keys</a>.</p>
     </chapter>
 
