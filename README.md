@@ -291,7 +291,7 @@ That is why the drivers agree. There is nothing per-driver left to disagree abou
 | **Weave** | A plain Java class annotated `@Weave`, naming the classes it modifies |
 | **Target** | A class a weave names — by class literal or by binary name, never both |
 | **Handler** | A method in the weave that the engine calls from inside the target |
-| **Selector** | The grammar that picks members: `greet()`, `Gateway.send(Payment)`, `get():String`, `*(*)` |
+| **Selector** | The grammar that picks members: `greet()`, `send(Payment)`, `get():String` |
 | **Injection point** | *Where* inside a method — `HEAD`, `RETURN`, `INVOKE`, `NEW`, `THROW`, and four more |
 | **Injector** | *What* happens there — inject, redirect, wrap, or a structural merge |
 | **Driver** | *When* the weaving runs — build time, load time, runtime, or a test |
