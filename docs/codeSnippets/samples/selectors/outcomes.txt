@@ -1,0 +1,11 @@
+priceOf(String)                        accepted
+priceOf(java.lang.String)              accepted
+priceOf(String, int)                   accepted
+priceOf(String):int                    accepted
+desc:priceOf(Ljava/lang/String;)I      accepted
+priceOf                                AW1021 'priceOf' matches 2 methods on com.example.selectors.PriceList
+*                                      AW1022 '*' matches 2 methods on com.example.selectors.PriceList, and allow is not set
+pricesOf(String)                       AW1020 com.example.selectors.PriceList declares no method matching 'pricesOf(String)'
+priceOf(String                         AW1015 expected ')' but the selector ended
+price*                                 AW1015 "price*" is not a valid member name
+priceOf(Ljava/lang/String;)I           AW1017 "priceOf(Ljava/lang/String;)I" looks like a JVM descriptor rather than a source-level selector; add the "desc:" prefix to use it as one

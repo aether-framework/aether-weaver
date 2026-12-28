@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="select-the-method-to-change" title="Select the method to change">
+    <link-summary id="summary">Name the target method with its parameter types, tell overloads apart, and read what the processor reports for a selector that does not fit.</link-summary>
+    <web-summary rel="summary"/>
+    <p>Name the method with its parameter types, as in <code>total(String, int)</code>. That text, the pointcut of a weave, is a
+        <tooltip term="selector">selector</tooltip>. In the shop library, <code>Checkout.total</code> asks a price list:</p>
+    <code-block lang="java" src="regions/select-the-method-to-change-checkout.java"/>
+    <p>This weave runs a handler before that call. <code>method</code> names the method of <code>Checkout</code>, and
+        <code>target</code> names the call by its owner and name, <code>PriceList.priceOf</code>:</p>
+    <code-block lang="java" src="regions/select-the-method-to-change-call.java"/>
+    <p><code>new Checkout().total("bread", 3)</code> then prints the line of the handler before the price:</p>
+    <code-block lang="plain text" src="samples/selectors/woven.txt"/>
+
+    <chapter title="Tell overloads apart" id="tell-overloads-apart">
+        <p><code>PriceList</code> declares <code>priceOf</code> twice, once with one parameter and once with two:</p>
+        <code-block lang="java" src="regions/select-the-method-to-change-pricelist.java"/>
+        <p>The annotation processor checks every <code>method</code> selector against the target while <code>javac</code> runs. For
+            a weave of <code>PriceList</code>, it accepts or refuses these selectors as shown:</p>
+        <code-block lang="plain text" src="samples/selectors/outcomes.txt"/>
+        <p>A selector with a parameter list names exactly the method with those parameters. A type can be written by its simple
+            name or in full, and <code>:int</code> after the list also requires the return type. The name alone,
+            <code>priceOf</code>, fits both overloads and fails with
+            <a href="diagnostic-codes.topic" anchor="aw1021">AW1021</a>. Add the parameter types then.</p>
+    </chapter>
+
+    <chapter title="Wildcards and the descriptor form" id="wildcards-and-the-descriptor-form">
+        <p><code>*</code> as the whole name matches every method of the target. A part of a name such as <code>price*</code> is no
+            selector and fails with <a href="diagnostic-codes.topic" anchor="aw1015">AW1015</a>. A <code>*</code> that fits several
+            methods fails with <code>AW1022</code> while <code>javac</code> runs. Weaving accepts exactly one method per
+            declaration, so write one declaration for each method that you mean.</p>
+        <p>A selector copied from <code>javap</code> needs the prefix <code>desc:</code>, as in
+            <code>desc:priceOf(Ljava/lang/String;)I</code>. Without it, the processor suggests the prefix with
+            <code>AW1017</code>.</p>
+    </chapter>
+
+    <chapter title="Name the call inside the method" id="name-the-call">
+        <p>The <code>target</code> of <code>@At</code> names what the method does, not the method itself. For a call, write the owner
+            and the name: <code>PriceList.priceOf</code>.
+            Without an owner, <code>#priceOf</code> matches a call of <code>priceOf</code> on any class.</p>
+        <p>A target that matches no call of the method fails with <code>AW1043</code>, and the message lists the calls that the method
+            makes. <a href="inject-at-a-call-a-field-or-a-throw.topic">Inject at a call, a field, or a throw</a> shows that message
+            and the other places that <code>target</code> can name.</p>
+    </chapter>
+
+    <chapter title="Fix a misspelled method name" id="a-method-the-target-only-inherits">
+        <p>A selector that names no method of the target fails with
+            <a href="diagnostic-codes.topic" anchor="aw1020">AW1020</a>. The message lists the methods that the target declares:</p>
+        <code-block lang="plain text" src="samples/inject/misspelled.txt"/>
+    </chapter>
+
+    <seealso>
+        <category ref="reference">
+            <a href="diagnostic-codes.topic"/>
+        </category>
+    </seealso>
+</topic>

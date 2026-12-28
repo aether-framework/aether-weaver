@@ -1,0 +1,11 @@
+priceOf(String)
+priceOf(java.lang.String)
+priceOf(String, int)
+priceOf(String):int
+desc:priceOf(Ljava/lang/String;)I
+priceOf
+*
+pricesOf(String)
+priceOf(String
+price*
+priceOf(Ljava/lang/String;)I
