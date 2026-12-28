@@ -140,18 +140,21 @@ public final class SecuritySamples {
      * <p>The text is also written below {@code target/printed}, so that a writer who changed a sample can see what
      * it prints now and decide whether the data file, and with it the page, must change.
      *
+     * <p>The printed text is compared in the form {@link Samples#asOnUnix(String)} gives it, the form the pages show.
+     *
      * @param printed what the sample printed
      * @param path    the data file below {@code com/example}, such as {@code policy/refused.txt}
      */
     public static void assertPrints(final String printed, final String path) {
+        final String unix = Samples.asOnUnix(printed);
         final Path kept = Samples.moduleRoot().resolve("target").resolve("printed").resolve(path);
         try {
             Files.createDirectories(kept.getParent());
-            Files.writeString(kept, printed, StandardCharsets.UTF_8);
+            Files.writeString(kept, unix, StandardCharsets.UTF_8);
         } catch (final IOException failed) {
             throw new UncheckedIOException(failed);
         }
-        org.assertj.core.api.Assertions.assertThat(printed).as("%s, printed text kept in %s", path, kept)
+        org.assertj.core.api.Assertions.assertThat(unix).as("%s, printed text kept in %s", path, kept)
                 .isEqualTo(Samples.data(path));
     }
 }

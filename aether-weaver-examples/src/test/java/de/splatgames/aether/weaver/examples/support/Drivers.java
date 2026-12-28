@@ -255,23 +255,26 @@ public final class Drivers {
      * <p>When they differ, the printed text is also written to {@code target/printed/} under the path of the data
      * file, so that a writer can look at what the run printed.
      *
+     * <p>The printed text is compared in the form {@link Samples#asOnUnix(String)} gives it, the form the pages show.
+     *
      * @param printed the text the run printed, already without run details
      * @param path    the data file below {@code com/example}, such as {@code buildtime/weave.txt}
      */
     public static void assertPrints(final String printed, final String path) {
+        final String unix = Samples.asOnUnix(printed);
         final Path data = Samples.dataRoot().resolve(path);
         final String expected;
         try {
             expected = Files.exists(data) ? Files.readString(data).replace("\r\n", "\n") : null;
-            if (!printed.equals(expected)) {
+            if (!unix.equals(expected)) {
                 final Path copy = Samples.moduleRoot().resolve("target").resolve("printed").resolve(path);
                 Files.createDirectories(copy.getParent());
-                Files.writeString(copy, printed);
+                Files.writeString(copy, unix);
             }
         } catch (final IOException failed) {
             throw new UncheckedIOException(failed);
         }
-        assertThat(printed).as("printed text against %s", path).isEqualTo(expected);
+        assertThat(unix).as("printed text against %s", path).isEqualTo(expected);
     }
 
     private static void set(final Object target, final String name, final Object value) throws Exception {

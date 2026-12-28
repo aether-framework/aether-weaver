@@ -38,8 +38,8 @@ class AddFieldsAndMethodsTest {
     void mergedMembersBecomeMembersOfTheTarget() {
         final WeaveResult result = Weaving.of(CheckoutLimit.class).weave(Checkout.class);
 
-        assertThat(result.diagnostics().stream().map(Diagnostic::format).collect(Collectors.joining("\n")) + "\n")
-                .isEqualTo(Samples.data("add/renamed.txt"));
+        assertThat(Samples.asOnUnix(result.diagnostics().stream().map(Diagnostic::format)
+                .collect(Collectors.joining("\n")) + "\n")).isEqualTo(Samples.data("add/renamed.txt"));
         assertThatWoven(result).wasWoven()
                 .hasField("count", "I")
                 .hasField("count$aw$b1ac46b3", "I")

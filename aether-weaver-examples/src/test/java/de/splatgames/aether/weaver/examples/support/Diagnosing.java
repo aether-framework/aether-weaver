@@ -224,24 +224,27 @@ public final class Diagnosing {
      * <p>On a difference the printed text is also written below {@code target/docs-actual/com/example}, so that a
      * writer can read what the run printed and decide whether the data file or the sample is wrong.
      *
+     * <p>The printed text is compared in the form {@link Samples#asOnUnix(String)} gives it, the form the pages show.
+     *
      * @param path    the data file below {@code com/example}, such as {@code diagnose/explain.txt}
      * @param printed what the run printed
      */
     public static void assertMatchesData(final String path, final String printed) {
+        final String unix = Samples.asOnUnix(printed);
         final Path data = Samples.dataRoot().resolve(path);
         final String expected;
         try {
             expected = Files.exists(data) ? Samples.data(path) : "(no data file " + path + ")";
-            if (!expected.equals(printed)) {
+            if (!expected.equals(unix)) {
                 final Path actual = Samples.moduleRoot().resolve("target").resolve("docs-actual")
                         .resolve("com").resolve("example").resolve(path);
                 Files.createDirectories(actual.getParent());
-                Files.writeString(actual, printed, StandardCharsets.UTF_8);
+                Files.writeString(actual, unix, StandardCharsets.UTF_8);
             }
         } catch (final IOException failed) {
             throw new UncheckedIOException(failed);
         }
-        assertThat(printed).as("what the sample printed, against %s", path).isEqualTo(expected);
+        assertThat(unix).as("what the sample printed, against %s", path).isEqualTo(expected);
     }
 
     private static List<Path> asJava(final Path output, final List<Path> files) throws IOException {

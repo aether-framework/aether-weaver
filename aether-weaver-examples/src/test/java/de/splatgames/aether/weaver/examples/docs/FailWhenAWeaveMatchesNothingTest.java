@@ -92,8 +92,8 @@ class FailWhenAWeaveMatchesNothingTest {
         final WeaveResult result = weaveCompiledWithoutProcessor(work.resolve("engine"), "Group");
 
         assertThat(result.wasWoven()).isFalse();
-        assertThat(result.diagnostics().stream().map(Diagnostic::format).collect(Collectors.joining("\n")) + "\n")
-                .isEqualTo(Samples.data("require/group.txt"));
+        assertThat(Samples.asOnUnix(result.diagnostics().stream().map(Diagnostic::format)
+                .collect(Collectors.joining("\n")) + "\n")).isEqualTo(Samples.data("require/group.txt"));
     }
 
     private static WeaveResult weaveCompiledWithoutProcessor(final Path work, final String sample)

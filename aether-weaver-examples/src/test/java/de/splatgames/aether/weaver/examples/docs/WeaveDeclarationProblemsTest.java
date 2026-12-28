@@ -119,7 +119,8 @@ class WeaveDeclarationProblemsTest {
             final Class<?> limit = loader.loadClass(PACKAGE + ".CheckoutLimit");
             assertThatThrownBy(() -> Weaving.of(limit))
                     .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessage(Samples.data("problems/initializer.txt").stripTrailing());
+                    .satisfies(refused -> assertThat(Samples.asOnUnix(refused.getMessage()))
+                            .isEqualTo(Samples.data("problems/initializer.txt").stripTrailing()));
         }
     }
 

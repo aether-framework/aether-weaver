@@ -133,6 +133,9 @@ public final class Samples {
     /**
      * Starts a separate JVM and returns what it printed to standard output and standard error.
      *
+     * <p>The child writes both streams as UTF-8, whatever the console encoding of the system is, so that a dash or an
+     * arrow on a line of the agent arrives as it does on a UTF-8 console and not as a question mark.
+     *
      * @param classpath the class path of the child, and nothing else
      * @param jvmOptions options before the main class, such as {@code -javaagent:...}
      * @param mainClass the main class
@@ -141,6 +144,8 @@ public final class Samples {
     public static String run(final List<Path> classpath, final List<String> jvmOptions, final String mainClass) {
         final List<String> command = new ArrayList<>();
         command.add(Path.of(System.getProperty("java.home"), "bin", "java").toString());
+        command.add("-Dstdout.encoding=UTF-8");
+        command.add("-Dstderr.encoding=UTF-8");
         command.addAll(jvmOptions);
         command.add("-cp");
         command.add(String.join(File.pathSeparator, classpath.stream().map(Path::toString).toList()));
@@ -239,6 +244,26 @@ public final class Samples {
      */
     public static Path dataRoot() {
         return moduleRoot().resolve(RESOURCES).resolve("com").resolve("example");
+    }
+
+    /**
+     * Returns printed text in the form the pages show, which is the form Linux and macOS print.
+     *
+     * <p>Windows prints the same text with two differences. Lines that the code joins with
+     * {@link System#lineSeparator()}, as {@code Diagnostic.format()} does, end with {@code \r\n}, and a relative path
+     * such as {@code target/woven} has backslashes. Both are turned into their Unix form here; on Linux and macOS only
+     * the line ends are touched, and those are already {@code \n}. No data file of the samples holds a backslash, so
+     * the replacement cannot hide a difference that a page would show.
+     *
+     * <p>Remove run details such as the temporary directory before calling this, because they are matched in the form
+     * the system printed them.
+     *
+     * @param printed the printed text
+     * @return the text with {@code \n} line ends and {@code /} between the parts of a path
+     */
+    public static String asOnUnix(final String printed) {
+        final String lines = normalized(printed);
+        return File.separatorChar == '/' ? lines : lines.replace(File.separatorChar, '/');
     }
 
     private static String normalized(final String text) {

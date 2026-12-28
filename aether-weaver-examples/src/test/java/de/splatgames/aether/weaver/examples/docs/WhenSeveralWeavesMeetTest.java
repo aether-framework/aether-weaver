@@ -52,7 +52,7 @@ class WhenSeveralWeavesMeetTest {
 
         assertThat(conflicts).singleElement().satisfies(conflict -> {
             assertThat(conflict.severity()).isEqualTo(Severity.ERROR);
-            assertThat(conflict.format() + "\n").isEqualTo(Samples.data("order/two-redirects.txt"));
+            assertThat(Samples.asOnUnix(conflict.format() + "\n")).isEqualTo(Samples.data("order/two-redirects.txt"));
         });
     }
 

@@ -57,8 +57,8 @@ class ConfigurationKeysTest {
                 Samples.data("config/weaver.properties").getBytes(StandardCharsets.UTF_8)), system, reported::add);
 
         assertThat(reported).isEmpty();
-        assertThat(config.summary()).isEqualTo("enabled, verification=strict, onError=fail, phase=default, "
-                + "tags=TagFilter[include=[], exclude=[audit]], dump=target/woven, "
+        assertThat(Samples.asOnUnix(config.summary())).isEqualTo("enabled, verification=strict, onError=fail, "
+                + "phase=default, tags=TagFilter[include=[], exclude=[audit]], dump=target/woven, "
                 + "POLICY RELAXED: PolicyConfig[allowSigned=true, allowPackages=[]]");
     }
 

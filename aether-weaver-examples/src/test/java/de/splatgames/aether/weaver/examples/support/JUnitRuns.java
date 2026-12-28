@@ -43,6 +43,8 @@ public final class JUnitRuns {
      * Runs every test of one class in a child JVM whose working directory is {@code directory}.
      *
      * <p>A test that resolves a relative path, such as a golden-file directory, resolves it against that directory.
+     * Where the printed text names a path below that directory, the directory is removed, so that the path reads as a
+     * path relative to the project.
      *
      * @param directory  the working directory of the child
      * @param jvmOptions options before the main class, such as {@code -Dgolden.update=true}
@@ -63,7 +65,11 @@ public final class JUnitRuns {
             final String printed = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
             assertThat(process.waitFor(TIMEOUT_SECONDS, TimeUnit.SECONDS)).as("the run did not finish").isTrue();
             assertThat(process.exitValue()).as("the runner failed:%n%s", printed).isZero();
-            return printed.replace("\r\n", "\n").replace(directory.toAbsolutePath() + File.separator, "");
+            // The child prints paths below its working directory as the system resolved it. On macOS the temporary
+            // directory lies behind a link, /var to /private/var, so the real path is removed as well as the given one.
+            return printed.replace("\r\n", "\n")
+                    .replace(directory.toRealPath() + File.separator, "")
+                    .replace(directory.toAbsolutePath() + File.separator, "");
         } catch (final IOException failed) {
             throw new UncheckedIOException(failed);
         } catch (final InterruptedException interrupted) {
