@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="use-private-members-of-the-target" title="Use private members of the target">
+    <link-summary id="summary">Read and write a private field and call a private method of the target from a weave, with Shadow, Accessor, and Invoker.</link-summary>
+    <web-summary rel="summary"/>
+
+    <p>Declare a private member of the target in the weave and mark it <code>@Shadow</code>, as in a mixin. The
+        <tooltip term="handler">handler</tooltip> then uses it like its own. <code>Checkout</code>, a class of the
+        library, keeps its discount in a private field and formats in a private method:</p>
+    <code-block lang="java" src="regions/use-private-members-checkout.java"/>
+
+    <p>The weave declares both members with the same name and type, and the handler prints them before the total:</p>
+    <code-block lang="java" src="regions/use-private-members-shadow.java"/>
+    <p>A shadow is copied nowhere. When the weave becomes part of <code>Checkout</code>, every use of
+        <code>discountPercent</code> and <code>format</code> in the handler is rewritten to the member of the
+        target. The body of the shadowed method is thrown away; it only has to compile. The woven class
+        keeps its one field.</p>
+
+    <chapter title="Check that the shadow binds" id="check-the-result">
+        <p>The woven <code>Checkout</code> prints this line when <code>total(2000)</code> runs, and then returns its
+            usual result:</p>
+        <code-block lang="plain text" src="samples/members/shadow-output.txt"/>
+    </chapter>
+
+    <chapter title="Give other code a way in with an accessor" id="accessor-and-invoker">
+        <p>A shadow serves the weave alone. Sometimes the target needs a new public method that reads or writes a field,
+            or that calls a private method. Declare it abstract in an abstract weave. <code>@Accessor</code> generates the field
+            access and <code>@Invoker</code> the call:</p>
+        <code-block lang="java" src="regions/use-private-members-accessor.java"/>
+        <p>The engine adds <code>getDiscountPercent()</code>, <code>changeDiscount(int)</code>, and
+            <code>callFormat(long)</code> to <code>Checkout</code> as public methods. The handler calls them like any
+            other method of the class. On the first call it lowers the discount to 5 percent, and the total of 20.00
+            becomes 19.00:</p>
+        <code-block lang="plain text" src="samples/members/accessor-output.txt"/>
+        <p>Without a value, the name comes from the method name. <code>getDiscountPercent</code> reads
+            <code>discountPercent</code>, and <code>callFormat</code> calls <code>format</code>. The generated methods
+            exist only in the woven class, so code compiled against the library does not see them.</p>
+    </chapter>
+
+    <chapter title="Fix a shadow that matches nothing" id="member-not-found">
+        <p>The <tooltip term="annotation processor">annotation processor</tooltip> compares every shadow with the
+            target while <code>javac</code> runs, and the engine compares it again when the class is woven. This weave
+            misspells the field, declares the discount as <code>long</code>, and names <code>format(int)</code>:</p>
+        <code-block lang="java" src="samples/members/CheckoutAudit.java.sample" collapsible="true"
+                    collapsed-title="CheckoutAudit.java with three wrong shadows"/>
+        <p>The compilation fails, and <code>javac</code> prints these three errors after the file name and line:</p>
+        <code-block lang="plain text" src="samples/members/wrong-shadows.txt"/>
+        <p><a href="diagnostic-codes.topic" anchor="aw1030">AW1030</a> lists the fields that the target declares.
+            <code>AW1020</code> lists its methods. <a href="diagnostic-codes.topic" anchor="aw1031">AW1031</a> compares the
+            erased types exactly: a shadow of type <code>long</code> does not bind to an <code>int</code> field.</p>
+    </chapter>
+
+    <chapter title="Shadow no member of another weave" id="member-of-another-weave">
+        <p>A shadow binds only to a member that the class file of the target declares. A field that another weave merges
+            into <code>Checkout</code> is not one, whatever the priorities of the two weaves:</p>
+        <code-block lang="plain text" src="samples/members/shadow-of-a-merged-field.txt"/>
+        <p>The processor reports <code>AW1030</code>, as shown. Without the processor, the engine refuses the shadow
+            too. It reports <a href="diagnostic-codes.topic" anchor="aw1034">AW1034</a> when the adding weave does not
+            have a strictly higher priority, and <code>AW1030</code> otherwise. Keep the field and the code that reads it
+            in one weave.</p>
+        <p>A static weave never becomes part of its target, so it has nothing to shadow. <code>@Shadow</code> there fails
+            with <code>AW1090</code>; see <a href="weave-without-new-members.topic">weaves that add no members</a>.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="tasks">
+            <a href="add-fields-and-methods.topic"/>
+        </category>
+        <category ref="concepts">
+            <a href="how-a-weave-becomes-part-of-its-target.topic"/>
+        </category>
+        <category ref="reference">
+            <a href="annotations.topic"/>
+        </category>
+    </seealso>
+</topic>

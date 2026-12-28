@@ -1,0 +1,8 @@
+error: AW1030 com.example.members.Checkout declares no field 'discount' for @Shadow to bind to
+      declares: discountPercent
+    remedy: check the spelling, or the target's version
+error: AW1031 @Shadow declares 'discountPercent' as long, but com.example.members.Checkout declares it as int
+error: AW1020 com.example.members.Checkout declares no method 'format(int)' for @Shadow to bind to
+      declares: total(long)
+      declares: format(long)
+    remedy: a @Shadow declaration is a promise that the target has this member; the erased parameter types must match exactly, and an inherited member is not a declared one
