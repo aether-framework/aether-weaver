@@ -1,0 +1,3 @@
+ERROR: AW1101 no injection point is registered under 'shop:LAST_RETURN'
+    remedy: check the spelling; a contributed point is always namespace:NAME and needs its plugin on the classpath
+compiled: false

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="add-an-injection-point" title="Add an injection point">
+    <link-summary id="summary">Write an injection point that finds a place no built-in point names, and use it from an ordinary @Inject handler.</link-summary>
+    <web-summary rel="summary"/>
+
+    <p>Write a class that finds the place in the method, register it in a plugin, and name it in
+        <code>@At(custom = ...)</code>. The handler stays an ordinary <code>@Inject</code> method.</p>
+
+    <p>Here the handler must run before the last <code>return</code> of <code>total(Cart)</code> only:</p>
+    <code-block lang="java" src="regions/extend-checkout.java"/>
+
+    <chapter title="Find the place" id="find-the-place">
+        <p>An injection point gets the instructions of the method and returns the sites it found. This one walks the
+            instructions from the end and stops at the first <code>return</code>:</p>
+        <code-block lang="java" src="regions/extend-point.java"/>
+        <p>What to notice:</p>
+        <list>
+            <li>The identifier starts with the namespace of the plugin, <code>shop</code>.</li>
+            <li><code>FORBIDDEN</code> says that the point takes no <code>target</code> in <code>@At</code>. A point
+                that searches for a named call would require one.</li>
+            <li>A <code>Site</code> carries the index of the instruction in <code>code.elements()</code>.
+                <code>METHOD_EXIT</code> marks a return: the code goes in front of it, with the result on the
+                stack.</li>
+        </list>
+        <p>An empty list means that the method has no such place. The engine then reports
+            <a href="diagnostic-codes.topic" anchor="aw1043">AW1043</a> for a declaration that requires a match.</p>
+    </chapter>
+
+    <chapter title="Register it in a plugin" id="register-it-in-a-plugin">
+        <p>A factory names the namespace and the identifiers it serves, and returns the point for each:</p>
+        <code-block lang="java" src="regions/extend-point-factory.java"/>
+        <p>The plugin hands the factory to the engine in <code>contribute</code>:</p>
+        <code-block lang="java" src="regions/extend-plugin.java"/>
+    </chapter>
+
+    <chapter title="Name the point in a weave" id="name-the-point-in-a-weave">
+        <p>The weave names the point by its identifier. Everything else is an ordinary handler:</p>
+        <code-block lang="java" src="regions/extend-point-weave.java"/>
+        <p>Only a <code>Weaver</code> with the plugin knows the point, so build one in your code. This one weaves with
+            the plugin and prints every diagnostic:</p>
+        <code-block lang="java" src="regions/extend-load-weaver.java"/>
+        <p><a href="load-plugins-into-a-weaver.topic">Load plugins into a weaver</a> explains
+            <code>parse</code> and the other ways to load the plugin.</p>
+    </chapter>
+
+    <chapter title="Compile the weave with the target" id="compile-the-weave-with-the-target">
+        <p>The annotation processor knows only the built-in points. When it can read the class file of
+            <code>Checkout</code>, it refuses the weave:</p>
+        <code-block lang="plain text" src="samples/extend/point-processor.txt"/>
+        <p>Compile the weave in the same round as <code>Checkout</code>, so that the processor leaves the point to the
+            weave time with the note <code>AW1200</code>. When <code>Checkout</code> comes from a jar, the processor can
+            always read it, so compile the weave with <code>-proc:none</code>.</p>
+    </chapter>
+
+    <chapter title="Check that the handler runs at the last return" id="check-that-the-handler-runs-at-the-last-return">
+        <p>Weave <code>Checkout</code> and call <code>total</code> with two prices. The handler runs once, before the
+            sum is returned. Without the plugin, the weaver refuses the point and returns no woven bytes:</p>
+        <compare type="top-bottom" first-title="With the plugin" second-title="Without the plugin">
+            <code-block lang="plain text" src="samples/extend/point-output.txt"/>
+            <code-block lang="plain text" src="samples/extend/point-without-plugin.txt"/>
+        </compare>
+    </chapter>
+
+    <seealso>
+        <category ref="tasks">
+            <a href="add-an-injector.topic"/>
+        </category>
+        <category ref="reference">
+            <a href="injection-points.topic"/>
+        </category>
+    </seealso>
+</topic>

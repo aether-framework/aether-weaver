@@ -1,0 +1,2 @@
+total() leaves by its last return
+1250
