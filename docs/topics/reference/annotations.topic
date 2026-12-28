@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="annotations" title="Annotations">
+    <show-structure for="chapter" depth="1"/>
+    <link-summary id="summary">Every annotation of the Aether Weaver API with its elements, defaults, surprises, and the diagnostic code for each misuse.</link-summary>
+    <web-summary rel="summary"/>
+
+    <p>All annotations live in <code>de.splatgames.aether.weaver.api</code>, in the module <code>%api-module%</code>. <code>@Weave</code> marks the weave class, an injector marks each handler, and member annotations say how the fields and methods of the weave meet the target.</p>
+
+    <chapter id="weave">
+        <title>Elements of <code>@Weave</code></title>
+        <p><code>@Weave</code> goes on the weave class and names the targets. Each element is listed with its default:</p>
+        <table>
+            <tr><td>Element</td><td>Default</td><td>Meaning</td><td>Misuse</td></tr>
+            <tr><td><code>value</code></td><td><code>{}</code></td><td>targets as class literals; the weave applies to each</td><td>none given: <a href="diagnostic-codes.topic" anchor="aw1001">AW1001</a></td></tr>
+            <tr><td><code>targets</code></td><td><code>{}</code></td><td>targets as binary names, for a class not on the compile classpath</td><td>beside <code>value</code>: <a href="diagnostic-codes.topic" anchor="aw1002">AW1002</a></td></tr>
+            <tr><td><code>kind</code></td><td><code>INSTANCE</code></td><td><code>INSTANCE</code> merges the weave into the target; <code>STATIC</code> keeps it a class of its own</td><td>see the member rules</td></tr>
+            <tr><td><code>priority</code></td><td><code>0</code></td><td>higher runs first at one position, and ends up outermost among wraps</td><td><code>@Shadow</code> of a member from a weave that does not run first: <a href="diagnostic-codes.topic" anchor="aw1034">AW1034</a></td></tr>
+            <tr><td><code>require</code></td><td><code>REQUIRED</code></td><td>whether a name in <code>targets</code> that <code>javac</code> cannot find fails the build</td><td>unusable name: <a href="diagnostic-codes.topic" anchor="aw1004">AW1004</a></td></tr>
+            <tr><td><code>tags</code></td><td><code>{}</code></td><td>labels that the include and exclude lists of the configuration match</td><td>none</td></tr>
+            <tr><td><code>phase</code></td><td><code>DEFAULT</code></td><td>written to the manifest; nothing selects weaves by it</td><td>none</td></tr>
+        </table>
+        <p>A name in <code>targets</code> for a class that <code>javac</code> can see gets the note <a href="diagnostic-codes.topic" anchor="aw1009">AW1009</a>. <code>require</code> has no effect when the engine weaves. The tags are matched as described in <a href="configuration-keys.topic">Configuration keys</a>.</p>
+    </chapter>
+
+    <chapter title="Rules for the weave class" id="rules-for-the-weave-class">
+        <p>An instance weave is merged into its target, so its class cannot bring anything that merging would lose. Each rule has its code:</p>
+        <table>
+            <tr><td>Rule</td><td>Code</td></tr>
+            <tr><td>declared <code>final</code>, unless <code>abstract</code></td><td>warning <a href="diagnostic-codes.topic" anchor="aw1008">AW1008</a></td></tr>
+            <tr><td>no superclass other than <code>Object</code></td><td><a href="diagnostic-codes.topic" anchor="aw1006">AW1006</a></td></tr>
+            <tr><td>no generic type parameters</td><td><a href="diagnostic-codes.topic" anchor="aw1007">AW1007</a></td></tr>
+            <tr><td>no interfaces</td><td><a href="diagnostic-codes.topic" anchor="aw1084">AW1084</a></td></tr>
+            <tr><td>no written constructor</td><td><a href="diagnostic-codes.topic" anchor="aw1081">AW1081</a></td></tr>
+            <tr><td>no static initializer</td><td><a href="diagnostic-codes.topic" anchor="aw1082">AW1082</a></td></tr>
+        </table>
+        <p>An <code>abstract</code> weave class is how <code>@Accessor</code> and <code>@Invoker</code> methods are declared without a body.</p>
+    </chapter>
+
+    <chapter title="Injectors" id="injectors">
+        <p><code>@Inject</code>, <code>@Redirect</code>, and <code>@Wrap</code> mark a handler. They share these elements, except that <code>@Inject</code> takes several <code>@At</code> and can be repeated:</p>
+        <table>
+            <tr><td>Element</td><td>Default</td><td>Meaning</td><td>Misuse</td></tr>
+            <tr><td><code>method</code></td><td>required</td><td>a selector for the target method</td><td>no such method: <a href="diagnostic-codes.topic" anchor="aw1020">AW1020</a></td></tr>
+            <tr><td><code>at</code></td><td>required</td><td>the injection point</td><td>see the points</td></tr>
+            <tr><td><code>slice</code></td><td><code>{}</code></td><td><code>@Slice</code> regions that <code>@At(slice)</code> picks by <code>id</code></td><td>unknown <code>id</code>: ignored</td></tr>
+            <tr><td><code>id</code></td><td><code>""</code></td><td>a name for the declaration; empty derives one from the handler</td><td>none</td></tr>
+            <tr><td><code>require</code></td><td><code>1</code> when omitted</td><td>the fewest positions; <code>require = 0</code> allows none</td><td>too few: <a href="diagnostic-codes.topic" anchor="aw1043">AW1043</a></td></tr>
+            <tr><td><code>allow</code></td><td><code>0</code>, no maximum</td><td>the most positions</td><td>too many: <a href="diagnostic-codes.topic" anchor="aw1044">AW1044</a></td></tr>
+            <tr><td><code>group</code></td><td><code>""</code></td><td>joins a <code>@Group</code>; the group's bounds replace <code>require</code> and <code>allow</code></td><td>see <code>@Group</code></td></tr>
+        </table>
+        <p>An <code>allow</code> smaller than <code>require</code> is refused when the weave class is read. The annotation processor reads an omitted <code>require</code> as 0. <code>RETURN</code> in a method that only throws therefore fails only when the engine weaves. Points and slices are listed in <a href="injection-points.topic">Injection points</a>.</p>
+    </chapter>
+
+    <chapter id="group">
+        <title>Alternatives with <code>@Group</code></title>
+        <p>A group says that one of several alternatives must apply, for a target that differs between versions. It goes on the weave class and is repeatable:</p>
+        <table>
+            <tr><td>Element</td><td>Default</td><td>Meaning</td></tr>
+            <tr><td><code>name</code></td><td>required</td><td>the name that <code>group</code> of an injector matches literally</td></tr>
+            <tr><td><code>min</code></td><td><code>1</code></td><td>the fewest positions of all members together</td></tr>
+            <tr><td><code>max</code></td><td><code>0</code>, no maximum</td><td>the most positions of all members together</td></tr>
+        </table>
+        <p>A total outside the bounds is <a href="diagnostic-codes.topic" anchor="aw1043">AW1043</a>, also when it is too high. A blank name, a negative bound, or a <code>max</code> smaller than <code>min</code> is refused when the weave class is read.</p>
+    </chapter>
+
+    <chapter title="Members of an instance weave" id="members-of-an-instance-weave">
+        <p>Fields and methods of an instance weave are merged into the target. An annotation changes how a member meets the target:</p>
+        <table>
+            <tr><td>Member</td><td>Elements</td><td>Effect</td><td>Misuse</td></tr>
+            <tr><td>no annotation</td><td>none</td><td>added to the target</td><td>name taken: <a href="diagnostic-codes.topic" anchor="aw1080">AW1080</a></td></tr>
+            <tr><td><code>@Unique</code></td><td><code>silent = false</code></td><td>added; renamed when the name is taken</td><td>rename: note <a href="diagnostic-codes.topic" anchor="aw1094">AW1094</a></td></tr>
+            <tr><td><code>@Shadow</code></td><td><code>value = ""</code>, <code>mutable = false</code></td><td>stands for the target's own member, which the target declares</td><td>removes <code>final</code>: warning <a href="diagnostic-codes.topic" anchor="aw1033">AW1033</a></td></tr>
+            <tr><td><code>@Accessor</code></td><td><code>value = ""</code></td><td>a public getter or setter for a target field</td><td>setter of a <code>final</code> field: <a href="diagnostic-codes.topic" anchor="aw1097">AW1097</a></td></tr>
+            <tr><td><code>@Invoker</code></td><td><code>value = ""</code></td><td>a public method that calls a target method</td><td>name taken: <a href="diagnostic-codes.topic" anchor="aw1095">AW1095</a></td></tr>
+        </table>
+        <p>A renamed <code>@Unique</code> member gets <code>$aw$</code> and eight hex digits appended. They are the start of the SHA-256 of the weave's binary name. <code>silent = true</code> hides only the note.</p>
+        <p>An empty <code>value</code> of <code>@Accessor</code> drops a leading <code>get</code>, <code>set</code>, or <code>is</code> before an uppercase letter: <code>getDiscount</code> reads <code>discount</code>. <code>@Invoker</code> drops <code>call</code> or <code>invoke</code>: <code>callTotal</code> calls <code>total</code>. <code>value</code> of <code>@Shadow</code> renames only; types must still match.</p>
+        <p>A static weave is never merged, so <code>@Shadow</code> in it is <a href="diagnostic-codes.topic" anchor="aw1090">AW1090</a>. The same mistake with <code>@Unique</code> is <a href="diagnostic-codes.topic" anchor="aw1091">AW1091</a>.</p>
+    </chapter>
+
+    <chapter title="Parameters and positions" id="parameters-and-positions">
+        <p>The remaining annotations appear inside an injector or on a handler parameter. Each has its own reference:</p>
+        <table>
+            <tr><td>Annotation</td><td>On</td><td>Listed in</td></tr>
+            <tr><td><code>@At</code></td><td><code>at</code> of an injector</td><td><a href="injection-points.topic" anchor="the-nine-points">the nine points</a></td></tr>
+            <tr><td><code>@Slice</code></td><td><code>slice</code> of an injector</td><td><a href="injection-points.topic" anchor="slices">slices</a></td></tr>
+            <tr><td><code>@Local</code></td><td>a handler parameter</td><td><a href="handler-signatures.topic" anchor="captured-locals">captured locals</a></td></tr>
+            <tr><td><code>@Result</code></td><td>the first handler parameter</td><td><a href="handler-signatures.topic" anchor="inject-handlers">parameter order</a></td></tr>
+        </table>
+        <p><code>Point</code>, <code>Require</code>, and <code>Phase</code> are the enums that these elements take. Extension methods use the annotations of <code>api.experimental</code>, explained in <a href="add-extension-methods.topic">Add extension methods</a>.</p>
+    </chapter>
+
+    <chapter id="woven">
+        <title><code>@Woven</code> on a woven class</title>
+        <p>The engine writes <code>@Woven</code> on each class it wove and that verified. Nothing writes it by hand. <code>WovenInfo.of(type)</code> reads it at run time and is empty for a class that was not woven:</p>
+        <table>
+            <tr><td>Method</td><td>Returns</td></tr>
+            <tr><td><code>weaver()</code>, <code>fingerprint()</code></td><td>the engine version and a hash of the plan</td></tr>
+            <tr><td><code>detail()</code></td><td>the configured level, <code>SUMMARY</code> by default</td></tr>
+            <tr><td><code>weaves()</code></td><td>the binary names of the weaves with a handler planned on the class</td></tr>
+            <tr><td><code>entries()</code></td><td>one line per declaration, only at <code>FULL</code></td></tr>
+            <tr><td><code>plugins()</code>, <code>metadata()</code></td><td>the plugins involved, and extra key-value pairs</td></tr>
+        </table>
+        <p>A weave that only adds members, such as accessors, has no handler and is missing from <code>weaves()</code>. At <code>Detail.NONE</code>, the class carries no <code>@Woven</code>.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="reference">
+            <a href="selector-syntax.topic"/>
+            <a href="testkit-assertions.topic"/>
+        </category>
+    </seealso>
+</topic>
