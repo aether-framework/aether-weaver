@@ -1,0 +1,7 @@
+== RetryPricesNotStatic (compile)
+AW1005 @Wrap handler retryOnce must be static
+      a wrap may end up nested inside another weave's wrap, and an inner level is reached through Operation.call — which carries the operation's own arguments and no receiver
+    remedy: declare the handler static; state it needs beyond the operation's own arguments belongs in a static field of the weave
+== RetryPricesOperationFirst (compile)
+AW1062 @Wrap handler retryOnce declares parameters after its Operation
+    remedy: the Operation must be last. A @Redirect handler may append the enclosing method's parameters, and a wrap handler may not: an inner level receives only what Operation.call carries, so such a handler would work as the outermost wrap and fail as a nested one
