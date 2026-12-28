@@ -1,0 +1,6 @@
+adding up 3 prices
+charging Ada 1800
+adding up 1 prices
+charging Bob 700
+refused an empty cart of Cleo
+0

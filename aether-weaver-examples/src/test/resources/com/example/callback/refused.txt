@@ -1,0 +1,8 @@
+== CartRulesWrongType (compile)
+AW1071 ReturnableCallback<java.lang.Long> does not match total(com.example.callback.Cart), which returns int
+== CartRulesVoidReturnable (weave)
+AW1071 com.example.callback.CartRulesVoidReturnable.check(Lcom/example/callback/Cart;Lde/splatgames/aether/weaver/api/callback/ReturnableCallback;)V takes a ReturnableCallback, but pay(Cart) returns void
+== CartRulesPlainCallback (weave)
+AW1070 com.example.callback.CartRulesPlainCallback.check(Lcom/example/callback/Cart;Lde/splatgames/aether/weaver/api/callback/Callback;)V takes a plain Callback, but total(Cart) returns int
+== CartRulesValueAtHead (weave)
+AW1072 com.example.callback.CartRulesValueAtHead: handler com.example.callback.CartRulesValueAtHead.check(Lcom/example/callback/Cart;Lde/splatgames/aether/weaver/api/callback/ReturnableCallback;)V reads ReturnableCallback.value() at HEAD, where the target has not computed one yet
