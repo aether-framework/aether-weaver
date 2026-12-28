@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="weaves" title="Write weaves">
+    <link-summary id="summary">Find the page for your change: run code in a method, end it early, replace or wrap a call, reach private members, or order several weaves.</link-summary>
+    <web-summary rel="summary"/>
+    <section-starting-page>
+        <title>Write weaves</title>
+        <description>Say in a weave class what changes in a method of a class that you cannot edit.</description>
+        <spotlight>
+            <a href="run-code-when-a-method-starts-or-returns.topic" type="start"
+               summary="Log every call of a method, at its start and at its returns.">Run code when a method starts or returns</a>
+            <a href="how-a-weave-becomes-part-of-its-target.topic" type="learn"
+               summary="What is copied into the class, and what stays outside."/>
+        </spotlight>
+        <primary>
+            <title>Change what a method does</title>
+            <a href="return-early-or-change-the-result.topic" summary="Refuse an empty cart, change a total."/>
+            <a href="select-the-method-to-change.topic" summary="Name one method among its overloads."/>
+            <a href="inject-at-a-call-a-field-or-a-throw.topic" summary="Run code before a call, a field read, or a throw."/>
+            <a href="read-and-change-local-variables.topic" summary="Read a sum, write back the shipping."/>
+            <a href="replace-a-call-or-a-field-access.topic" summary="The original call never runs."/>
+            <a href="wrap-a-call.topic" summary="Retry a call, or skip it."/>
+        </primary>
+        <secondary>
+            <title>Reach and add members</title>
+            <a href="use-private-members-of-the-target.topic" summary="Read a private field, call a private method."/>
+            <a href="add-fields-and-methods.topic" summary="Give each instance a counter of its own."/>
+            <a href="weave-without-new-members.topic" summary="Change a class that is already loaded."/>
+            <a href="add-extension-methods.topic" summary="Call a method that the class does not declare."/>
+        </secondary>
+        <misc>
+            <links narrow="true">
+                <group>
+                    <title>Several weaves and failures</title>
+                    <a href="when-several-weaves-meet.topic" summary="Which handler runs first, which wrap is outside."/>
+                    <a href="fail-when-a-weave-matches-nothing.topic" summary="The build fails when the method changes."/>
+                    <a href="weave-declaration-problems.topic" summary="The compilation fails on a weave."/>
+                </group>
+            </links>
+        </misc>
+    </section-starting-page>
+</topic>
