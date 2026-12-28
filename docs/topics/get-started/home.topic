@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="home" title="Aether Weaver">
+    <link-summary id="summary">Aether Weaver changes what a compiled Java class does without touching its source, at build time, at load time, or in a test.</link-summary>
+    <web-summary rel="summary"/>
+    <section-starting-page>
+        <title>Change a class you cannot edit.</title>
+        <description>A bytecode weaving framework for Java %java% and later, built on the Class-File API of the JDK and nothing else.</description>
+        <spotlight>
+            <a href="weave-your-first-class.topic" type="start"
+               summary="Build one class that a weave changes, and see what it prints.">Weave your first class</a>
+            <a href="what-aether-weaver-does.topic" type="learn"
+               summary="Follow one weave from its source to the woven class.">What Aether Weaver does</a>
+        </spotlight>
+        <primary>
+            <title>Change classes</title>
+            <a href="install.topic"
+               summary="Copy the Maven or Gradle block and pick the modules.">Add Aether Weaver to a project</a>
+            <a href="weaves.topic"
+               summary="Run code in a method, replace a call, and reach private members.">Write weaves</a>
+            <a href="drivers.topic"
+               summary="Weave in the build, when a class loads, or in your own loader.">Apply weaves</a>
+            <a href="test.topic"
+               summary="Test a weave with JUnit, and find out why one did not apply.">Test and diagnose</a>
+            <a href="extend.topic"
+               summary="Add injection points and injectors of your own.">Extend the engine</a>
+            <a href="security.topic"
+               summary="See what may be woven, by whom, and what weaving cannot do.">Security and limits</a>
+            <a href="reference.topic"
+               summary="Look up an annotation, a selector, a key, or a diagnostic code.">Reference</a>
+        </primary>
+    </section-starting-page>
+</topic>

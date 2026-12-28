@@ -1,0 +1,128 @@
+code	meaning	cure
+AW1001	Interim: The catalogue of conditions Aether Weaver itself reports, one constant per code.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1002	Interim: A <code>@Weave</code> declares its targets twice, as class literals and as names.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1004	Interim: A target named as a string cannot be resolved.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1005	Interim: A handler is an instance method in a place where there is no instance to call it on.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1006	Interim: A weave class extends something other than <code>Object</code>.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1007	Interim: A weave class declares type parameters.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1008	Interim: A weave class is not <code>final</code>.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1009	Interim: A target is named as a string although the class is on the compile classpath.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1010	Interim: A selector names an owner type that is not on the compile classpath.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1015	Interim: A source-form selector does not parse.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1016	Interim: A selector carries generic type arguments, which are dropped.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1017	Interim: A selector is written in descriptor syntax without the <code>desc:</code> prefix.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1018	Interim: A <code>desc:</code> selector is not a well-formed descriptor.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1019	Interim: A <code>desc:</code> method selector ends at its closing parenthesis.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1020	Interim: The target declares no method matching the selector.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1021	Interim: A selector matches more than one method and does not say which.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1022	Interim: A wildcard selector matched several methods and no upper bound was declared.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1023	Interim: The target method has no body to inject into.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1024	Interim: The target method is compiler-generated: synthetic, or a bridge.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1025	Interim: The target method is <code>native</code>.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1026	Interim: An instance handler resolved to a position before the constructor's <code>super()</code> call.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1027	Interim: One weave attaches to several constructors of a class, and one of them calls another.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1030	Interim: The target declares no field of that name.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1031	Interim: A <code>@Shadow</code> declares a type the target's member does not have.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1032	Interim: A <code>@Shadow</code> field carries an initialiser, which is never written anywhere.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1033	Interim: A <code>@Shadow(mutable = true)</code> makes the target's field no longer <code>final</code>.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1034	Interim: A weave shadows a member that another weave adds at a priority that does not run first.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1040	Interim: A handler's parameters do not fit the thing it is attached to.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1041	Interim: An <code>@Inject</code> handler returns something.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1042	Interim: The call emitted into the target could not reach the handler.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1043	Interim: An injection matched fewer positions than it requires, or none at all.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1044	Interim: An injection matched more positions than its <code>allow</code> permits.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1050	Interim: A <code>@Local</code> could not be bound to a variable at the injection point.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1051	Interim: A <code>@Local</code> matches several live variables and does not say which.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1052	Interim: A <code>@Local</code> resolves by name, type or ordinal, and the target carries no <code>LocalVariableTable</code>.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1053	Interim: A <code>@Local(mutable = true)</code> is declared on a parameter that is not a reference carrier.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1054	Interim: A reference carrier is declared without <code>@Local(mutable = true)</code>.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1060	Interim: Two declarations claim the same call site, and at least one of them is a <code>@Redirect</code>.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1061	Interim: A <code>@Redirect</code> or <code>@Wrap</code> matched something that is not an operation.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1062	Interim: A <code>@Wrap</code> handler's last parameter is not an <code>Operation</code>.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1063	Interim: A <code>@Wrap</code> handler declares no <code>Operation</code> parameter.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1070	Interim: A handler takes a plain <code>Callback</code> and its target returns a value.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1071	Interim: A <code>ReturnableCallback</code>'s type argument does not match the target's return type.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1072	Interim: A handler reads <code>ReturnableCallback.value()</code> at a point where the target has not computed one.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1080	Interim: A merged member collides with one that already exists.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1081	Interim: A weave class declares a constructor.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1082	Interim: A weave class declares a static initialiser.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1083	Interim: A weave merges <code>toString</code>, <code>equals</code>, <code>hashCode</code> or <code>main</code> into its target.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1084	Interim: A weave class implements an interface.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1087	Interim: A weave targets a class that is itself a weave.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1088	Interim: A weave merges an instance field into a record.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1089	Interim: A weave merges an instance field into an enum.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1090	Interim: A <code>@Shadow</code> is declared in a <code>@Weave(kind = Kind.STATIC)</code> weave.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1091	Interim: A <code>@Unique</code> is declared in a <code>@Weave(kind = Kind.STATIC)</code> weave.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1092	Interim: The target is an anonymous or a local class, recognised by its <code>EnclosingMethod</code> attribute.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1093	Interim: A merged field carries an initialiser, which is dropped.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1094	Interim: A <code>@Unique</code> member takes a mangled name, because the target already declares its own.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1095	Interim: A generated accessor or invoker would be emitted under a name and descriptor the target already declares.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1096	Interim: A weave that must be dissolved into its target was supplied without its class file.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1097	Interim: A generated setter would write a field the target declares <code>final</code>.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1101	Interim: No injection point is registered under the identifier a declaration names.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1102	Interim: A shift was declared where it cannot be honoured.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1103	Interim: A target selector also names something reached through an <code>invokedynamic</code>.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1104	Interim: A handler declares <code>@Result</code> at a position that leaves nothing on the stack.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1105	Interim: A site falls between a <code>new</code> and the constructor call that completes it.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1110	Interim: An ordinal names a match beyond the number that were found.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1111	Interim: A shift moves a site outside the range it was found in.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1112	Interim: A <code>shift = BY</code> declares a large offset.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1120	Interim: A slice's <code>from</code> bound matched nothing.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1121	Interim: A slice's <code>to</code> bound matched nothing.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1122	Interim: A slice's <code>to</code> bound resolves to a position before its <code>from</code> bound.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1130	Interim: A site resolved to an instruction nothing can reach.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1131	Interim: A protected range of the target was split around injected code.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1200	Interim: The annotation processor could not read the target's class file, so it checked no injection points.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1300	Interim: An extension class is not <code>final</code>.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1301	Interim: A <code>public</code> method of an extension class is not <code>static</code>.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1302	Interim: A contributed method names no receiver.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1303	Interim: A <code>@Receiver</code> is on a parameter other than the first.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1304	Interim: A receiver's type cannot carry the member being contributed.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1305	Interim: The receiver, or one of its supertypes, already declares a member that collides with the extension: a field collides on name alone, a method on name and descriptor.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1306	Interim: An extension class declares type parameters.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1307	Interim: An extension class has a superclass other than <code>Object</code>, or implements an interface.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1308	Interim: Two extensions contribute the same member to the same receiver.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1309	Interim: A call site names an extension whose receiver, or one of its supertypes, genuinely declares that method.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1310	Interim: A contributed method declares its own type parameters.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1311	Interim: A receiver is written as a parameterised type.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1312	Interim: A receiver is <code>Object</code>.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1313	Interim: A contributed method carries <code>@Receiver</code> both on the method and on a parameter.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1314	Interim: A field carrying <code>@Receiver</code> is not <code>public static final</code>.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1315	Interim: A <code>nulls</code> policy is declared where there is no receiver value to check.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW1316	Interim: A contributed method does not take the class's declared receiver as its first parameter.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW2003	Interim: The target's class file is older than major version 50.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW2004	Interim: The target was compiled with preview features of a different release.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW2101	Interim: A structural weave cannot be applied to a class that is already loaded.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW2201	Interim: A class already carries a weave record from a different plan, and is being woven again at build time.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW2202	Interim: A class woven at build time is being woven again at load time, under a different plan.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW2300	Interim: A weave manifest is malformed, incomplete or unreadable.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW2301	Interim: A manifest declares a schema version newer than this runtime reads.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW2302	Interim: No weave manifest was found on the classpath.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW2303	Interim: The same weave class is declared by two artefacts on the classpath.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW2310	Interim: A configuration setting could not be used.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW2401	Interim: A weaving class loader was created in a JVM started with an AOT cache.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW2402	Interim: The application's module graph was changed so that a woven class can reach its weave.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW2501	Interim: Classes belonging to dependencies were rewritten into an output directory.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW3001	Interim: The target is in a JDK package that is not woven.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW3002	Interim: The target comes from a signed artefact.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW3003	Interim: The target is a class of Aether Weaver itself.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW3010	Interim: A weave was discovered in an artefact that this project did not ask for directly.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW3020	Interim: A policy override was used, and something happened that would otherwise have been refused.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW3100	Interim: A namespace registering a contribution is malformed.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW3101	Interim: A plugin claims the namespace reserved for Aether Weaver.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW3110	Interim: A plugin registered something under a namespace other than its own.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW3111	Interim: Two contributors claim one identifier or one namespace.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW3112	Interim: A plugin was built against a newer SPI level than this engine provides.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW3113	Interim: A plugin was built against an SPI generation that is no longer supported.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW3114	Interim: A plugin could not be created.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW3115	Interim: A plugin threw while registering its contributions.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW3116	Interim: A plugin threw during planning.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW3117	Interim: A plugin threw while weaving a class.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW3118	Interim: A plugin observer threw.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW3119	Interim: A plugin was discovered but the configured allowlist or denylist does not permit it.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW3120	Interim: A declaration used an identifier that has been retired in favour of another.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW3121	Interim: An alias points at an identifier that is not registered.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW4001	Interim: The woven class does not pass the JVM's bytecode verifier.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW4003	Interim: A method no longer fits after weaving.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW4004	Interim: The woven class is structurally malformed.	Interim: see the API documentation of <code>DiagnosticCode</code>.
+AW4090	Interim: Weaving failed for a reason the engine has no more specific code for.	Interim: see the API documentation of <code>DiagnosticCode</code>.

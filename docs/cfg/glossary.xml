@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE terms SYSTEM "https://resources.jetbrains.com/writerside/1.0/glossary.dtd">
+<terms>
+    <term name="annotation processor">The part of your build that checks each weave while javac runs and writes the manifest.</term>
+    <term name="callback">The object a handler receives to end the target method early or to set its return value.</term>
+    <term name="diagnostic code">The number of one mistake or note, written as AW and four digits. A code keeps its meaning.</term>
+    <term name="driver">What hands class files to the engine and decides when: the Maven plugin, the Java agent, the weaving class loader, or the testkit.</term>
+    <term name="engine">The part of Aether Weaver that turns the bytes of a class into woven bytes. Every driver uses the same engine.</term>
+    <term name="explain report">The text that says, for each weave and target, which places matched and why others did not.</term>
+    <term name="handler">A method of a weave that the woven code calls.</term>
+    <term name="injection point">The place inside a method where a handler runs, such as the first instruction or a call.</term>
+    <term name="injector">What happens at an injection point: a call to a handler, a replaced operation, or a wrapped one.</term>
+    <term name="instance weave">A weave whose members are copied into its target. The weave class itself never loads.</term>
+    <term name="manifest">The file META-INF/aether/weaves.json that lists the weaves of a jar. The annotation processor writes it.</term>
+    <term name="plugin">A class that adds injection points or injectors to the engine.</term>
+    <term name="selector">The text that names a member of a class, such as total() or Cart.add(Item).</term>
+    <term name="static weave">A weave that stays a class of its own. The target calls its static handlers and gains no members.</term>
+    <term name="target">A class that a weave changes.</term>
+    <term name="testkit">The JUnit module that weaves classes in memory and checks the result.</term>
+    <term name="weave">A class annotated with @Weave that says which classes change and how.</term>
+    <term name="weave policy">The rule that refuses a class before any byte of it changes, such as a class of java.*.</term>
+    <term name="woven">Changed by a weave. A woven class carries a mark that names the weaves that changed it.</term>
+</terms>
