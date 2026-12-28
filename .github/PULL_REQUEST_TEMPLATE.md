@@ -25,7 +25,7 @@ Closes #…
 - [ ] `mvn -B verify` passes (the reactor gate: enforcer, Checkstyle, tests, JavaDoc)
 - [ ] Tests were added or updated for the behaviour this changes
 - [ ] Every new or changed public, protected, package-private and private member carries JavaDoc
-- [ ] If `Writerside/` changed: `python3 build-config/docsite/check-docs.py --build` exits 0
+- [ ] If `docs/` or a sample changed: `python3 build-config/docsite/check-pages.py --complete` exits 0
 - [ ] If `aether-weaver-ide/` changed: the Gradle build passes
 
 ## Project Rules

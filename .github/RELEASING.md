@@ -81,13 +81,14 @@ resolves by name, and the third is what `maven-gpg-plugin` reads by default.
 
 ### Step 1 — the version lives in five files
 
-Three of them the release workflow reads, and it refuses a tag that disagrees with any of them.
-Update those three in one commit:
+Four of them the release workflow reads, and it refuses a tag that disagrees with any of them.
+Update those four in one commit:
 
 | File | What to change |
 |---|---|
 | `CHANGELOG.md` | Rename `## [Unreleased]` to `## [x.y.z] - <date>`, open a fresh `Unreleased`, and update the link definitions at the bottom |
-| `Writerside/v.list` | `<var name="version" value="x.y.z"/>` |
+| `docs/v.list` | `<var name="version" value="x.y.z"/>` |
+| `docs/writerside.cfg` | `version="x.y.z"` on `<instance>` |
 | `aether-weaver-engine/…/engine/Weaver.java` | `static final String VERSION = "x.y.z";` — it is stamped into every weave record |
 
 Two more the release workflow does not read, but that must move with these or the gate fails: the
@@ -114,10 +115,12 @@ them once Central serves it, in step 6, where the plugin is actually built.
 
 ```bash
 mvn -B clean verify
-python3 build-config/docsite/check-docs.py --build
+python3 build-config/docsite/check-pages.py --complete
+python3 build-config/docsite/build-site.py --out "$(mktemp -d)/docs"
 ```
 
-Both must exit 0. The second one takes about a minute and runs the real Writerside builder.
+All three must exit 0. `mvn verify` also runs the samples of the documentation, which are the tests of
+`aether-weaver-examples`. The last command takes about a minute and runs the real Writerside builder.
 
 A dry run of the release packaging, which builds the sources and javadoc jars the way the release
 does, without signing or uploading anything:
@@ -190,25 +193,19 @@ Uploading is a manual step until that changes.
 
 ## 3. Publishing the documentation
 
-CI builds the site and fails on any error or warning the Writerside builder reports, but it does
-**not** publish it. The guide is served at <https://docs.splatgames.de/user/aether/weaver/> and the
+CI checks every page against the style rules, the page inventory and the compiled samples, but it
+does **not** build or publish the site. The guide is served at <https://docs.splatgames.de/user/aether/weaver/> and the
 Javadoc at <https://docs.splatgames.de/java/aether/weaver/>. Both are built by the deployment of
 docs.splatgames.de from the release tag it is given; publishing a release there means pointing it at
 the new tag.
 
 The guide is published flat, one release at a time: `home.html` is the start page, and every
-canonical URL, OG URL and sitemap entry the builder writes is `web-root` plus the page name. That is
-why `<instance>` in `Writerside/writerside.cfg` carries neither a `version=` nor a `web-path=` other
-than `/`, and why there is no version switcher.
+canonical URL and sitemap entry is `web-root` plus the page name. The builder writes the instance
+version into those addresses; `build-site.py` rewrites them to `web-root` and makes the site
+self-contained, so nothing in it loads from another host. There is no version switcher.
 
-Check the build locally before tagging:
-
-```bash
-python3 build-config/docsite/check-docs.py --build
-```
-
-`<og-image>` names the card a shared link unfurls as by URL. It lives in `Writerside/cfg/static/`,
-which the builder copies to `static/` in the output, so it is published with the guide.
+Check the build locally before tagging, as in step 2. [`build-config/docsite/README.md`](../build-config/docsite/README.md)
+says how to build the site and the API documentation for upload.
 
 ---
 

@@ -42,7 +42,7 @@ While you work, run less:
 | Code in one module | `mvn -B -o -pl aether-weaver-engine -am test` |
 | Imports or formatting | `mvn -B -o validate` |
 | A doc comment | `mvn -B -o verify` |
-| A documentation page | `python3 build-config/docsite/check-docs.py --build` |
+| A documentation page | `python3 build-config/docsite/check-pages.py --page ID` |
 | Anything, before you push | `mvn -B -o clean verify` |
 
 `-o` holds Maven offline; nothing in the reactor needs the network once your local repository has
@@ -79,9 +79,10 @@ should not notice a change of author.
   published modules carries a doc comment — regardless of visibility, `@Override` methods included.
   `JavadocCoverageTest` checks that mechanically, so an undocumented member is a red build rather
   than a review comment. Types carry `@author` and `@since`; members carry neither.
-- **The documentation site.** `Writerside/` is a Writerside help module with its own gate:
-  `python3 build-config/docsite/check-docs.py --build`, which runs the real builder and fails on
-  any error or warning in its report.
+- **The documentation site.** `docs/` is a Writerside help module with its own gate:
+  `python3 build-config/docsite/check-pages.py --complete`, and `build-site.py` for the real builder.
+  Its code samples are tests in `aether-weaver-examples`. How to write a page is in
+  [`build-config/docsite/README.md`](build-config/docsite/README.md).
 
 One rule governs both, and it is the one most worth internalising: **the past is not evidence.**
 Do not establish what the code does from commit messages, older revisions or a deleted document.
@@ -120,7 +121,7 @@ your change when that happens.
    watch the test fail, put it back.
 4. **Document it.** Every new member needs JavaDoc; changed behaviour needs the page that describes
    it updated.
-5. **Run the gate.** `mvn -B clean verify`, plus the docs gate if you touched `Writerside/`.
+5. **Run the gate.** `mvn -B clean verify`, plus the docs gate if you touched `docs/` or a sample.
 6. **Sign off your commits** — `git commit -s`, certifying the [DCO](DCO).
 7. **Open the pull request** against `develop` and fill in the template.
 

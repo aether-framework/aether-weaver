@@ -35,7 +35,7 @@ gradlew   text eol=lf
 # Writerside module and the generated help sources outweigh the Java by volume and say nothing
 # about what the code is.
 # ------------------------------------------------------------------------------------------------
-Writerside/**        linguist-documentation
+docs/**              linguist-documentation
 build-config/**      linguist-documentation
 .claude/**           linguist-vendored
 *.topic              linguist-language=XML
