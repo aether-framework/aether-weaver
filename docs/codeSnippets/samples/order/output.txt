@@ -1,0 +1,9 @@
+AuditLog, priority 10
+Banner, priority 0
+Counter, priority 0
+OuterTimer before, priority 10
+InnerCache before, priority 0
+PriceList.price(tea)
+InnerCache after
+OuterTimer after
+12 EUR

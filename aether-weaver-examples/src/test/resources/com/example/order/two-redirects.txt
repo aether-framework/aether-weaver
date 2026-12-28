@@ -1,0 +1,5 @@
+AW1060 2 redirects claim the same call site
+    site: com/example/order/Checkout#total(String) @INVOKE PriceList.price ordinal=-1 slice=
+    claimed by: [5] com.example.order.SalePrice#salePrice(Lcom/example/order/PriceList;Ljava/lang/String;)J (redirect)
+    claimed by: [0] com.example.order.FixedPrice#fixedPrice(Lcom/example/order/PriceList;Ljava/lang/String;)J (redirect)
+  remedy: a call has one callee, so two redirects of it cannot both apply. Make both of them @Wrap, which nests instead of colliding, or narrow one with an ordinal or a slice

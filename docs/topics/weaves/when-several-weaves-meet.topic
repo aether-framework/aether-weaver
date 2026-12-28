@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="when-several-weaves-meet" title="When several weaves change one method">
+    <link-summary id="summary">Predict the order of injected calls and the nesting of wraps when several weaves change one method, and why two redirects of one call fail.</link-summary>
+    <web-summary rel="summary"/>
+
+    <p>Weaves that change one method are sorted by priority, highest first, then by the name of the weave class. The
+        order is the same in every build, whatever order the weaves reach the engine in. Two redirects of one call are
+        refused, because a call has only one callee.</p>
+
+    <chapter title="Five weaves on one method" id="five-weaves">
+        <p>Several teams each write a weave for the same method of the library. <code>Checkout.total</code> asks a
+            <code>PriceList</code> for the price of one item:</p>
+        <code-block lang="java" src="regions/when-several-weaves-meet-checkout.java"/>
+        <p>Three weaves inject a handler at the start of <code>total</code>, and two wrap the call of
+            <code>price</code>. Each handler prints the name of its weave. The priority is the element
+            <code>priority</code> of <code>@Weave</code>, and it is 0 when the weave does not set it:</p>
+        <table>
+            <tr><td>Weave</td><td>Priority</td><td>What it does</td></tr>
+            <tr><td><code>AuditLog</code></td><td>10</td><td>injects at <code>HEAD</code></td></tr>
+            <tr><td><code>Banner</code></td><td>0</td><td>injects at <code>HEAD</code></td></tr>
+            <tr><td><code>Counter</code></td><td>0</td><td>injects at <code>HEAD</code></td></tr>
+            <tr><td><code>OuterTimer</code></td><td>10</td><td>wraps <code>PriceList.price</code></td></tr>
+            <tr><td><code>InnerCache</code></td><td>0</td><td>wraps <code>PriceList.price</code></td></tr>
+        </table>
+        <p>An injecting weave looks like this one, which differs from <code>Banner</code> and <code>Counter</code> only
+            in its name and priority:</p>
+        <code-block lang="java" src="regions/when-several-weaves-meet-audit.java"/>
+        <p>A wrapping weave receives the call as an <code>Operation</code> and decides when to perform it:</p>
+        <code-block lang="java" src="regions/when-several-weaves-meet-outer.java"/>
+        <p>The testkit weaves all five into <code>Checkout</code>, once in the order of the table and once shuffled.
+            Both runs of <code>total("tea")</code> print the same lines:</p>
+        <code-block lang="plain text" src="samples/order/output.txt"/>
+        <p>The three injections print before the wraps because <code>HEAD</code> comes before the call of
+            <code>price</code>. The sort orders only what meets at one place.</p>
+    </chapter>
+
+    <chapter title="Two rules behind the output" id="two-rules">
+        <p>The injected calls run in the order of the sort. <code>AuditLog</code> comes first because of its priority.
+            <code>Banner</code> and <code>Counter</code> have the same priority, so the class name decides, and
+            <code>Banner</code> sorts before <code>Counter</code>. When the class names are equal too, the name of the
+            handler decides, and then its descriptor.</p>
+        <p>Wraps nest instead. The weave with the highest priority becomes the outermost wrap, and its handler runs
+            first and ends last. Its <code>Operation</code> runs the next wrap inside, and only the innermost wrap
+            performs <code>price</code> itself.</p>
+        <p>The tie on the class name is stable but has no meaning. Do not rely on <code>Banner</code> running before
+            <code>Counter</code>; when the order matters, give the weave that must run first a higher priority. A weave
+            that is added later can then not slip in between by its name.</p>
+    </chapter>
+
+    <chapter title="Two redirects of one call" id="two-redirects">
+        <p>A redirect replaces the call, and a call has one callee. Two weaves that redirect <code>price</code> in
+            <code>total</code> cannot both apply, whatever their priorities. The engine reports
+            <a href="diagnostic-codes.topic" anchor="aw1060">AW1060</a>, an error:</p>
+        <code-block lang="plain text" src="samples/order/two-redirects.txt"/>
+        <p>The number in brackets is the priority of each weave. A redirect and a wrap of the same call fail in the same
+            way, because the wrap would hold a call that the redirect removed.</p>
+        <p>Make both weaves wraps when both must apply: wraps nest. When each weave is meant for another call, narrow one
+            of them with an ordinal or a slice of <code>@At</code>.</p>
+    </chapter>
+
+    <chapter title="Priority beyond the order of calls" id="beyond-order">
+        <p>Priority does not let one weave use what another weave adds. A <code>@Shadow</code> of a field that another
+            weave merges is refused at every priority; see
+            <a href="use-private-members-of-the-target.topic" anchor="member-of-another-weave">members of another
+            weave</a>. To let several declarations answer for one another, count them together in a
+            <a href="fail-when-a-weave-matches-nothing.topic" anchor="group">group</a>.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="tasks">
+            <a href="wrap-a-call.topic"/>
+            <a href="replace-a-call-or-a-field-access.topic"/>
+        </category>
+    </seealso>
+</topic>
