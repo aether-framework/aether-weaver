@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 296 296" role="img" aria-label="Aether Weaver">
+  <defs>
+    <linearGradient id="wvD" x1="0.2" y1="0.2" x2="0.8" y2="0.8"><stop offset="0" stop-color="#5b40d8"/><stop offset="1" stop-color="#4a2fc5"/></linearGradient>
+    <linearGradient id="wvL" x1="0.2" y1="0.2" x2="0.8" y2="0.8"><stop offset="0" stop-color="#b4a0ff"/><stop offset="1" stop-color="#a28bf5"/></linearGradient>
+    <linearGradient id="wvF" x1="0.2" y1="0.2" x2="0.8" y2="0.8"><stop offset="0" stop-color="#e2d9ff"/><stop offset="1" stop-color="#d0c3fd"/></linearGradient>
+    <linearGradient id="wvM" x1="0.2" y1="0.2" x2="0.8" y2="0.8"><stop offset="0" stop-color="#8d74ff"/><stop offset="1" stop-color="#7a5cff"/></linearGradient>
+    <linearGradient id="wvK" x1="0.2" y1="0.2" x2="0.8" y2="0.8"><stop offset="0" stop-color="#2f1b8b"/><stop offset="1" stop-color="#21117a"/></linearGradient>
+    <clipPath id="wvc1"><path d="M116 42A22 22 0 0 1 138 20L214 20A22 22 0 0 1 236 42L236 254A22 22 0 0 1 214 276L138 276A22 22 0 0 1 116 254Z"/></clipPath>
+  </defs>
+  <!-- The class file that the threads are woven through. -->
+  <path d="M116 42A22 22 0 0 1 138 20L214 20A22 22 0 0 1 236 42L236 254A22 22 0 0 1 214 276L138 276A22 22 0 0 1 116 254Z" fill="url(#wvD)"/>
+  <!-- The thread that passes under the class file. -->
+  <path d="M50 172L246 172A30 30 0 0 1 246 232L50 232A30 30 0 0 1 50 172Z" fill="url(#wvM)"/>
+  <path d="M50 172L246 172A30 30 0 0 1 246 232L50 232A30 30 0 0 1 50 172Z" fill="url(#wvK)" clip-path="url(#wvc1)"/>
+  <!-- The thread that passes over the class file. -->
+  <path d="M50 64L246 64A30 30 0 0 1 246 124L50 124A30 30 0 0 1 50 64Z" fill="url(#wvL)"/>
+  <path d="M50 64L246 64A30 30 0 0 1 246 124L50 124A30 30 0 0 1 50 64Z" fill="url(#wvF)" clip-path="url(#wvc1)"/>
+</svg>
