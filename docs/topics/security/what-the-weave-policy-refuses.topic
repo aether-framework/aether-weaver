@@ -68,6 +68,9 @@
             <code>failOnError</code> that error fails the build. With <code>allowSigned</code>, the goal weaves the jar and warns with
             <a href="diagnostic-codes.topic" anchor="aw3020">AW3020</a> for each signed jar. That warning is the only override warning
             that any driver reports. The weaving class loader accepts the override without a diagnostic.</p>
+        <p>The Java agent does not refuse classes from signed jars, as the
+            <a href="https://github.com/aether-framework/aether-weaver/blob/develop/SECURITY.md">security policy of the repository</a>
+            states. Weave at build time wherever a signature has to keep describing what runs.</p>
     </chapter>
 
     <chapter title="Reopen one JDK package" id="reopen-one-jdk-package">

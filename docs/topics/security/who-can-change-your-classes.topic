@@ -76,6 +76,8 @@
         </table>
         <p>The goal refuses a signed jar as a whole, whether or not a weave targets one of its classes. The weaving class loader reports
             <code>AW3002</code> for every class it defines from a signed jar.</p>
+        <p>The Java agent does not refuse classes from signed jars, as the security policy of the repository states. Weave at build
+            time wherever a signature has to keep describing what runs.</p>
         <p>Discovery does not check whether the jar that carries a weave is signed. Signing your weave jar proves its origin to
             a person who verifies the jar, not to Aether Weaver.</p>
     </chapter>
