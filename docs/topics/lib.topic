@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="lib" title="Library" is-library="true">
+    <snippet id="add-dependencies">
+        <tabs group="build-tool">
+            <tab title="Maven" group-key="maven">
+                <p>These blocks belong into the element <code>project</code> of your <path>pom.xml</path>. The first
+                    property makes Maven compile for Java %java%, which the library needs:</p>
+                <code-block lang="xml" ignore-vars="false"><![CDATA[<properties>
+    <maven.compiler.release>%java%</maven.compiler.release>
+    <aether.weaver.version>%version%</aether.weaver.version>
+</properties>
+
+<dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>%group%</groupId>
+            <artifactId>%bom%</artifactId>
+            <version>${aether.weaver.version}</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+    </dependencies>
+</dependencyManagement>]]></code-block>
+                <p>The BOM sets the versions, so the dependencies have none. The processor has the scope
+                    <code>provided</code>: <code>javac</code> needs it, your jar does not.</p>
+                <code-block lang="xml" ignore-vars="false"><![CDATA[<dependencies>
+    <dependency>
+        <groupId>%group%</groupId>
+        <artifactId>%api-module%</artifactId>
+    </dependency>
+    <dependency>
+        <groupId>%group%</groupId>
+        <artifactId>%processor%</artifactId>
+        <scope>provided</scope>
+    </dependency>
+</dependencies>]]></code-block>
+                <p>The compiler runs the processor only with <code>&lt;proc&gt;full&lt;/proc&gt;</code>. The BOM
+                    does not set the version of the Maven plugin, so the plugin names it:</p>
+                <code-block lang="xml" ignore-vars="false"><![CDATA[<build>
+    <plugins>
+        <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-compiler-plugin</artifactId>
+            <version>%compiler-plugin%</version>
+            <configuration>
+                <proc>full</proc>
+            </configuration>
+        </plugin>
+        <plugin>
+            <groupId>%group%</groupId>
+            <artifactId>%maven-plugin%</artifactId>
+            <version>${aether.weaver.version}</version>
+            <executions>
+                <execution>
+                    <goals>
+                        <goal>weave</goal>
+                    </goals>
+                </execution>
+            </executions>
+        </plugin>
+    </plugins>
+</build>]]></code-block>
+            </tab>
+            <tab title="Gradle" group-key="gradle">
+                <p>This is a complete <path>build.gradle.kts</path> for Java %java%. If you have one already, add the
+                    dependencies to it. The processor path needs the BOM a second time, or Gradle finds no version
+                    for the processor:</p>
+                <code-block lang="kotlin" ignore-vars="false"><![CDATA[plugins {
+    java
+}
+
+repositories {
+    mavenCentral()
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(%java%)
+    }
+}
+
+dependencies {
+    implementation(
+        platform("%group%:%bom%:%version%")
+    )
+    implementation("%group%:%api-module%")
+    annotationProcessor(
+        platform("%group%:%bom%:%version%")
+    )
+    annotationProcessor("%group%:%processor%")
+}]]></code-block>
+                <p>Gradle has no plugin of Aether Weaver. This build checks your weaves while <code>javac</code>
+                    runs, and its class files stay unwoven until a driver weaves them when they load.</p>
+            </tab>
+        </tabs>
+    </snippet>
+</topic>

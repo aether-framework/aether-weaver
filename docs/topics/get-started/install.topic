@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="install" title="Add Aether Weaver to a project">
+    <link-summary id="summary">Maven and Gradle blocks for Aether Weaver: the API, the annotation processor, the Maven plugin, and what to add for each driver.</link-summary>
+    <web-summary rel="summary"/>
+    <p>Add <code>%api-module%</code> and the <tooltip term="annotation processor">annotation processor</tooltip> to
+        the project that holds your weaves. With Maven, add the Maven plugin too, which weaves the classes of the build. You need JDK %java% or later, and Maven
+        %maven% or later for the plugin.</p>
+    <include from="lib.topic" element-id="add-dependencies"/>
+    <p>To check the setup, write a weave, as the next page does, and run <code>mvn verify</code>. The goal
+        <code>weave</code> then prints one line, here for one weave that changed one class:</p>
+    <code-block lang="plain text" src="samples/quickstart/build-log.txt"/>
+    <p>Without that line, nothing was woven. A build without weaves prints no such line either.</p>
+    <chapter title="What each part does" id="what-each-part-does">
+        <p>Each entry of the Maven blocks has one job:</p>
+        <deflist type="medium">
+            <def title="The BOM" id="the-bom">
+                <p><code>%bom%</code> sets one version for the six library modules. It does not hold the Maven
+                    plugin.</p>
+            </def>
+            <def title="The API" id="the-api">
+                <p>Your weaves compile against <code>%api-module%</code>. It stays a normal dependency, because a
+                    woven method whose handler takes a <tooltip term="callback">callback</tooltip> uses its classes
+                    at run time.</p>
+            </def>
+            <def title="The processor and proc=full" id="the-processor">
+                <p>While <code>javac</code> runs, the annotation processor checks each weave and writes the
+                    <tooltip term="manifest">manifest</tooltip> in which the Maven plugin finds the weaves. <code>javac</code> %java%
+                    runs no processor that it finds on the class path unless <code>&lt;proc&gt;full&lt;/proc&gt;</code>
+                    asks for it, and it prints no message about it.</p>
+            </def>
+            <def title="The Maven plugin" id="the-maven-plugin">
+                <p>The goal <code>weave</code> runs in the phase <code>process-classes</code> and rewrites the class
+                    files in <path>target/classes</path> in place. The plugin declares Maven %maven% as a
+                    prerequisite, so an older Maven refuses to run it.</p>
+            </def>
+        </deflist>
+        <p>Without the processor or <code>&lt;proc&gt;full&lt;/proc&gt;</code>, there is no manifest, the goal finds
+            no weave, and every class stays as <code>javac</code> wrote it.</p>
+    </chapter>
+    <chapter title="Weave with Gradle" id="weave-with-gradle">
+        <p>No Gradle plugin weaves at build time. The Gradle block runs the processor, so a mistake in a weave fails
+            <code>compileJava</code>, and the manifest lands in <path>build/classes/java/main</path>. Weave the
+            classes when they load, with the Java agent. For <code>gradle run</code>, add the agent and hand its jar
+            to the JVM:</p>
+        <code-block lang="kotlin" ignore-vars="false"><![CDATA[dependencies {
+    runtimeOnly("%group%:%agent%")
+}
+
+tasks.named<JavaExec>("run") {
+    val agent = configurations.runtimeClasspath.map { files ->
+        files.single { it.name.startsWith("%agent%") }
+    }
+    jvmArgumentProviders.add(CommandLineArgumentProvider {
+        listOf("-javaagent:" + agent.get().absolutePath)
+    })
+}]]></code-block>
+        <p>The agent jar holds only the agent. It needs <code>%runtime%</code>, <code>%engine%</code>, and
+            <code>%api-module%</code> on the class path, and <code>runtimeOnly</code> puts them there. The block needs
+            the plugin <code>application</code> in place of <code>java</code>, and its <code>mainClass</code>. The jar
+            that <code>gradle build</code> writes stays unwoven: start it with the agent, or load its classes through
+            <a href="weave-in-a-class-loader-of-your-own.topic">a weaving class loader</a>.</p>
+    </chapter>
+    <chapter title="Add a module for a purpose" id="more-modules">
+        <p>Add another module when you need it, without a version. The BOM sets it:</p>
+        <table>
+            <tr><td>You want to</td><td>Add</td><td>Maven scope</td></tr>
+            <tr><td>Weave classes when the JVM loads them</td><td><code>%agent%</code></td><td><code>runtime</code></td></tr>
+            <tr><td>Weave the classes that your own class loader defines</td><td><code>%runtime%</code></td><td><code>compile</code></td></tr>
+            <tr><td>Test a weave in JUnit</td><td><code>%testkit%</code></td><td><code>test</code></td></tr>
+            <tr><td>Weave bytes from your own code</td><td><code>%engine%</code></td><td><code>compile</code></td></tr>
+        </table>
+        <p>The testkit brings no JUnit. Your tests need JUnit Jupiter 5 of their own.</p>
+    </chapter>
+    <seealso>
+        <category ref="next">
+            <a href="weave-your-first-class.topic"/>
+        </category>
+        <category ref="reference">
+            <a href="modules-and-versions.topic"/>
+        </category>
+    </seealso>
+</topic>
