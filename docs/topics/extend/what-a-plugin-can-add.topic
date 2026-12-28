@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="what-a-plugin-can-add" title="What a plugin can add to the engine">
+    <link-summary id="summary">A plugin adds injection points and injectors under a namespace of its own, and only a weaver that you build in code loads it.</link-summary>
+    <web-summary rel="summary"/>
+
+    <p>A plugin adds injection points, injectors, or both, under a namespace of its own. It takes part only in a
+        <code>Weaver</code> that you build in your own code: the Maven plugin and the Java agent do not load it.</p>
+
+    <p>The shop plugin adds the point <code>shop:LAST_RETURN</code> and the injector <code>shop:trace</code>:</p>
+    <code-block lang="java" src="regions/extend-plugin.java"/>
+    <p><code>contribute</code> runs once, when the weaver is built. The plugin hands over two factories, and the engine
+        asks them for a point or an injector by its name.</p>
+
+    <chapter title="Points and injectors" id="points-and-injectors">
+        <p>A weave declaration answers two questions: where in the method the code goes, and what code goes there. An
+            injection point answers the first, an injector the second. A plugin can contribute to either side.</p>
+        <table>
+            <tr><td>Question</td><td>Injection point</td><td>Injector</td></tr>
+            <tr><td>Answers</td><td>where</td><td>what is written there</td></tr>
+            <tr><td>Built-in ones</td><td><code>HEAD</code>, <code>RETURN</code>, <code>INVOKE</code>, and the others</td>
+                <td>inject, redirect, wrap, and the others</td></tr>
+            <tr><td>Returns</td><td>a list of sites in the method</td><td>an emitter that rewrites the code</td></tr>
+            <tr><td>Selected by an annotation</td><td>yes, <code>@At(custom = "shop:LAST_RETURN")</code></td>
+                <td>no</td></tr>
+        </table>
+        <p>A contributed point fits into an <code>@Inject</code> like a built-in one. The handler stays an ordinary
+            method of the weave, and only the place changes. <a href="add-an-injection-point.topic">Add an injection
+            point</a> builds one.</p>
+        <p>A contributed injector writes instructions of its own where a built-in injector would call the handler. No annotation names an
+            injector kind, so the declaration that uses it is made in code.
+            <a href="add-an-injector.topic">Add an injector</a> shows both parts.</p>
+    </chapter>
+
+    <chapter title="One namespace per plugin" id="one-namespace-per-plugin">
+        <p>Every name a plugin contributes starts with its namespace: <code>shop:LAST_RETURN</code>,
+            <code>shop:trace</code>. The <code>PluginId</code> of the plugin declares the namespace, and the engine
+            checks the claim when it loads the plugin.</p>
+        <p>The engine refuses a plugin that claims a namespace that is taken or the empty one of the built-in points. It
+            also refuses a plugin built for a newer API level than its own. Each refusal has its own diagnostic code, and the other
+            plugins still load. <a href="load-plugins-into-a-weaver.topic">Load plugins into a weaver</a> shows each
+            case.</p>
+        <p>A namespace keeps two plugins from giving one name two meanings. A weave that names
+            <code>shop:LAST_RETURN</code> always means the point of the plugin that owns <code>shop</code>.</p>
+    </chapter>
+
+    <chapter title="Which drivers load a plugin" id="which-drivers-load-a-plugin">
+        <p>A plugin is a Java class, so some code must create it. The class <code>Weaver</code> does it through its
+            builder: <code>plugin(...)</code> takes an instance, and <code>discoverPlugins(loader)</code> reads the service
+            files of a class loader. The drivers that ship with Aether Weaver do neither.</p>
+        <p>The goal <code>weave</code> of the Maven plugin, given the shop plugin and its service file in the same
+            classes, still does not know the point:</p>
+        <code-block lang="plain text" src="samples/extend/goal-without-plugins.txt"/>
+        <p>The Java agent behaves the same: its explain report lists only the built-in plugin, and
+            <code>Checkout</code> loads without the handler. The testkit builds its weaver from weave classes alone.</p>
+        <p>The annotation processor knows only the built-in points too. When it can read the class file of the target, it
+            refuses <code>shop:LAST_RETURN</code> with <a href="diagnostic-codes.topic" anchor="aw1101">AW1101</a>. When
+            the target is compiled in the same round, it leaves the point to the weave time.</p>
+        <warning>
+            <p>A weave that names a contributed point fails in every driver that lacks the plugin. Weave such classes
+                only with a <code>Weaver</code> that you build yourself.</p>
+        </warning>
+    </chapter>
+
+    <chapter title="Predict the result" id="predict-the-result">
+        <p>Take the weave with <code>@At(custom = "shop:LAST_RETURN")</code> on <code>total(Cart)</code>. In a
+            <code>Weaver</code> with <code>plugin(new ShopPlugin())</code>, the handler runs once, before the last
+            <code>return</code>. The same weaver without the plugin reports <code>AW1101</code> and then
+            <code>AW1043</code>, and returns no woven bytes. Under the goal <code>weave</code>, the build fails with the
+            same two codes.</p>
+        <p>A declaration of the kind <code>shop:trace</code> in a weaver without the plugin is refused with
+            <a href="diagnostic-codes.topic" anchor="aw4090">AW4090</a>, and the class stays unwoven.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="tasks">
+            <a href="weave-bytes-from-your-own-code.topic"/>
+        </category>
+    </seealso>
+</topic>

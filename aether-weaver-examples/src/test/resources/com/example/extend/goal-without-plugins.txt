@@ -1,0 +1,8 @@
+[WARNING] Aether Weaver: 1 planned target were not found in main classes (0 of 1 woven)
+[ERROR] AW1101 no injection point is registered under 'shop:LAST_RETURN'
+  remedy: check the spelling; a contributed point is always namespace:NAME and needs its plugin on the classpath
+[ERROR] AW1043 com.example.extend.CheckoutExitLog.beforeLastReturn(Lcom/example/extend/Cart;)V matched 0 positions in total(Cart), and requires at least 1
+    injection: com.example.extend.CheckoutExitLog.beforeLastReturn(Lcom/example/extend/Cart;)V#inject
+    point: shop:LAST_RETURN
+  remedy: the point's own diagnostic above lists what was found instead. If the target legitimately varies — two library versions, say — declare @Group(name = "…", min = 1) across the alternatives instead of requiring each one
+BUILD FAILURE: Aether Weaver: 2 errors while weaving main classes
