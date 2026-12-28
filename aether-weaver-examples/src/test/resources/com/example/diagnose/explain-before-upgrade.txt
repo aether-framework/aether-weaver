@@ -1,0 +1,19 @@
+[INFO] Aether Weaver %version% — plan 8fd7c203880d5c9f
+[INFO]
+[INFO] Weaves (1):
+[INFO]
+[INFO]   com.example.diagnose.PriceLookupLog  [INSTANCE, priority 0, origin: the module's own classes (com.example.diagnose.PriceLookupLog)]
+[INFO]     → com.example.diagnose.Checkout
+[INFO]         INJECT   start(Cart)                       → total(Cart) @HEAD                     1 site  @1
+[INFO]         INJECT   lookup(Cart)                      → total(Cart) @INVOKE(#priceOf)         1 site  @21
+[INFO]
+[INFO] Execution order at com.example.diagnose.Checkout.total(Cart) @INVOKE(#priceOf):
+[INFO]   1. com.example.diagnose.PriceLookupLog#lookup (priority 0)
+[INFO]
+[INFO] Execution order at com.example.diagnose.Checkout.total(Cart) @HEAD:
+[INFO]   1. com.example.diagnose.PriceLookupLog#start (priority 0)
+[INFO]
+[INFO] Targets: 1   Injections: 2   Merges: 0   Warnings: 0   Errors: 0
+[INFO] plugins:
+[INFO]   Aether Weaver (%version%)
+[INFO] Aether Weaver: 1 weave, 1 class rewritten (main).

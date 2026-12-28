@@ -1,0 +1,3 @@
+[info] Aether Weaver: 1 extension method stubbed into 1 class.
+[info] Aether Weaver: the compiler must be told where the stubs are:
+[info]     and target/aether-weaver/stubs/classpath ahead of the dependencies on the compile classpath, for 1 receiver

@@ -1,0 +1,15 @@
+package com.example.problems;
+
+import de.splatgames.aether.weaver.api.At;
+import de.splatgames.aether.weaver.api.Inject;
+import de.splatgames.aether.weaver.api.Point;
+import de.splatgames.aether.weaver.api.Weave;
+
+@Weave(Checkout.class)
+public final class CheckoutLog {
+
+    @Inject(method = "total(String)", at = @At(Point.HEAD))
+    void beforeTotal(long cents) {
+        System.out.println(cents + " cents");
+    }
+}

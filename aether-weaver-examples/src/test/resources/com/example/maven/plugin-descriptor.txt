@@ -1,0 +1,46 @@
+prefix aether-weaver
+java 25
+maven 3.9
+
+goal audit
+  phase -
+  threadSafe true
+  requiresProject false
+  dependencies -
+  artifact editable=true property=${aether.weaver.artifact} default=${project.build.outputDirectory}
+
+goal stubs
+  phase generate-sources
+  threadSafe true
+  requiresProject true
+  dependencies compile
+  outputDirectory editable=true property=- default=${project.build.directory}/aether-weaver/stubs
+  project editable=false property=- default=${project}
+  skip editable=true property=${aether.weaver.skip} default=false
+
+goal weave
+  phase process-classes
+  threadSafe true
+  requiresProject true
+  dependencies compile+runtime
+  allowSigned editable=true property=${aether.weaver.allowSigned} default=false
+  classesDirectory editable=false property=- default=${project.build.outputDirectory}
+  dependencyOutputDirectory editable=true property=- default=${project.build.directory}/aether-weaver/dependencies
+  dumpDirectory editable=true property=${aether.weaver.dump} default=-
+  explain editable=true property=${aether.weaver.explain} default=false
+  failOnError editable=true property=${aether.weaver.failOnError} default=true
+  project editable=false property=- default=${project}
+  skip editable=true property=${aether.weaver.skip} default=false
+  weaveDependencies editable=true property=${aether.weaver.weaveDependencies} default=false
+
+goal weave-tests
+  phase process-test-classes
+  threadSafe true
+  requiresProject true
+  dependencies test
+  dumpDirectory editable=true property=${aether.weaver.dump} default=-
+  explain editable=true property=${aether.weaver.explain} default=false
+  failOnError editable=true property=${aether.weaver.failOnError} default=true
+  project editable=false property=- default=${project}
+  skip editable=true property=${aether.weaver.skip} default=false
+  testClassesDirectory editable=false property=- default=${project.build.testOutputDirectory}

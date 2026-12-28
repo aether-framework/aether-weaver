@@ -1,0 +1,48 @@
+FAILED matchesTheReviewedBytecode(Weaving)
+
+matchesTheReviewedBytecode(Weaving):
+the woven bytes for 'checkout-audited' differ from the golden file.
+    @@ -8,6 +8,9 @@
+      
+        public int total(com.example.testing.Cart);
+          Code:
+    +          0: aload_0
+    +          1: aload_1
+    +          2: invokevirtual #51                 // Method beforeTotal:(Lcom/example/testing/Cart;)V
+               0: iconst_0
+               1: istore_2
+               2: aload_1
+    @@ -16,7 +19,7 @@
+              11: astore_3
+              12: aload_3
+              13: invokeinterface #19,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+    -         18: ifeq          43
+    +         23: ifeq          48
+              21: aload_3
+              22: invokeinterface #25,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+              27: checkcast     #29                 // class java/lang/Integer
+    @@ -26,7 +29,7 @@
+              36: iload         4
+              38: iadd
+              39: istore_2
+    -         40: goto          12
+    +         45: goto          17
+              43: iload_2
+              44: ireturn
+      
+    @@ -34,4 +37,13 @@
+          Code:
+               0: ldc           #35                 // String EUR
+               2: areturn
+    + 
+    +   void beforeTotal(com.example.testing.Cart);
+    +     Code:
+    +          0: aload_1
+    +          1: invokevirtual #14                 // Method com/example/testing/Cart.pricesInCents:()Ljava/util/List;
+    +          4: invokeinterface #20,  1           // InterfaceMethod java/util/List.size:()I
+    +          9: invokedynamic #32,  0             // InvokeDynamic #0:makeConcatWithConstants:(I)Ljava/lang/String;
+    +         14: invokestatic  #38                 // Method com/example/testing/AuditTrail.record:(Ljava/lang/String;)V
+    +         17: return
+      }
+If the change is intended, re-run with -Dgolden.update=true and read the .txt diff before committing.
+Golden files also depend on the javac that compiled the target, so a JDK upgrade can move them without anything being wrong.

@@ -139,8 +139,11 @@ jobs:
             "$(grep -oE '^## \[[0-9][^]]*\]' CHANGELOG.md | head -1 | tr -d '#[] ')" \
             CHANGELOG.md
           check vars \
-            "$(grep -oP '<var name="version" value="\K[^"]+' Writerside/v.list)" \
-            Writerside/v.list
+            "$(grep -oP '<var name="version" value="\K[^"]+' docs/v.list)" \
+            docs/v.list
+          check site \
+            "$(grep -oP '<instance [^>]*version="\K[^"]+' docs/writerside.cfg)" \
+            docs/writerside.cfg
           check engine \
             "$(grep -oP 'static final String VERSION = "\K[^"]+' \
                  aether-weaver-engine/src/main/java/de/splatgames/aether/weaver/engine/Weaver.java)" \

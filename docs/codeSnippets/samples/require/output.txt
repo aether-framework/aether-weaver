@@ -1,0 +1,3 @@
+price lookup in total(tea, cake)
+price lookup in total(tea, cake)
+25 EUR

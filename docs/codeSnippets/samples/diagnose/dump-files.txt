@@ -1,0 +1,3 @@
+com/example/diagnose/Checkout.diff.txt
+com/example/diagnose/Checkout.original.class
+com/example/diagnose/Checkout.woven.class

@@ -3,10 +3,8 @@
 Thank you for being here. This page is the short version: what you need installed, the one command
 that has to stay green, and the handful of rules the build enforces rather than trusting to review.
 
-Everything longer lives on the documentation site:
-[Repository layout](https://docs.splatgames.de/user/aether/weaver/repository-layout.html),
-[Building and testing](https://docs.splatgames.de/user/aether/weaver/building-and-testing.html),
-and the [JavaDoc policy](https://docs.splatgames.de/user/aether/weaver/javadoc-policy.html).
+The rules of the documentation site, and how to add a page or a sample, are in
+[`build-config/docsite/README.md`](build-config/docsite/README.md).
 
 ---
 
@@ -42,7 +40,7 @@ While you work, run less:
 | Code in one module | `mvn -B -o -pl aether-weaver-engine -am test` |
 | Imports or formatting | `mvn -B -o validate` |
 | A doc comment | `mvn -B -o verify` |
-| A documentation page | `python3 build-config/docsite/check-docs.py --build` |
+| A documentation page | `python3 build-config/docsite/check-pages.py --page ID` |
 | Anything, before you push | `mvn -B -o clean verify` |
 
 `-o` holds Maven offline; nothing in the reactor needs the network once your local repository has
@@ -79,9 +77,10 @@ should not notice a change of author.
   published modules carries a doc comment — regardless of visibility, `@Override` methods included.
   `JavadocCoverageTest` checks that mechanically, so an undocumented member is a red build rather
   than a review comment. Types carry `@author` and `@since`; members carry neither.
-- **The documentation site.** `Writerside/` is a Writerside help module with its own gate:
-  `python3 build-config/docsite/check-docs.py --build`, which runs the real builder and fails on
-  any error or warning in its report.
+- **The documentation site.** `docs/` is a Writerside help module with its own gate:
+  `python3 build-config/docsite/check-pages.py --complete`, and `build-site.py` for the real builder.
+  Its code samples are tests in `aether-weaver-examples`. How to write a page is in
+  [`build-config/docsite/README.md`](build-config/docsite/README.md).
 
 One rule governs both, and it is the one most worth internalising: **the past is not evidence.**
 Do not establish what the code does from commit messages, older revisions or a deleted document.
@@ -120,7 +119,7 @@ your change when that happens.
    watch the test fail, put it back.
 4. **Document it.** Every new member needs JavaDoc; changed behaviour needs the page that describes
    it updated.
-5. **Run the gate.** `mvn -B clean verify`, plus the docs gate if you touched `Writerside/`.
+5. **Run the gate.** `mvn -B clean verify`, plus the docs gate if you touched `docs/` or a sample.
 6. **Sign off your commits** — `git commit -s`, certifying the [DCO](DCO).
 7. **Open the pull request** against `develop` and fill in the template.
 
@@ -158,8 +157,8 @@ never held against a change.
 
 ## 📢 Need help?
 
-- The [documentation site](https://docs.splatgames.de/user/aether/weaver/home.html) — the getting-started
-  path, the concepts, and every `AW####` code the framework can report.
+- The [documentation site](https://docs.splatgames.de/user/aether/weaver) — the getting-started
+  path, the drivers, and every `AW####` code the framework can report.
 - [Open a question issue](https://github.com/aether-framework/aether-weaver/issues/new/choose).
 - Security problems go to `security@splatgames.de`, never to a public issue. See
   [SECURITY.md](SECURITY.md).

@@ -1,0 +1,4 @@
+error: AW1020 com.example.problems.Checkout declares no method matching 'totl(String)'
+      declares: total(java.lang.String)
+      declares: total(java.lang.String,int)
+    remedy: an inherited method is not a declared one; name the class that declares it, or add the parameter types to pick an overload

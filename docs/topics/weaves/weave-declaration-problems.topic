@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="weave-declaration-problems" title="Problems in a weave declaration">
+    <link-summary id="summary">Look up AW1020, AW1021, AW1043, AW1040, AW1080, AW1081, AW1005, and other messages about a weave: the cause, a check, and the fix.</link-summary>
+    <web-summary rel="summary"/>
+
+    <p>Search for the code from your build log. <code>javac</code> prints most of these messages after the file name and
+        line of the weave, and the goal <code>weave</code> prints the others.</p>
+
+    <chapter title="The build passes, but the handler never runs" id="nothing-happens">
+        <p>No message means that the declaration is valid, so the cause lies in how the class reaches a driver. Start
+            with <a href="nothing-was-woven.topic">problems when applying weaves</a>. The
+            <a href="find-out-why-a-weave-did-not-apply.topic">explain report</a> lists what each declaration
+            matched.</p>
+        <p>All other symptoms here use one library class, <code>Checkout</code>, with two methods called
+            <code>total</code>:</p>
+        <code-block lang="java" src="regions/weave-declaration-problems-checkout.java" collapsible="true"
+                    collapsed-title="Checkout.java"/>
+    </chapter>
+
+    <chapter title="AW1020 com.example.problems.Checkout declares no method matching 'totl(String)'" id="aw1020">
+        <p>The selector in <code>method</code> names no method that the target declares. The message lists the methods
+            that are there:</p>
+        <code-block lang="plain text" src="samples/problems/method-not-found.txt"/>
+        <p>Compare the name and the parameter types with the list. If the method is in the list under another
+            spelling, correct the selector. If it is missing, the target declares no such method: an inherited method
+            does not count, and a library of another version can lack it. Name the class that declares the method in
+            <code>@Weave</code>.</p>
+    </chapter>
+
+    <chapter title="AW1021 'total' matches 2 methods on com.example.problems.Checkout" id="aw1021">
+        <p>The selector has no parameter list, and the target has overloads of that name:</p>
+        <code-block lang="plain text" src="samples/problems/ambiguous.txt"/>
+        <p>Add the parameter types of the one you mean, such as <code>total(String)</code>. A selector names exactly
+            one method.</p>
+    </chapter>
+
+    <chapter title="AW1022 '*' matches 2 methods on com.example.problems.Checkout, and allow is not set" id="aw1022">
+        <p>The selector is the wildcard <code>*</code>, and the target has more than one method. The message lists
+            them after <code>matches:</code>. A declaration changes one method, so write one declaration per method,
+            each with its parameter types, such as <code>total(String)</code> and <code>total(String, int)</code>.</p>
+    </chapter>
+
+    <chapter title="AW1043 no invocation matched INVOKE target=PriceList.lookup in total(String)" id="aw1043">
+        <p>The method exists, but the point found no place in it. Here the goal <code>weave</code> reports it,
+            followed by a second <code>AW1043</code> that counts the places against <code>require</code>:</p>
+        <code-block lang="plain text" src="samples/problems/nothing-matched.txt"/>
+        <p>Read the list after <code>found</code>: it shows every call the method makes. Correct the target of
+            <code>@At</code> to one of them. If the list is empty, the method makes no call at all.</p>
+        <p>When the processor can read the class file of the target, it reports the same code while <code>javac</code>
+            runs. <a href="fail-when-a-weave-matches-nothing.topic">Counting the places</a> explains
+            <code>require</code> and <code>allow</code>.</p>
+    </chapter>
+
+    <chapter title="AW1040 handler beforeTotal does not take a prefix of total(java.lang.String)'s arguments" id="aw1040">
+        <p>The handler takes parameters that are not the first parameters of the target method. Here it takes a
+            <code>long</code> where <code>total</code> starts with a <code>String</code>:</p>
+        <code-block lang="plain text" src="samples/problems/wrong-parameters.txt"/>
+        <p>Compare the handler with the target method from the left. A handler takes the first parameters of the
+            target in order, or none, and nothing in between. Drop the others, or read a local variable with
+            <code>@Local</code>; see <a href="read-and-change-local-variables.topic">local variables</a>.</p>
+    </chapter>
+
+    <chapter title="AW1041 an @Inject handler returns void; beforeTotal returns boolean" id="aw1041">
+        <p>An injected handler returns a value, which nothing can receive:</p>
+        <code-block lang="plain text" src="samples/problems/wrong-return.txt"/>
+        <p>Declare it <code>void</code>. To change what the target returns, take a callback instead; see
+            <a href="return-early-or-change-the-result.topic">return early or change the result</a>.</p>
+    </chapter>
+
+    <chapter title="AW1080 com.example.problems.Checkout already declares 'count'" id="aw1080">
+        <p>A field or method of an instance weave has a name that the target already uses:</p>
+        <code-block lang="plain text" src="samples/problems/collision.txt"/>
+        <p>Decide whether other code must reach the member by its name. If not, mark it <code>@Unique</code>, and the
+            engine renames the copy. If it must, rename it yourself. The details are in
+            <a href="add-fields-and-methods.topic" anchor="unique">renaming an added field</a>.</p>
+    </chapter>
+
+    <chapter title="AW1081 weave com.example.problems.CheckoutLimit declares a constructor" id="aw1081">
+        <p>The weave declares a field with an initializer, such as <code>private int limit = 3;</code>. The weave has
+            no constructor in its source, but <code>javac</code> writes one to set the field. Weaving refuses the
+            weave, here in a test with the testkit:</p>
+        <code-block lang="plain text" src="samples/problems/initializer.txt"/>
+        <p>Look for <code>=</code> in the field declarations of the weave, and for a constructor. Remove the
+            initializer, so that the field starts at its default value; see
+            <a href="add-fields-and-methods.topic" anchor="initializers">initial values of added fields</a>.</p>
+    </chapter>
+
+    <chapter title="AW1005 handler com.example.problems.CheckoutTrace#beforeTotal is not static" id="aw1005">
+        <p>The weave is a static weave, and the handler is an instance method. <code>javac</code> prints this first
+            line, followed by a remedy:</p>
+        <code-block lang="plain text" src="samples/problems/static-instance-handler.txt"/>
+        <p>Check <code>kind</code> in <code>@Weave</code>. If the handler needs the fields of the target, remove
+            <code>kind = Weave.Kind.STATIC</code>. Otherwise declare the handler <code>public static</code>; it receives
+            the arguments of the target method. See
+            <a href="weave-without-new-members.topic">weaves that add no members</a>.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="reference">
+            <a href="diagnostic-codes.topic"/>
+            <a href="handler-signatures.topic"/>
+        </category>
+    </seealso>
+</topic>

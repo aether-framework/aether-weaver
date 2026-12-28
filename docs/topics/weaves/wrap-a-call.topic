@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="wrap-a-call" title="Wrap a call with code before and after">
+    <link-summary id="summary">Surround a call with @Wrap and an Operation: run code before and after it, retry it, or skip it, like an around advice.</link-summary>
+    <web-summary rel="summary"/>
+    <p>Give a static handler with <code>@Wrap</code> an <code>Operation</code>, the way an around advice works. Calling it runs the
+        original call, as often as the handler decides. In the shop library, the price list is busy at first:</p>
+    <code-block lang="java" src="regions/wrap-a-call-pricelist.java"/>
+    <p><code>Checkout</code> asks it once per item, and the first item fails the whole total:</p>
+    <code-block lang="java" src="regions/wrap-a-call-checkout.java"/>
+    <p>This weave retries a busy lookup once and never looks up a free item:</p>
+    <code-block lang="java" src="regions/wrap-a-call-weave.java"/>
+    <p>The parameters before the <code>Operation</code> are the inputs of the call: the <code>PriceList</code> that it goes to, then the
+        item. <code>lookup.call(prices, item)</code> passes the same inputs on and returns the price.</p>
+
+    <chapter title="Check how often the original runs" id="check-how-often-the-original-runs">
+        <p>The program totals an apple, a free bag, and a bread:</p>
+        <code-block lang="java" src="regions/wrap-a-call-main.java"/>
+        <p>Unwoven, the first lookup throws <code>IllegalStateException: price list busy</code> out of <code>total</code>. Woven, it
+            prints:</p>
+        <code-block lang="plain text" src="samples/wrap/woven.txt"/>
+        <p>The apple was looked up twice: the first call threw, and the handler called the original again. The free bag was never
+            looked up, because the handler returned 0 without calling it. The bread was looked up once.</p>
+    </chapter>
+
+    <chapter title="What the handler must look like" id="what-the-handler-must-look-like">
+        <p>The handler is <code>static</code>, takes all inputs of the call in order, then the <code>Operation</code>, and returns what the
+            call returns. The type argument of <code>Operation</code> is that type, boxed: <code>Operation&lt;Integer&gt;</code> for an
+            <code>int</code>. The annotation processor refuses the two common mistakes while <code>javac</code> runs:</p>
+        <code-block lang="plain text" src="samples/wrap/refused.txt"/>
+        <p>A handler without <code>static</code> fails with <a href="diagnostic-codes.topic" anchor="aw1005">AW1005</a>, also in an
+            instance weave. A parameter after the <code>Operation</code> fails with
+            <a href="diagnostic-codes.topic" anchor="aw1062">AW1062</a>.</p>
+        <p>A handler that never calls the <code>Operation</code> and always returns its own value is a redirect: see
+            <a href="replace-a-call-or-a-field-access.topic">replace a call or a field access</a>.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="tasks">
+            <a href="return-early-or-change-the-result.topic"/>
+            <a href="when-several-weaves-meet.topic"/>
+        </category>
+    </seealso>
+</topic>

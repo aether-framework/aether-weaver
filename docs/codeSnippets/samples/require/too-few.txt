@@ -1,0 +1,4 @@
+error: AW1043 com.example.require.PriceLookups.beforeLookup(Ljava/lang/String;Ljava/lang/String;)V matched 2 positions in total(String,String), and requires at least 3
+      injection: unnamed
+      point: INVOKE target=PriceList.price
+    remedy: the point's own diagnostic above lists what was found instead. If the target legitimately varies — two library versions, say — declare @Group(name = "…", min = 1) across the alternatives instead of requiring each one

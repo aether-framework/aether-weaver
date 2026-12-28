@@ -1,0 +1,18 @@
+package com.example.extension;
+
+public class CartReport {
+
+    public static void main(String[] args) {
+        Cart cart = new Cart();
+        cart.add(1250);
+        cart.add(399);
+        System.out.println("sum: " + cart.sum());
+
+        Cart missing = null;
+        try {
+            missing.sum();
+        } catch (NullPointerException refused) {
+            System.out.println(refused.getMessage());
+        }
+    }
+}

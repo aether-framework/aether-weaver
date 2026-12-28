@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="what-aether-weaver-does" title="What Aether Weaver does">
+    <link-summary id="summary">Follow one weave from its source through the annotation processor and the engine into the woven class, and see what runs with your application.</link-summary>
+    <web-summary rel="summary"/>
+    <p>Aether Weaver rewrites the class file of a class so that it runs your code, the way a mixin does. You
+        describe the change in a <tooltip term="weave">weave</tooltip>. This one counts the calls of
+        <code>total()</code> in the class <code>Checkout</code> of a shop library and prints the count first:</p>
+    <code-block lang="java" src="regions/what-instance-weave.java"/>
+    <p><code>total()</code> returns <code>"12.50 EUR"</code>. A program that calls it twice on one checkout prints
+        this once the class is woven:</p>
+    <code-block lang="plain text" src="samples/overview/output.txt"/>
+    <chapter title="From the source to the woven class" id="from-source-to-woven-class">
+        <p>The weave passes three stations. Each one runs at its own time:</p>
+        <table>
+            <tr><td>When</td><td>Who</td><td>What happens</td></tr>
+            <tr><td>While <code>javac</code> runs</td><td>The <tooltip term="annotation processor">annotation processor</tooltip></td><td>Checks the weave and writes the <tooltip term="manifest">manifest</tooltip></td></tr>
+            <tr><td>In the build, at class loading, or in a test</td><td>A <tooltip term="driver">driver</tooltip></td><td>Hands class files and the weaves to the <tooltip term="engine">engine</tooltip></td></tr>
+            <tr><td>For each class it gets</td><td>The engine</td><td>Returns woven bytes, or none to keep the class as it is</td></tr>
+        </table>
+        <p>No part changes a source file. What changes is the class file: on disk in the build, or in memory when
+            the class loads or a test weaves it.</p>
+    </chapter>
+    <chapter title="The processor checks and lists the weave" id="the-processor">
+        <p>The annotation processor reads each class annotated with
+            <code>@Weave</code>. It checks that the target exists, that the selector <code>total()</code> names one
+            method, and that the handler can be called there. A mistake fails the compilation at the weave: a
+            selector that names no method of <code>Checkout</code> is
+            <a href="diagnostic-codes.topic" anchor="aw1020">AW1020</a>.</p>
+        <p>Then it writes the manifest <path>META-INF/aether/weaves.json</path> beside the class files. It lists each weave with its target, the
+            field <code>calls</code>, and the handler:</p>
+        <code-block lang="json" src="samples/overview/weaves.json" collapsible="true"
+                    collapsed-title="META-INF/aether/weaves.json"/>
+        <p>The Maven plugin, the agent, and the weaving class loader find the weaves through this file. The testkit
+            takes the weaves that a test names. Without the processor there is no manifest, so a build
+            weaves nothing and stays green. The agent and the weaving class loader report that case as
+            <a href="diagnostic-codes.topic" anchor="aw2302">AW2302</a>.</p>
+    </chapter>
+    <chapter title="The engine rewrites the class" id="the-engine">
+        <p>The engine gets the bytes of one class and the weaves of the manifest. It
+            answers in these steps, and every step can end with the class unchanged:</p>
+        <list type="decimal">
+            <li><p>A class that no weave names is returned unchanged. Only calls of the experimental extension methods
+                are rewritten in it.</p></li>
+            <li><p>The <tooltip term="weave policy">weave policy</tooltip> never weaves <code>java.*</code> or Aether
+                Weaver itself, and refuses other JDK packages. The Maven plugin and the weaving class loader also
+                refuse classes of signed jars, unless their configuration allows them.</p></li>
+            <li><p>A class that the same set of weaves has woven before is left as it is.</p></li>
+            <li><p>The handlers are injected, then the members of the weave are merged. A refused injection leaves the
+                whole class as it was.</p></li>
+            <li><p>The result is verified. A class that fails verification is not handed back woven.</p></li>
+            <li><p>The class is marked with a record of the weaves that changed it.</p></li>
+        </list>
+        <p>That mark is what step 3 reads. A class woven in the build and loaded later under the agent with the same
+            weaves is not woven twice.</p>
+    </chapter>
+    <chapter title="An instance weave becomes part of its target" id="instance-weave">
+        <p><code>CheckoutLog</code> is an <tooltip term="instance weave">instance weave</tooltip>, the default kind.
+            The engine copies its field and its handler into <code>Checkout</code>, and <code>total()</code> calls the
+            handler as a method of its own class. The members of <code>Checkout</code>, as <code>javap -p</code>
+            lists them:</p>
+        <compare type="top-bottom" first-title="Unwoven" second-title="Woven">
+            <code-block lang="plain text" src="samples/overview/checkout-unwoven.txt"/>
+            <code-block lang="plain text" src="samples/overview/checkout-woven.txt"/>
+        </compare>
+        <p>Each checkout has its own counter. The class <code>CheckoutLog</code> never loads: the two lines of
+            output come from a run in which its class file was deleted after weaving. A field of the weave
+            arrives without its initializer, so
+            <a href="add-fields-and-methods.topic" anchor="initializers">start every added field at its default
+            value</a>.</p>
+        <p>A static weave works the other way. It stays a class of its own, its handlers are static, and the woven
+            <code>total()</code> calls across to it:</p>
+        <code-block lang="java" src="regions/what-static-weave.java"/>
+        <p><code>Checkout</code> gains no member from it. Its class file must ship with your application, though. If
+            it is missing, the first call of <code>total()</code> fails:</p>
+        <code-block lang="plain text" src="samples/overview/static-missing.txt"/>
+        <p><a href="how-a-weave-becomes-part-of-its-target.topic">How a weave becomes part of its target</a> compares
+            the two kinds in full.</p>
+    </chapter>
+    <chapter title="Four drivers, one engine" id="drivers">
+        <p>A driver decides when a class reaches the engine. All four call the same engine:</p>
+        <table>
+            <tr><td>Driver</td><td>Weaves</td><td>Module</td></tr>
+            <tr><td>Maven plugin</td><td>The class files of the build, in the phase <code>process-classes</code></td><td><code>%maven-plugin%</code></td></tr>
+            <tr><td>Java agent</td><td>Each class when the JVM loads it</td><td><code>%agent%</code></td></tr>
+            <tr><td>Weaving class loader</td><td>The classes that this loader defines itself</td><td><code>%runtime%</code></td></tr>
+            <tr><td>Testkit</td><td>One class in memory, inside a test</td><td><code>%testkit%</code></td></tr>
+        </table>
+        <p>A test of the project weaves one class with the Maven plugin, the agent, and the weaving class loader. It
+            asserts that the three class files are equal byte for byte.</p>
+        <p>A class that never passes through a driver is never woven, and nothing reports it. The weaving class
+            loader asks its parent first, so a class that the parent can load stays unwoven.</p>
+    </chapter>
+    <chapter title="What runs with your application" id="at-run-time">
+        <p>What your application needs at run time depends on the driver:</p>
+        <table>
+            <tr><td>Driver</td><td>On the class path at run time</td></tr>
+            <tr><td>Maven plugin</td><td>Your class files, with the class files of static weaves</td></tr>
+            <tr><td>Java agent</td><td>The agent jar, <code>%runtime%</code>, <code>%engine%</code>, and <code>%api-module%</code></td></tr>
+            <tr><td>Weaving class loader</td><td><code>%runtime%</code>, <code>%engine%</code>, and <code>%api-module%</code></td></tr>
+            <tr><td>Testkit</td><td>Nothing; it runs in your tests</td></tr>
+        </table>
+        <p>The woven <code>Checkout</code> ran with nothing of Aether Weaver on the class path. A handler that takes a
+            <tooltip term="callback">callback</tooltip> is different: the woven method creates the callback from a
+            class of <code>%api-module%</code>, so that jar must be there.</p>
+    </chapter>
+    <seealso>
+        <category ref="tasks">
+            <a href="install.topic"/>
+        </category>
+        <category ref="concepts">
+            <a href="choose-when-to-weave.topic"/>
+        </category>
+    </seealso>
+</topic>

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="find-out-why-a-weave-did-not-apply" title="Find out why a weave did not apply">
+    <link-summary id="summary">Turn on the explain report to see how many places each handler found, and dump the bytes of a class before and after weaving.</link-summary>
+    <web-summary rel="summary"/>
+
+    <p>Turn on the explain report: it lists every handler with the number of places it found in its target. A handler
+        with <code>no site</code> did not apply.</p>
+
+    <p>This weave logs the start of <code>total(Cart)</code> and each call of <code>priceOf</code>:</p>
+    <code-block lang="java" src="regions/explain-weave.java"/>
+    <p>It worked until a new version of <code>Checkout</code> arrived. That version calls <code>lookUp</code> instead
+        of <code>priceOf</code>:</p>
+    <code-block lang="java" src="samples/diagnose/v2/Checkout.java.sample"/>
+
+    <chapter title="Print the explain report" id="print-the-explain-report">
+        <p>Run the build with the property <code>aether.weaver.explain</code>. The goal <code>weave</code> prints the
+            report after weaving:</p>
+        <code-block lang="shell" prompt="$">mvn package -Daether.weaver.explain=true</code-block>
+        <p>For the new <code>Checkout</code>, the build prints this:</p>
+        <code-block lang="plain text" src="samples/diagnose/explain-after-upgrade.txt" ignore-vars="false" collapsible="true"
+                    collapsed-title="The explain report and the errors"/>
+        <p>What to notice:</p>
+        <list>
+            <li>Each <code>INJECT</code> line is one handler. <code>1 site @1</code> means it found one place; the
+                number after <code>@</code> tells one place from another.</li>
+            <li>The handler <code>lookup</code> has <code>no site</code>. The first
+                <a href="diagnostic-codes.topic" anchor="aw1043">AW1043</a> lists the calls that
+                <code>total(Cart)</code> makes, and <code>PriceList.lookUp</code> is among them.</li>
+            <li>The class is not woven at all, so <code>start</code> does not run either. An error in one handler
+                leaves the whole class unwoven.</li>
+        </list>
+        <p>Correct the target of <code>lookup</code> so that it names the call that <code>Checkout</code> makes. When
+            both versions of the library must work, declare a group across both names, as the remedy says.</p>
+    </chapter>
+
+    <chapter title="Compare the bytes before and after weaving" id="compare-the-bytes-before-and-after-weaving">
+        <p>The report says where a handler goes. A dump shows what the engine wrote there. Give the parameter
+            <code>aether.weaver.dump</code> a directory:</p>
+        <code-block lang="shell" prompt="$">mvn package -Daether.weaver.dump=target/weaver-dump</code-block>
+        <p>For each class it changed, the goal writes three files into the folder of its package. With the old
+            <code>Checkout</code>, the directory holds these:</p>
+        <code-block lang="plain text" src="samples/diagnose/dump-files.txt"/>
+        <p>The <path>.diff.txt</path> compares the disassembly of the two class files. The <code>+</code> lines are the
+            calls of <code>start</code> and <code>lookup</code> and the two handler methods:</p>
+        <code-block lang="plain text" src="samples/diagnose/Checkout.diff.txt" collapsible="true"
+                    collapsed-title="Checkout.diff.txt"/>
+        <p>A class that the engine did not change gets no dump. With the new <code>Checkout</code>, the directory is
+            never created.</p>
+    </chapter>
+
+    <chapter title="Notice a weave that fails without a failed build" id="notice-a-weave-that-fails-quietly">
+        <p>The goal <code>weave</code> fails the build on an error, so the report is rarely needed there. With
+            <code>aether.weaver.failOnError=false</code>, the goal logs the same errors, the build passes, and
+            <code>Checkout</code> stays unwoven.</p>
+        <p>The program then prints only the total. Before and after the new <code>Checkout</code>, it prints this:</p>
+        <compare type="top-bottom" first-title="Before" second-title="After">
+            <code-block lang="plain text" src="samples/diagnose/output-before.txt"/>
+            <code-block lang="plain text" src="samples/diagnose/output-after-upgrade.txt"/>
+        </compare>
+        <p>The Java agent prints the report once, at startup, before it has seen a class. It shows the plan, and every handler
+            says <code>not woven yet</code>:</p>
+        <code-block lang="plain text" src="samples/diagnose/agent-report.txt" ignore-vars="false" collapsible="true"
+                    collapsed-title="Output under -javaagent with explain=true"/>
+        <p>Whether a handler finds its place is decided when the class loads, so this report cannot tell. Weave the same
+            classes in the build or in a test, and read the number of sites there.</p>
+    </chapter>
+
+    <chapter title="Check that every handler applies" id="check-that-every-handler-applies">
+        <p>Build with <code>-Daether.weaver.explain=true</code> again. Every <code>INJECT</code> line shows a number of
+            sites, and the line of totals says <code>Errors: 0</code>:</p>
+        <code-block lang="plain text" src="samples/diagnose/explain-before-upgrade.txt" ignore-vars="false" collapsible="true"
+                    collapsed-title="The report when both handlers apply"/>
+        <p>A test with <a href="test-a-weave-with-junit.topic"><code>wasWoven()</code> and
+            <code>reportsNothing</code></a> catches the same change before it reaches the build of an application.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="concepts">
+            <a href="read-a-diagnostic.topic"/>
+        </category>
+        <category ref="reference">
+            <a href="maven-goals-and-parameters.topic"/>
+            <a href="configuration-keys.topic"/>
+        </category>
+    </seealso>
+</topic>

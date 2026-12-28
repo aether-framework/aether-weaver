@@ -1,0 +1,24 @@
+== WatchTotalMisspelled (compile)
+AW1043 no invocation matched INVOKE target=PriceList.price in total(Cart)
+      found 10 invocations in total(Cart):
+        com.example.points.Cart.items()Ljava/util/List;
+        java.util.List.isEmpty()Z
+        java.lang.IllegalArgumentException.<init>(Ljava/lang/String;)V
+        com.example.points.Cart.items()Ljava/util/List;
+        java.util.List.iterator()Ljava/util/Iterator;
+        java.util.Iterator.hasNext()Z
+        java.util.Iterator.next()Ljava/lang/Object;
+        com.example.points.PriceList.priceOf(Ljava/lang/String;)I
+        com.example.points.Cart.customer()Ljava/lang/String;
+        com.example.points.Receipt.<init>(Ljava/lang/String;ILjava/lang/String;)V
+    remedy: check the target against the listing above; a name-only selector such as '#send' matches any owner, and a slice narrows where the search runs
+== WatchQuickTotal (compile)
+AW1043 no invocation matched INVOKE target=PriceList.priceOf in quickTotal(Cart)
+      found 5 invocations in quickTotal(Cart):
+        com.example.points.Cart.items()Ljava/util/List;
+        java.util.List.stream()Ljava/util/stream/Stream;
+        java.util.Objects.requireNonNull(Ljava/lang/Object;)Ljava/lang/Object;
+        java.util.stream.Stream.mapToInt(Ljava/util/function/ToIntFunction;)Ljava/util/stream/IntStream;
+        java.util.stream.IntStream.sum()I
+      note: invokedynamic instructions were skipped — lambdas, method references and string concatenation are not INVOKE sites
+    remedy: check the target against the listing above; a name-only selector such as '#send' matches any owner, and a slice narrows where the search runs

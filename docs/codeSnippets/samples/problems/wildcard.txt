@@ -1,0 +1,4 @@
+error: AW1022 '*' matches 2 methods on com.example.problems.Checkout, and allow is not set
+      matches: total(java.lang.String)
+      matches: total(java.lang.String,int)
+    remedy: set allow = 2 to say that matching several is intended, so that matching a different number later is caught rather than silently woven

@@ -1,0 +1,1 @@
+[INFO] no woven classes in checkout-1.0.jar

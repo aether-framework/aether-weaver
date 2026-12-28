@@ -1,0 +1,57 @@
+--- com/example/diagnose/Checkout  (original)
++++ com/example/diagnose/Checkout  (woven)
+
+offsets and constant-pool indices are ignored when comparing, because weaving
+shifts all of them; the lines below are the real javap output.
+
+@@ -15,6 +15,9 @@
+  
+    public int total(com.example.diagnose.Cart);
+      Code:
++          0: aload_0
++          1: aload_1
++          2: invokevirtual #62                 // Method start:(Lcom/example/diagnose/Cart;)V
+           0: iconst_0
+           1: istore_2
+           2: aload_1
+@@ -23,7 +26,7 @@
+          11: astore_3
+          12: aload_3
+          13: invokeinterface #28,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+-         18: ifeq          47
++         23: ifeq          57
+          21: aload_3
+          22: invokeinterface #34,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+          27: checkcast     #38                 // class java/lang/String
+@@ -32,10 +35,30 @@
+          33: aload_0
+          34: getfield      #10                 // Field prices:Lcom/example/diagnose/PriceList;
+          37: aload         4
++         44: aload_0
++         45: aload_1
++         46: invokevirtual #80                 // Method lookup:(Lcom/example/diagnose/Cart;)V
+          39: invokevirtual #40                 // Method com/example/diagnose/PriceList.priceOf:(Ljava/lang/String;)I
+          42: iadd
+          43: istore_2
+-         44: goto          12
++         54: goto          17
+          47: iload_2
+          48: ireturn
++ 
++   void start(com.example.diagnose.Cart);
++     Code:
++          0: getstatic     #10                 // Field java/lang/System.out:Ljava/io/PrintStream;
++          3: aload_1
++          4: invokevirtual #16                 // Method com/example/diagnose/Cart.items:()Ljava/util/List;
++          7: invokeinterface #22,  1           // InterfaceMethod java/util/List.size:()I
++         12: invokedynamic #34,  0             // InvokeDynamic #0:makeConcatWithConstants:(I)Ljava/lang/String;
++         17: invokevirtual #40                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
++         20: return
++ 
++   void lookup(com.example.diagnose.Cart);
++     Code:
++          0: getstatic     #10                 // Field java/lang/System.out:Ljava/io/PrintStream;
++          3: ldc           #43                 // String price lookup
++          5: invokevirtual #40                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
++          8: return
+  }

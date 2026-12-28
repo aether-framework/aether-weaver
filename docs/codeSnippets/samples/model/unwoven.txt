@@ -1,0 +1,3 @@
+paid 500 cents
+paid 250 cents
+paid 100 cents

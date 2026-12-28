@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="inject-at-a-call-a-field-or-a-throw" title="Inject at a call, a field, or a throw">
+    <link-summary id="summary">Run a handler before or after a call, before a field read, a new object, a constant, or a throw, and pick one of several calls.</link-summary>
+    <web-summary rel="summary"/>
+    <p>Name an instruction in <code>at</code>, such as <code>Point.INVOKE</code> for a call or <code>Point.FIELD</code> for a field,
+        and say in <code>target</code> which one. The instruction still runs. This <code>Checkout</code> asks a price list in a
+        loop:</p>
+    <code-block lang="java" src="regions/inject-at-a-call-a-field-or-a-throw-checkout.java"/>
+    <p>It also reads a field, creates a receipt, and throws for an empty cart. The weave prints a line at each of these places. The first two handlers stand before and after the call:</p>
+    <code-block lang="java" src="regions/inject-at-a-call-a-field-or-a-throw-weave.java"/>
+    <p>The other handlers stand before the field read, the <code>new</code>, the constant <code>100</code>, and the
+        <code>throw</code>:</p>
+    <code-block lang="java" src="regions/inject-at-a-call-a-field-or-a-throw-weave-more.java"/>
+
+    <chapter title="Check where each handler runs" id="check-where-each-handler-runs">
+        <p>The program asks for a total, then for the total of an empty cart, then for the cheaper of two items:</p>
+        <code-block lang="java" src="regions/inject-at-a-call-a-field-or-a-throw-main.java"/>
+        <p>The woven program prints each line of a handler next to the instruction that it names:</p>
+        <compare type="top-bottom" first-title="Unwoven" second-title="Woven">
+            <code-block lang="plain text" src="samples/points/unwoven.txt"/>
+            <code-block lang="plain text" src="samples/points/woven.txt"/>
+        </compare>
+        <p>A point names an instruction, not an execution. The loop holds one call of <code>priceOf</code>, so both handlers of the call
+            run once per item. The handler at <code>THROW</code> runs only for Bob's empty cart.</p>
+    </chapter>
+
+    <chapter title="What target means for each point" id="what-target-means">
+        <p>Each point reads <code>target</code> in its own way:</p>
+        <table>
+            <tr><td>Point</td><td><code>target</code></td><td>Example</td></tr>
+            <tr><td><code>INVOKE</code>, <code>INVOKE_AFTER</code></td><td>required: owner and method</td><td><code>PriceList.priceOf</code></td></tr>
+            <tr><td><code>FIELD</code></td><td>required: the field</td><td><code>discountPercent</code></td></tr>
+            <tr><td><code>NEW</code></td><td>required: the created class</td><td><code>Receipt</code></td></tr>
+            <tr><td><code>CONSTANT</code></td><td>optional: the value</td><td><code>int:100</code></td></tr>
+            <tr><td><code>THROW</code></td><td>not read: every throw matches</td><td>none</td></tr>
+        </table>
+        <p><code>INVOKE_AFTER</code> runs after the call has returned. <code>access</code> narrows <code>FIELD</code> to a read
+            (<code>At.Access.GET</code>) or a write (<code>At.Access.PUT</code>) of an instance field, or to <code>STATIC_GET</code> and
+            <code>STATIC_PUT</code>.</p>
+
+    </chapter>
+
+    <chapter title="Pick one of several calls" id="pick-one-of-several-calls">
+        <p><code>cheaper</code> calls <code>priceOf</code> twice. Without more, a handler at <code>INVOKE</code> runs before both. Two ways
+            name only the second call:</p>
+        <code-block lang="java" src="regions/inject-at-a-call-a-field-or-a-throw-ordinal.java"/>
+        <p><code>ordinal = 1</code> counts the matching calls in the method from 0, so it names the second. A <code>@Slice</code> limits the search
+            to a part of the method. Its <code>from</code> is included, so this slice starts at the second call and runs to the end of
+            the method.</p>
+        <p>Both handlers ran once, before <code>price list asked for apple</code>, in the last lines of the woven output.</p>
+    </chapter>
+
+    <chapter title="When no instruction matches" id="when-no-instruction-matches">
+        <p>The annotation processor resolves <code>INVOKE</code> against the class file of a target from a library while
+            <code>javac</code> runs. A misspelled target, here <code>PriceList.price</code>, and a call through a method reference both
+            fail the compilation with <a href="diagnostic-codes.topic" anchor="aw1043">AW1043</a>. The message lists every call that
+            the method makes:</p>
+        <code-block lang="plain text" src="samples/points/refused.txt"/>
+        <p><code>quickTotal</code> passes <code>prices::priceOf</code> to a stream. A method reference, a lambda, and string concatenation
+            compile to <code>invokedynamic</code>, which <code>INVOKE</code> never matches. The processor adds the note
+            <a href="diagnostic-codes.topic" anchor="aw1103">AW1103</a> for such a call. Inject into <code>PriceList.priceOf</code>
+            itself instead.</p>
+        <p>When the target is compiled in the same build as the weave, the processor cannot read its class file yet. The same
+            <code>AW1043</code> then comes from the goal <code>weave</code>.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="tasks">
+            <a href="replace-a-call-or-a-field-access.topic"/>
+            <a href="wrap-a-call.topic"/>
+            <a href="read-and-change-local-variables.topic"/>
+        </category>
+    </seealso>
+</topic>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="reference" title="Reference">
+    <link-summary id="summary">Look things up: annotations, selectors, injection points, Maven goals, configuration keys, the manifest, and diagnostic codes.</link-summary>
+    <web-summary rel="summary"/>
+    <section-starting-page>
+        <title>Reference</title>
+        <description>Look up an annotation, a selector, a setting, or a diagnostic code.</description>
+        <spotlight>
+            <a href="diagnostic-codes.topic" type="search"
+               summary="Every AW number with its meaning, its severity, and the cure.">Diagnostic codes</a>
+            <a href="annotations.topic" type="library"
+               summary="Every annotation of a weave with its elements and defaults.">Annotations</a>
+        </spotlight>
+        <primary>
+            <title>Write a weave</title>
+            <a href="handler-signatures.topic" summary="Which parameters and return type each kind of handler takes."/>
+            <a href="injection-points.topic" summary="Every point, what it matches, and what it needs."/>
+            <a href="selector-syntax.topic" summary="How to name a method, a call, or a field in text."/>
+            <a href="testkit-assertions.topic" summary="Every check of the testkit and what it proves."/>
+        </primary>
+        <misc>
+            <links narrow="true">
+                <group>
+                    <title>Build and run</title>
+                    <a href="maven-goals-and-parameters.topic" summary="The four goals, their phases, and every parameter.">Maven goals and parameters</a>
+                    <a href="configuration-keys.topic" summary="Every key of the agent and the weaving class loader.">Configuration keys</a>
+                    <a href="weave-manifest.topic" summary="Every field of the file the processor writes.">The weave manifest</a>
+                </group>
+                <group>
+                    <title>Names and versions</title>
+                    <a href="modules-and-versions.topic" summary="Which artifact you need, and which Java and Maven.">Modules and versions</a>
+                    <a href="packages-for-imports.topic" summary="The import of every class in the samples.">Packages for imports</a>
+                    <a href="glossary.topic" summary="The words of this documentation, each with one definition.">Glossary</a>
+                </group>
+            </links>
+        </misc>
+    </section-starting-page>
+</topic>

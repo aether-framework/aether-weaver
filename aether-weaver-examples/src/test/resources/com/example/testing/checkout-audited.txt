@@ -1,0 +1,49 @@
+Compiled from "Checkout.java"
+public class com.example.testing.Checkout {
+  public com.example.testing.Checkout();
+    Code:
+         0: aload_0
+         1: invokespecial #44                 // Method java/lang/Object."<init>":()V
+         4: return
+
+  public int total(com.example.testing.Cart);
+    Code:
+         0: aload_0
+         1: aload_1
+         2: invokevirtual #51                 // Method beforeTotal:(Lcom/example/testing/Cart;)V
+         5: iconst_0
+         6: istore_2
+         7: aload_1
+         8: invokevirtual #14                 // Method com/example/testing/Cart.pricesInCents:()Ljava/util/List;
+        11: invokeinterface #55,  1           // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+        16: astore_3
+        17: aload_3
+        18: invokeinterface #61,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+        23: ifeq          48
+        26: aload_3
+        27: invokeinterface #65,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+        32: checkcast     #67                 // class java/lang/Integer
+        35: invokevirtual #70                 // Method java/lang/Integer.intValue:()I
+        38: istore        4
+        40: iload_2
+        41: iload         4
+        43: iadd
+        44: istore_2
+        45: goto          17
+        48: iload_2
+        49: ireturn
+
+  public java.lang.String currency();
+    Code:
+         0: ldc           #78                 // String EUR
+         2: areturn
+
+  void beforeTotal(com.example.testing.Cart);
+    Code:
+         0: aload_1
+         1: invokevirtual #14                 // Method com/example/testing/Cart.pricesInCents:()Ljava/util/List;
+         4: invokeinterface #20,  1           // InterfaceMethod java/util/List.size:()I
+         9: invokedynamic #32,  0             // InvokeDynamic #0:makeConcatWithConstants:(I)Ljava/lang/String;
+        14: invokestatic  #38                 // Method com/example/testing/AuditTrail.record:(Ljava/lang/String;)V
+        17: return
+}

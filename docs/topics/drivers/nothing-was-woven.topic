@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="nothing-was-woven" title="Problems when applying weaves">
+    <link-summary id="summary">Look up why a class was not woven, or woven twice: a missing manifest, no weaves to apply, AW2101, AW3002, AW2401, AW2310, and AW2202.</link-summary>
+    <web-summary rel="summary"/>
+
+    <p>Search for the line from your build log or from the start of your program's output. Each entry names the cause, a check
+        that separates the causes, and the correction.</p>
+
+    <chapter title="The build passes, but nothing is woven" id="build-passes-nothing-woven">
+        <p>The class prints its total without the line of the weave, and the build log has no line
+            <code>Aether Weaver: 1 weave, 1 class rewritten (main).</code> Look for the
+            <tooltip term="manifest">manifest</tooltip>:</p>
+        <code-block lang="shell" prompt="$">ls target/classes/META-INF/aether/weaves.json</code-block>
+        <p>What you find, together with <code>mvn -X</code>, names the cause:</p>
+        <table>
+            <tr><td>Finding</td><td>Cause</td><td>Correction</td></tr>
+            <tr><td>no file; <code>mvn -X</code> logs <code>nothing to weave in main classes</code></td>
+                <td>the annotation processor did not run</td>
+                <td>add <code>%processor%</code> and <code>&lt;proc&gt;full&lt;/proc&gt;</code></td></tr>
+            <tr><td>no line of Aether Weaver even with <code>-X</code></td><td>the goal <code>weave</code> is not in the pom</td>
+                <td><a href="weave-at-build-time-with-maven.topic">add the Maven plugin</a></td></tr>
+            <tr><td>the file exists, and the goal warns about planned targets</td><td>the target is in a jar</td>
+                <td><a href="weave-the-classes-of-a-dependency.topic">weave the dependency</a></td></tr>
+        </table>
+        <p>Without the processor, <code>javac</code> compiles the weave like any class and the build stays green. The goal prints
+            its only message at debug level, so a plain build shows nothing.</p>
+    </chapter>
+
+    <chapter title="1 planned target were not found in main classes (0 of 1 woven)" id="planned-target-not-found">
+        <p>A weave of this module names a class that the goal did not weave. Look at the lines next to the warning:</p>
+        <list>
+            <li><p>An <code>[ERROR]</code> with a code: the class is in <path>target/classes</path>, and that error kept the
+                whole class unwoven. Correct the declaration that the error names.</p></li>
+            <li><p>No error: the target is not in <path>target/classes</path>, because it belongs to a jar.
+                Switch on <code>weaveDependencies</code> for the goal.</p></li>
+        </list>
+    </chapter>
+
+    <chapter title="Aether Weaver ... no weaves to apply" id="no-weaves-to-apply">
+        <p>The agent found no weave and installed nothing. The lines before it separate the causes:</p>
+        <list>
+            <li><p><a href="diagnostic-codes.topic" anchor="aw2302">AW2302</a> no manifest was found: the jar of the weave was
+                built without the processor, or it is not on the class path.</p></li>
+            <li><p>No diagnostic, and the settings in parentheses show <code>tags=</code>: the tag filter keeps every weave out.</p></li>
+            <li><p>No diagnostic and no tags: a <code>weave[NAME].enabled=false</code> switched the weaves off.</p></li>
+        </list>
+        <p>The settings and their sources are on the page <a href="configure-a-run.topic">Configure a run</a>.</p>
+    </chapter>
+
+    <chapter title="AW2101 ... cannot be applied to ..., which is already loaded" id="aw2101">
+        <p>The agent was attached to a running JVM, and the weave would add a member to a class that is loaded. An instance weave
+            with a handler always adds one. The class keeps running unwoven, and targets that load later are woven.</p>
+        <p>Write the weave as a static weave, or weave at build time. See
+            <a href="attach-the-agent-to-a-running-jvm.topic">Attach the agent to a running JVM</a>.</p>
+    </chapter>
+
+    <chapter title="AW3002 refusing to weave shop-1.0.jar: it comes from a JAR signed by" id="aw3002">
+        <p>The goal <code>weave</code> with <code>weaveDependencies</code> found a signature in the jar and fails the build. The
+            weaving class loader reports the same code as <code>comes from a signed artefact and was defined unwoven</code> and
+            goes on. Weave the classes before the jar is signed, or set <code>allowSigned</code> in the pom or
+            <code>policy.allowSigned=true</code> for the loader, if nobody checks that signature.</p>
+        <p><code>AW3001</code> and <code>AW3003</code> are refusals of the weave policy too: a class of the JDK, and a class of
+            Aether Weaver. The page <a href="what-the-weave-policy-refuses.topic">What the weave policy
+            refuses</a> explains all three.</p>
+    </chapter>
+
+    <chapter title="AW2401 a weaving class loader was created in a JVM started with -XX:AOTCache" id="aw2401">
+        <p>The JVM loads the classes of its AOT cache early, through the application class loader. A target that the parent of
+            your weaving class loader can see is then defined unwoven before the weaving loader is asked. Check the start command
+            for <code>-XX:AOTCache</code>, <code>-XX:AOTCacheOutput</code>, or <code>-XX:AOTConfiguration</code>. Weave at build time
+            instead, or start without the cache.</p>
+    </chapter>
+
+    <chapter title="AW2303 ... is declared by two artefacts" id="aw2303">
+        <p>The weaving class loader found the same weave twice, usually because the plugin directory is also on the class path
+            of the host. The parent then defines the plugin's classes, unwoven. Remove the directory from the class path of the
+            host; see <a href="weave-in-a-class-loader-of-your-own.topic" anchor="keep-the-plugin-away-from-the-parent">the parent
+            of a weaving class loader</a>.</p>
+    </chapter>
+
+    <chapter title="AW2310 unknown configuration key 'aether.weaver.explian'" id="aw2310">
+        <p>A key with the prefix <code>aether.weaver.</code> does not exist, and nothing changed. The remedy line suggests the
+            nearest key. The same code reports a value that does not fit, such as <code>enabled=ture</code>, and an agent argument
+            without <code>=</code>. Correct the spelling; the keys are on the page
+            <a href="configuration-keys.topic">Configuration keys</a>.</p>
+    </chapter>
+
+    <chapter title="AW2202 ... was already woven before it was loaded, and this weaver's plan is a different one" id="aw2202">
+        <p>The class was woven at build time, and the agent or a weaving class loader wove it again with another set of weaves.
+            Both plans apply, so a weave in both runs twice:</p>
+        <code-block lang="plain text" src="samples/loader/woven-twice.txt"/>
+        <p>Here the build wove <code>Checkout</code> with one weave, and a later manifest named that weave and a second one. Apply
+            each weave with one driver only: drop it from the build or from the run.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="tasks">
+            <a href="find-out-why-a-weave-did-not-apply.topic"/>
+        </category>
+    </seealso>
+</topic>

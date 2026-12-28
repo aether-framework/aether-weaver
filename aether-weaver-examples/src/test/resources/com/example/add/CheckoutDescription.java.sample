@@ -1,0 +1,12 @@
+package com.example.add;
+
+import de.splatgames.aether.weaver.api.Weave;
+
+@Weave(Checkout.class)
+public final class CheckoutDescription {
+
+    @Override
+    public String toString() {
+        return "Checkout of the corner shop";
+    }
+}

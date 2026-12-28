@@ -1,0 +1,4 @@
+com.example.problems.CheckoutLimit is not a usable weave class: 
+AW1081 com.example.problems.CheckoutLimit: weave com.example.problems.CheckoutLimit declares a constructor; it cannot be merged, because the target already has its own
+    discovered via testkit (com.example.problems.CheckoutLimit)
+  remedy: initialise merged state from an @Inject at the target constructor's HEAD

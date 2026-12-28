@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="handler-signatures" title="Handler signatures">
+    <show-structure for="chapter" depth="1"/>
+    <link-summary id="summary">What a handler of @Inject, @Redirect, and @Wrap must return and declare as parameters, and the code for each wrong shape.</link-summary>
+    <web-summary rel="summary"/>
+
+    <p>The injector decides the return type and the parameters a handler must declare. <code>@Inject</code> receives a prefix of the target method's arguments. <code>@Redirect</code> and <code>@Wrap</code> receive the operands of the call, field access, or allocation they replace.</p>
+
+    <chapter id="inject-handlers">
+        <title>Parameter order of <code>@Inject</code></title>
+        <p>An <code>@Inject</code> handler returns <code>void</code>. Each part is optional; the examples target <code>Checkout.total(Cart)</code>:</p>
+        <table>
+            <tr><td>Part</td><td>Rule</td><td>Example</td></tr>
+            <tr><td>Arguments</td><td>the first n arguments of the target method, same types</td><td><code>count(Cart cart)</code></td></tr>
+            <tr><td>Callback</td><td><code>Callback</code> for a <code>void</code> method, <code>ReturnableCallback&lt;T&gt;</code> otherwise</td><td><code>refuseEmpty(Cart cart, ReturnableCallback&lt;Integer&gt; callback)</code></td></tr>
+            <tr><td><code>@Local</code> captures</td><td>last; locals of the target method</td><td><code>addFee(Cart cart, @Local(name = "sum", mutable = true) LocalIntRef sum)</code></td></tr>
+        </table>
+        <p>A tested <code>refuseEmpty</code> calls <code>callback.cancel(-1)</code>, and <code>total</code> then returns <code>-1</code> without running its body. <code>addFee</code> adds 100 to <code>sum</code> before the receipt is built.</p>
+        <p>Before the arguments, a first parameter annotated with <code>@Result</code> receives the value that the call directly before the injection point returned. That position is <code>INVOKE_AFTER</code>, or <code>INVOKE</code> with <code>shift = AFTER</code>. At any other position, <code>@Result</code> is <a href="diagnostic-codes.topic" anchor="aw1104">AW1104</a>.</p>
+    </chapter>
+
+    <chapter id="inject-mistakes">
+        <title>Wrong <code>@Inject</code> shapes</title>
+        <p>Each of these shapes is refused with its code, at the latest when a driver weaves the target:</p>
+        <table>
+            <tr><td>Shape</td><td>Code</td></tr>
+            <tr><td><code>int returnsValue(Cart cart)</code></td><td><a href="diagnostic-codes.topic" anchor="aw1041">AW1041</a></td></tr>
+            <tr><td><code>notAPrefix(String text)</code></td><td><a href="diagnostic-codes.topic" anchor="aw1040">AW1040</a></td></tr>
+            <tr><td><code>captureBeforeArgument(@Local(name = "sum") int sum, Cart cart)</code></td><td><a href="diagnostic-codes.topic" anchor="aw1040">AW1040</a></td></tr>
+            <tr><td><code>plainCallbackOnValue(Cart cart, Callback callback)</code></td><td><a href="diagnostic-codes.topic" anchor="aw1070">AW1070</a></td></tr>
+            <tr><td><code>wrongCallbackType(Cart cart, ReturnableCallback&lt;String&gt; callback)</code></td><td><a href="diagnostic-codes.topic" anchor="aw1071">AW1071</a></td></tr>
+            <tr><td><code>@Local(name = "sum", mutable = true) int sum</code></td><td><a href="diagnostic-codes.topic" anchor="aw1053">AW1053</a></td></tr>
+            <tr><td><code>@Local(name = "sum") LocalIntRef sum</code></td><td><a href="diagnostic-codes.topic" anchor="aw1054">AW1054</a></td></tr>
+        </table>
+        <p>A <code>ReturnableCallback</code> on a <code>void</code> method is <a href="diagnostic-codes.topic" anchor="aw1071">AW1071</a> as well. The annotation processor checks the type argument of the callback while <code>javac</code> runs.</p>
+    </chapter>
+
+    <chapter title="Captured locals" id="captured-locals">
+        <p>A <code>@Local</code> parameter picks a local of the target method at the injection point. The first row that applies wins, and the other elements are ignored without a report:</p>
+        <table>
+            <tr><td>Element</td><td>Selects</td><td>Misuse</td></tr>
+            <tr><td><code>index</code></td><td>the slot; needs no debug information</td><td>slot of another type: <a href="diagnostic-codes.topic" anchor="aw1050">AW1050</a></td></tr>
+            <tr><td><code>name</code></td><td>the local of this name, live at the point</td><td>no such local: <a href="diagnostic-codes.topic" anchor="aw1050">AW1050</a></td></tr>
+            <tr><td><code>ordinal</code></td><td>the n-th live local of the parameter's type</td><td>past the last: <a href="diagnostic-codes.topic" anchor="aw1050">AW1050</a></td></tr>
+            <tr><td>none of them</td><td>the one live local of the parameter's type</td><td>several: <a href="diagnostic-codes.topic" anchor="aw1051">AW1051</a></td></tr>
+        </table>
+        <p>Captures follow the callback. Every form except <code>index</code> reads the local variable table. A target compiled without <code>-g</code> has none, which is <a href="diagnostic-codes.topic" anchor="aw1052">AW1052</a>. To write a local back, declare <code>mutable = true</code> and a carrier type such as <code>LocalIntRef</code> or <code>LocalRef&lt;T&gt;</code>.</p>
+    </chapter>
+
+    <chapter title="Instance and static handlers" id="instance-and-static-handlers">
+        <p>In an instance weave, a handler can be a private instance method: it is merged into the target and runs on the same object. A static weave needs <code>public static void count(Cart cart)</code>. Each row shows a refused case:</p>
+        <table>
+            <tr><td>Case</td><td>Code</td></tr>
+            <tr><td>instance weave, instance handler on a static method such as <code>currency()</code></td><td><a href="diagnostic-codes.topic" anchor="aw1005">AW1005</a></td></tr>
+            <tr><td>static weave, instance handler</td><td><a href="diagnostic-codes.topic" anchor="aw1005">AW1005</a></td></tr>
+            <tr><td>static weave, <code>private static</code> handler</td><td><a href="diagnostic-codes.topic" anchor="aw1042">AW1042</a>, while <code>javac</code> runs</td></tr>
+        </table>
+    </chapter>
+
+    <chapter id="redirect-handlers">
+        <title>Operands of <code>@Redirect</code></title>
+        <p>A <code>@Redirect</code> handler replaces one operation. It returns what the operation produced, and its parameters start with what the operation consumed:</p>
+        <table>
+            <tr><td>Operation</td><td>Parameters, then return type</td><td>Example</td></tr>
+            <tr><td>instance call</td><td>receiver, arguments; the call's result</td><td><code>int fixedPrice(PriceList prices, String item)</code></td></tr>
+            <tr><td>static call</td><td>arguments; the call's result</td><td><code>String dollars()</code></td></tr>
+            <tr><td>field read</td><td>owner, none for a static field; the field type</td><td><code>int noDiscount(Checkout checkout)</code></td></tr>
+            <tr><td>field write</td><td>owner, none for a static field, value; <code>void</code></td><td><code>void refuseDiscount(Checkout checkout, int amount)</code></td></tr>
+            <tr><td><code>new</code></td><td>constructor arguments; the created type</td><td><code>Receipt rounded(int amount)</code></td></tr>
+        </table>
+        <p>After the operands, a handler can take a prefix of the enclosing method's arguments, such as <code>bulkPrice(PriceList prices, String item, Cart cart)</code>, then <code>@Local</code> captures. Any other shape, such as <code>redirectWrongShape(String item)</code>, is AW1040.</p>
+    </chapter>
+
+    <chapter id="wrap-handlers">
+        <title>Operands and operation of <code>@Wrap</code></title>
+        <p>A <code>@Wrap</code> handler is static. It takes the operands and an <code>Operation&lt;T&gt;</code> as its last parameter, and decides whether and how often the original runs:</p>
+        <table>
+            <tr><td>Shape</td><td>Result</td></tr>
+            <tr><td><code>static int doubled(PriceList prices, String item, Operation&lt;Integer&gt; operation)</code></td><td>woven; <code>operation.call(prices, item)</code> runs the call</td></tr>
+            <tr><td><code>int wrapNotStatic(PriceList prices, String item, Operation&lt;Integer&gt; operation)</code></td><td><a href="diagnostic-codes.topic" anchor="aw1005">AW1005</a></td></tr>
+            <tr><td><code>static int wrapWithoutOperation(PriceList prices, String item)</code></td><td><a href="diagnostic-codes.topic" anchor="aw1063">AW1063</a></td></tr>
+            <tr><td><code>Operation</code> followed by <code>Cart cart</code></td><td><a href="diagnostic-codes.topic" anchor="aw1062">AW1062</a></td></tr>
+        </table>
+        <p>Unlike <code>@Redirect</code>, a <code>@Wrap</code> handler takes nothing besides the operands and the operation: no method arguments, no captures.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="reference">
+            <a href="injection-points.topic"/>
+            <a href="annotations.topic"/>
+        </category>
+    </seealso>
+</topic>

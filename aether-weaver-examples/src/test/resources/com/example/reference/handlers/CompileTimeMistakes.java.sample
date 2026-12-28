@@ -1,0 +1,88 @@
+package com.example.reference.handlers;
+
+import de.splatgames.aether.weaver.api.At;
+import de.splatgames.aether.weaver.api.Inject;
+import de.splatgames.aether.weaver.api.Local;
+import de.splatgames.aether.weaver.api.Point;
+import de.splatgames.aether.weaver.api.Weave;
+import de.splatgames.aether.weaver.api.Wrap;
+import de.splatgames.aether.weaver.api.callback.LocalIntRef;
+import de.splatgames.aether.weaver.api.callback.Operation;
+import de.splatgames.aether.weaver.api.callback.ReturnableCallback;
+
+public final class CompileTimeMistakes {
+}
+
+@Weave(Checkout.class)
+final class ReturnsValue {
+    @Inject(method = "total(Cart)", at = @At(Point.HEAD))
+    private int returnsValue(Cart cart) {
+        return 0;
+    }
+}
+
+@Weave(Checkout.class)
+final class NotAPrefix {
+    @Inject(method = "total(Cart)", at = @At(Point.HEAD))
+    private void notAPrefix(String text) {
+    }
+}
+
+@Weave(Checkout.class)
+final class WrongCallbackType {
+    @Inject(method = "total(Cart)", at = @At(Point.HEAD))
+    private void wrongCallbackType(Cart cart, ReturnableCallback<String> callback) {
+    }
+}
+
+@Weave(Checkout.class)
+final class WrapNotStatic {
+    @Wrap(method = "total(Cart)", at = @At(value = Point.INVOKE, target = "PriceList.price"))
+    private int wrapNotStatic(PriceList prices, String item, Operation<Integer> operation) {
+        return 0;
+    }
+}
+
+@Weave(Checkout.class)
+final class WrapWithoutOperation {
+    @Wrap(method = "total(Cart)", at = @At(value = Point.INVOKE, target = "PriceList.price"))
+    private static int wrapWithoutOperation(PriceList prices, String item) {
+        return 0;
+    }
+}
+
+@Weave(Checkout.class)
+final class WrapTrailing {
+    @Wrap(method = "total(Cart)", at = @At(value = Point.INVOKE, target = "PriceList.price"))
+    private static int wrapTrailing(PriceList prices, String item, Operation<Integer> operation, Cart cart) {
+        return 0;
+    }
+}
+
+@Weave(Checkout.class)
+final class MutableWithoutCarrier {
+    @Inject(method = "total(Cart)", at = @At(value = Point.NEW, target = "Receipt"))
+    private void mutableWithoutCarrier(Cart cart, @Local(name = "sum", mutable = true) int sum) {
+    }
+}
+
+@Weave(Checkout.class)
+final class CarrierWithoutMutable {
+    @Inject(method = "total(Cart)", at = @At(value = Point.NEW, target = "Receipt"))
+    private void carrierWithoutMutable(Cart cart, @Local(name = "sum") LocalIntRef sum) {
+    }
+}
+
+@Weave(value = Checkout.class, kind = Weave.Kind.STATIC)
+final class InstanceHandlerInStaticWeave {
+    @Inject(method = "total(Cart)", at = @At(Point.HEAD))
+    void instanceHandlerInStaticWeave(Cart cart) {
+    }
+}
+
+@Weave(value = Checkout.class, kind = Weave.Kind.STATIC)
+final class PrivateStaticHandler {
+    @Inject(method = "total(Cart)", at = @At(Point.HEAD))
+    private static void privateStaticHandler(Cart cart) {
+    }
+}

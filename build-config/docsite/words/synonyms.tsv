@@ -1,0 +1,10 @@
+# Discouraged term, then the one word the site uses.
+discouraged	preferred
+mixin	weave
+aspect	weave
+advice	handler
+pointcut	selector
+join point	injection point
+hook method	handler
+error code	diagnostic code
+class transformer	driver

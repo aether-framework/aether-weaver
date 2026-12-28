@@ -1,0 +1,3 @@
+error: AW1040 handler beforeTotal does not take a prefix of total(java.lang.String)'s arguments: parameter 1 is long where the target's is java.lang.String
+      the injected call pushes the target's own arguments in order, so a handler may take the first n of them and nothing else
+    remedy: drop the parameters that do not correspond, or capture them with @Local when they are locals rather than arguments

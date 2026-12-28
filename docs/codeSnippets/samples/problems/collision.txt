@@ -1,0 +1,2 @@
+error: AW1080 com.example.problems.Checkout already declares 'count'
+    remedy: declare the member @Unique to have it renamed instead, or rename it yourself. Overwriting the target's own member is not an option: it would replace working code with an uninitialised copy

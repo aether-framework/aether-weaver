@@ -1,0 +1,3 @@
+fixed price for apple
+fixed price for bread
+Receipt[customer=Ada, cents=300]

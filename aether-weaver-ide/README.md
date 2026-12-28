@@ -16,7 +16,7 @@ consumer does, rather than reaching into the reactor. Today that artefact is the
 share one selector grammar rather than two implementations of it.
 
 What the plugin does for a reader, rather than for whoever builds it, is
-[the IntelliJ IDEA plugin](https://docs.splatgames.de/user/aether/weaver/intellij-plugin.html)
+[See woven code in IntelliJ IDEA](https://docs.splatgames.de/user/aether/weaver/see-woven-code-in-intellij-idea.html)
 on the documentation site.
 
 ## Building the IntelliJ plugin

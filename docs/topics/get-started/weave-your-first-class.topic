@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="weave-your-first-class" title="Weave your first class">
+    <link-summary id="summary">Build a class and a weave that logs each call of its method with Maven, run it, and see what happens without the annotation processor.</link-summary>
+    <web-summary rel="summary"/>
+    <p>Build a checkout class and a <tooltip term="weave">weave</tooltip> that prints a line each time its method <code>total()</code> starts. You
+        need a JDK of version %java% or later and Maven %maven% or later.</p>
+    <procedure title="Build and run the woven class" id="build-and-run">
+        <step>
+            <p>In an empty folder, save the whole file as <path>pom.xml</path>.</p>
+            <code-block lang="xml" src="samples/quickstart/pom.xml" collapsible="true"
+                        collapsed-title="pom.xml"/>
+        </step>
+        <step>
+            <p>Save the class to change as <path>src/main/java/com/example/quickstart/Checkout.java</path>.</p>
+            <code-block lang="java" src="regions/quickstart-checkout.java"/>
+        </step>
+        <step>
+            <p>Save the weave beside it as <path>CheckoutLog.java</path>.</p>
+            <code-block lang="java" src="regions/quickstart-weave.java"/>
+        </step>
+        <step>
+            <p>Save the program that calls <code>total()</code> as <path>Main.java</path> in the same folder.</p>
+            <code-block lang="java" src="regions/quickstart-main.java"/>
+        </step>
+        <step>
+            <p>Build the project, then run <code>Main</code> from the class files of the build.</p>
+            <code-block lang="shell">mvn verify
+java -cp target/classes com.example.quickstart.Main</code-block>
+        </step>
+        <step>
+            <p>Look for the line of the weave. The program prints:</p>
+            <code-block lang="plain text" src="samples/quickstart/output.txt"/>
+        </step>
+    </procedure>
+    <p>The source of <code>Checkout</code> did not change, and neither did <code>Main</code>. The class file
+        <path>target/classes/com/example/quickstart/Checkout.class</path> did.</p>
+    <chapter title="What the build did" id="what-the-build-did">
+        <p><code>@Weave(Checkout.class)</code> names the class to change. The method <code>beforeTotal</code> is the
+            <tooltip term="handler">handler</tooltip>: <code>total()</code> names the method, and
+            <code>Point.HEAD</code> runs the handler before its first instruction.</p>
+        <p>While <code>javac</code> ran, the annotation processor checked the weave and listed it in the
+            <tooltip term="manifest">manifest</tooltip>, <path>target/classes/META-INF/aether/weaves.json</path>. It also printed a note with the code
+            <a href="diagnostic-codes.topic" anchor="aw1200">AW1200</a>: <code>Checkout</code> was compiled in the
+            same run, so its class file did not exist yet. Nothing needs doing. The point is checked when the class
+            is woven.</p>
+        <p>Then the goal <code>weave</code> of the Maven plugin read the manifest and rewrote <path>Checkout.class</path>.
+            Its line in the build log says so:</p>
+        <code-block lang="plain text" src="samples/quickstart/build-log.txt"/>
+        <p>The command <code>java</code> gets <path>target/classes</path> and nothing else. The woven class needs no
+            part of Aether Weaver to run.</p>
+    </chapter>
+    <chapter title="Build without the annotation processor" id="without-the-processor">
+        <p>Delete the line <code>&lt;proc&gt;full&lt;/proc&gt;</code> from <path>pom.xml</path>. Run
+            <code>mvn clean verify</code>, so that nothing of the last build remains, and run <code>Main</code> again. The build passes, and <code>javac</code> prints no message. <code>javac</code> %java% runs
+            no annotation processor from the class path without that line.</p>
+        <p>Without the processor there is no manifest. The goal <code>weave</code> finds none and prints
+            nothing, and <code>Main</code> prints only the total:</p>
+        <compare type="top-bottom" first-title="With the processor" second-title="Without the processor">
+            <code-block lang="plain text" src="samples/quickstart/output.txt"/>
+            <code-block lang="plain text" src="samples/quickstart/output-without-processor.txt"/>
+        </compare>
+        <p>The same happens without the dependency <code>%processor%</code>. If a build is green but no handler runs,
+            check that the build log has the line of the goal <code>weave</code>. Put the line back before you go
+            on.</p>
+    </chapter>
+    <seealso>
+        <category ref="next">
+            <a href="run-code-when-a-method-starts-or-returns.topic"/>
+        </category>
+    </seealso>
+</topic>

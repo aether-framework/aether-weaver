@@ -85,6 +85,7 @@
         <module>aether-weaver-maven-plugin</module>
         <module>aether-weaver-testkit</module>
         <module>aether-weaver-tests</module>
+        <module>aether-weaver-examples</module>
     </modules>
 
     <properties>
@@ -577,10 +578,10 @@
                       notice. A release that needs a human to press a button in a web UI is a
                       release that silently does not happen.
 
-                      aether-weaver-tests is excluded by artifactId. It sets maven.deploy.skip in
-                      its own pom, which stops the deploy plugin but not this one — the two are
-                      unrelated mechanisms, and only the exclusion below keeps a test-only jar out
-                      of the bundle.
+                      aether-weaver-tests and aether-weaver-examples are excluded by artifactId. They
+                      set maven.deploy.skip in their own poms, which stops the deploy plugin but not
+                      this one — the two are unrelated mechanisms, and only the exclusions below keep
+                      test-only jars out of the bundle.
                     -->
                     <plugin>
                         <groupId>org.sonatype.central</groupId>
@@ -607,6 +608,7 @@
                             <checksums>all</checksums>
                             <excludeArtifacts>
                                 <excludeArtifact>aether-weaver-tests</excludeArtifact>
+                                <excludeArtifact>aether-weaver-examples</excludeArtifact>
                             </excludeArtifacts>
                         </configuration>
                     </plugin>

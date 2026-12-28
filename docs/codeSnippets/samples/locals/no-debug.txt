@@ -1,0 +1,4 @@
+AW1052 com.example.locals.FreeShipping.adjustShipping(Lcom/example/locals/Cart;ILde/splatgames/aether/weaver/api/callback/LocalIntRef;)V parameter 1 (@Local in total(Cart)) resolves by name, but the target carries no LocalVariableTable
+  remedy: recompile the target with -g, or capture by index = <slot> having read its bytecode — the engine will not infer a slot from the method's shape, because a wrong slot reads a different value rather than failing
+AW1052 com.example.locals.FreeShipping.adjustShipping(Lcom/example/locals/Cart;ILde/splatgames/aether/weaver/api/callback/LocalIntRef;)V parameter 2 (@Local in total(Cart)) resolves by name, but the target carries no LocalVariableTable
+  remedy: recompile the target with -g, or capture by index = <slot> having read its bytecode — the engine will not infer a slot from the method's shape, because a wrong slot reads a different value rather than failing

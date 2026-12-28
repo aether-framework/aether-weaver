@@ -1,0 +1,3 @@
+Aether Weaver 0.1.3 — 1 weave, 1 target, fingerprint e58390cad553ebbe7cdcd7569d8dbf21062780e157b6891b96a7f925ae3d84d1, enabled, verification=strict, onError=fail, phase=default (premain).
+receipt-audit.jar saw total()
+12.50 EUR

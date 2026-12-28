@@ -1,0 +1,106 @@
+package com.example.reference.annotations;
+
+import de.splatgames.aether.weaver.api.Accessor;
+import de.splatgames.aether.weaver.api.At;
+import de.splatgames.aether.weaver.api.Group;
+import de.splatgames.aether.weaver.api.Inject;
+import de.splatgames.aether.weaver.api.Invoker;
+import de.splatgames.aether.weaver.api.Point;
+import de.splatgames.aether.weaver.api.Shadow;
+import de.splatgames.aether.weaver.api.Unique;
+import de.splatgames.aether.weaver.api.Weave;
+
+public final class AnnotationCases {
+}
+
+@Weave(Checkout.class)
+final class RequireOmitted {
+    @Inject(method = "reject()", at = @At(Point.RETURN))
+    private void requireOmitted() {
+    }
+}
+
+@Weave(Checkout.class)
+final class RequireZero {
+    @Inject(method = "reject()", at = @At(Point.RETURN), require = 0)
+    private void requireZero() {
+    }
+}
+
+@Weave(Checkout.class)
+final class AllowExceeded {
+    @Inject(method = "total(int)", at = @At(Point.RETURN), allow = 1)
+    private void allowExceeded() {
+    }
+}
+
+@Weave(Checkout.class)
+@Group(name = "exits")
+final class GroupedExits {
+    @Inject(method = "reject()", at = @At(Point.RETURN), require = 0, group = "exits")
+    private void rejectExit() {
+    }
+
+    @Inject(method = "total(int)", at = @At(Point.RETURN), require = 0, group = "exits")
+    private void totalExit() {
+    }
+}
+
+@Weave(Checkout.class)
+@Group(name = "exits", max = 1)
+final class GroupTooMany {
+    @Inject(method = "total(int)", at = @At(Point.RETURN), require = 0, group = "exits")
+    private void totalExit() {
+    }
+}
+
+@Weave(Checkout.class)
+final class UniqueDiscount {
+    @Unique
+    private int discount;
+
+    @Inject(method = "total(int)", at = @At(Point.HEAD))
+    private void count() {
+        this.discount++;
+    }
+}
+
+@Weave(Checkout.class)
+final class PlainDiscount {
+    private int discount;
+}
+
+@Weave(value = Checkout.class, kind = Weave.Kind.STATIC)
+final class ShadowInStaticWeave {
+    @Shadow
+    private int discount;
+}
+
+@Weave(Checkout.class)
+final class ShadowMutable {
+    @Shadow(mutable = true)
+    private String currency;
+}
+
+@Weave(Checkout.class)
+abstract class Access {
+    @Accessor
+    abstract int getDiscount();
+
+    @Invoker
+    abstract int callTotal(int sum);
+}
+
+@Weave(Checkout.class)
+abstract class AccessorSetsFinal {
+    @Accessor("currency")
+    abstract void replaceCurrency(String currency);
+}
+
+@Weave({})
+final class NoTarget {
+}
+
+@Weave(value = Checkout.class, targets = "com.example.reference.annotations.Checkout")
+final class TwoTargetForms {
+}

@@ -1,0 +1,17 @@
+  before the call
+price list asked for apple
+  after the call
+  before the call
+price list asked for bread
+  after the call
+  reading discountPercent
+  loading the constant 100
+  creating the receipt
+Receipt[customer=Ada, cents=315, currency=EUR]
+  refusing the cart of Bob
+empty cart
+price list asked for bread
+  second call, chosen by the slice
+  second call, chosen by ordinal
+price list asked for apple
+apple

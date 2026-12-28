@@ -1,0 +1,15 @@
+package com.example.selectors;
+
+import de.splatgames.aether.weaver.api.At;
+import de.splatgames.aether.weaver.api.Inject;
+import de.splatgames.aether.weaver.api.Point;
+import de.splatgames.aether.weaver.api.Weave;
+
+@Weave(PriceList.class)
+public final class SELECTOR_CLASS {
+
+    @Inject(method = "SELECTOR_TEXT", at = @At(Point.HEAD))
+    private void seen() {
+        System.out.println("seen");
+    }
+}

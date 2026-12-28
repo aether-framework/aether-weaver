@@ -1,0 +1,8 @@
+AW2202 com/example/loader/plugin/Checkout was already woven before it was loaded, and this weaver's plan is a different one
+    woven by plan <fingerprint> with 1 weave
+    this plan is <fingerprint>
+  remedy: both plans will apply, so any weave they have in common runs twice. Configure the agent and the build plugin with different weaves, or drop one of them — weaving at build time and again at load time is rarely meant
+total() was called
+total() was called
+total() returned
+12.50 EUR

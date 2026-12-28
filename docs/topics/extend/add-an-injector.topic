@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="add-an-injector" title="Add an injector">
+    <link-summary id="summary">Write an injector that emits its own instructions at the sites of a point, and give a declaration its kind in code.</link-summary>
+    <web-summary rel="summary"/>
+
+    <p>Write an injector when the code at a site must be instructions of your own, not a call of a handler. No annotation
+        selects it, so the declaration that uses it gets its kind in code.</p>
+
+    <p>This injector prints <code>entering</code> and the method name at each site:</p>
+    <code-block lang="java" src="regions/extend-injector.java"/>
+    <p>What to notice:</p>
+    <list>
+        <li>The kind <code>shop:trace</code> starts with the namespace of the plugin.</li>
+        <li>The engine calls the emitter for each element of the body, labels included, with its index. At a site,
+            the emitter appends its instructions, and they land in front of the element.</li>
+        <li><code>KEEP</code> lets the engine write the element afterwards. <code>REPLACE</code> would drop it.</li>
+    </list>
+
+    <chapter title="Register it in a plugin" id="register-it-in-a-plugin">
+        <p>A factory names the namespace and the kinds it serves, and returns an injector for each:</p>
+        <code-block lang="java" src="regions/extend-injector-factory.java"/>
+        <p>The plugin passes it to <code>injectors(...)</code> in <code>contribute</code>, next to its points. The shop
+            plugin is in <a href="add-an-injection-point.topic" anchor="register-it-in-a-plugin">Add an injection
+            point</a>.</p>
+    </chapter>
+
+    <chapter title="Give a declaration the kind" id="give-a-declaration-the-kind">
+        <p>The weave says where the code goes. Its handler stays empty, because the injector writes the code:</p>
+        <code-block lang="java" src="regions/extend-injector-weave.java"/>
+        <p>Parsed as it stands, this is an ordinary <code>@Inject</code>: the woven <code>total</code> calls the empty
+            handler and prints nothing more. Copy each declaration with the kind of the injector before you weave:</p>
+        <code-block lang="java" src="regions/extend-injector-select.java"/>
+        <p>Then weave with the copy and the plugin:</p>
+        <code-block lang="java" src="regions/extend-injector-weaver.java"/>
+        <p>The copy depends on the records of the engine. A new field in <code>InjectorSpec</code> or
+            <code>WeaveClass</code> breaks this code at compile time, so check it after each upgrade.</p>
+    </chapter>
+
+    <chapter title="Check what the woven method prints" id="check-what-the-woven-method-prints">
+        <p>Weave <code>Checkout</code> and call <code>total</code>. The line comes from the instructions of the
+            injector. Without the plugin, the weaver does not know the kind, and <code>Checkout</code> stays
+            unwoven:</p>
+        <compare type="top-bottom" first-title="With the plugin" second-title="Without the plugin">
+            <code-block lang="plain text" src="samples/extend/injector-output.txt"/>
+            <code-block lang="plain text" src="samples/extend/injector-without-plugin.txt"/>
+        </compare>
+    </chapter>
+
+    <seealso>
+        <category ref="concepts">
+            <a href="what-a-plugin-can-add.topic"/>
+        </category>
+    </seealso>
+</topic>

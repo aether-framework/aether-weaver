@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="extend" title="Extend the engine">
+    <link-summary id="summary">Find the page for your next step: add an injection point or an injector of your own, and load the plugin into a weaver.</link-summary>
+    <web-summary rel="summary"/>
+    <section-starting-page>
+        <title>Extend the engine</title>
+        <description>Teach the engine a place or an operation that the built-in ones do not cover.</description>
+        <spotlight>
+            <a href="add-an-injection-point.topic" type="start"
+               summary="Run a handler at a place you define.">Add an injection point</a>
+            <a href="what-a-plugin-can-add.topic" type="learn"
+               summary="What a plugin adds, and which drivers load it."/>
+        </spotlight>
+        <primary>
+            <title>Write and load a plugin</title>
+            <a href="add-an-injector.topic" summary="Write the instructions yourself, without a handler."/>
+            <a href="load-plugins-into-a-weaver.topic" summary="Install a plugin, find it on a class path, or refuse it."/>
+        </primary>
+    </section-starting-page>
+</topic>

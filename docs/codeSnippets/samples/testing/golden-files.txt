@@ -1,0 +1,2 @@
+src/test/golden/checkout-audited.class
+src/test/golden/checkout-audited.txt

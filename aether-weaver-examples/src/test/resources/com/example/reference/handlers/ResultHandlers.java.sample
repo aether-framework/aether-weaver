@@ -1,0 +1,16 @@
+package com.example.reference.handlers;
+
+import de.splatgames.aether.weaver.api.At;
+import de.splatgames.aether.weaver.api.Inject;
+import de.splatgames.aether.weaver.api.Point;
+import de.splatgames.aether.weaver.api.Result;
+import de.splatgames.aether.weaver.api.Weave;
+
+@Weave(Checkout.class)
+public final class ResultHandlers {
+
+    @Inject(method = "total(Cart)", at = @At(value = Point.INVOKE_AFTER, target = "PriceList.price"))
+    private void seen(@Result int price, Cart cart) {
+        HandlerTrace.add("price " + price);
+    }
+}

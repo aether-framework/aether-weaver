@@ -1,0 +1,18 @@
+package com.example.callback;
+
+import de.splatgames.aether.weaver.api.At;
+import de.splatgames.aether.weaver.api.Inject;
+import de.splatgames.aether.weaver.api.Point;
+import de.splatgames.aether.weaver.api.Weave;
+import de.splatgames.aether.weaver.api.callback.Callback;
+
+@Weave(Checkout.class)
+public final class CartRulesPlainCallback {
+
+    @Inject(method = "total(Cart)", at = @At(Point.HEAD))
+    private void check(Cart cart, Callback callback) {
+        if (cart.prices().isEmpty()) {
+            callback.cancel();
+        }
+    }
+}

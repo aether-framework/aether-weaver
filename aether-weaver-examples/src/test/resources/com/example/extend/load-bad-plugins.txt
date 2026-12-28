@@ -1,0 +1,20 @@
+AW3101 com.example.extend.bad.UnnamedPlugin claims the built-in namespace, which only Aether Weaver may use
+  remedy: give the plugin its own namespace; unqualified identifiers such as 'HEAD' and 'RETURN' belong to the framework, and a plugin claiming them could shadow a built-in point
+AW3112 Future Plugin (future 9.0.0) requires a newer Aether Weaver
+    plugin was built against SPI level: 2
+    this engine provides SPI level:      1
+  remedy: upgrade Aether Weaver, or use a build of future made for SPI level 1
+AW3111 two plugins claim the namespace 'shop'
+    loaded:  Shop Weaving (shop 1.0.0)  [com.example.extend.ShopPlugin]
+    refused: Another Shop Plugin (shop 2.0.0)  [com.example.extend.bad.SecondShopPlugin]
+  remedy: a namespace has exactly one owner. Remove one of the two jars, or ask its author to rename — without a unique owner, an identifier such as 'shop:SOMETHING' has two meanings and neither can be attributed
+AW3119 Tracking Plugin (tracking 1.0.0) was discovered but is not permitted
+    provider: com.example.extend.bad.TrackingPlugin
+  remedy: add 'tracking' to aether.weaver.plugins.allow, or remove the jar from the classpath — a plugin runs with full privileges, so refusing an unreviewed one is the safe default
+AW3115 Price Plugin (prices 1.0.0) threw while registering its contributions
+    java.lang.IllegalStateException: no price list configured
+    at com.example.extend.bad.PricePlugin.contribute(PricePlugin.java:22)
+  remedy: report problems through PluginContext.diagnostics() instead of throwing
+plugins:
+  Aether Weaver (%version%)
+  Shop Weaving (shop 1.0.0)

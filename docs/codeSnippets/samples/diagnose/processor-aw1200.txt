@@ -1,0 +1,4 @@
+NOTE: AW1200 the class file for com.example.diagnose.Checkout was not readable, so its injection points could not be checked here
+      they are validated at weave time, where the class file always exists
+    remedy: nothing needs doing; this is expected when the target is compiled from source in the same round as the weave
+compiled: true

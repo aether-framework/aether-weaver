@@ -1,0 +1,2 @@
+Checkout asks the price list
+750

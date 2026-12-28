@@ -1,0 +1,17 @@
+package com.example.require;
+
+import de.splatgames.aether.weaver.api.At;
+import de.splatgames.aether.weaver.api.Inject;
+import de.splatgames.aether.weaver.api.Point;
+import de.splatgames.aether.weaver.api.Weave;
+
+@Weave(Checkout.class)
+public final class PriceLookups {
+
+    @Inject(method = "total(String,String)",
+            at = @At(value = Point.INVOKE, target = "PriceList.lookup"),
+            require = 0)
+    void beforeLookup(String first, String second) {
+        System.out.println("price lookup");
+    }
+}

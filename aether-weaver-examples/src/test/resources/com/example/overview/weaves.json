@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "generator": "aether-weaver-processor/0.1.0",
+  "weaves": [
+    {
+      "class": "com.example.overview.CheckoutLog",
+      "kind": "INSTANCE",
+      "priority": 0,
+      "require": "REQUIRED",
+      "phase": "DEFAULT",
+      "tags": [],
+      "targets": ["com.example.overview.Checkout"],
+      "members": [
+        {
+          "disposition": "MERGE",
+          "kind": "FIELD",
+          "name": "calls",
+          "descriptor": "I",
+          "targetName": "calls",
+          "unique": false
+        }
+      ],
+      "injectors": [
+        {
+          "kind": "INJECT",
+          "id": "unnamed",
+          "handler": "beforeTotal()V",
+          "method": "total()",
+          "points": [
+            {
+              "point": "HEAD",
+              "target": "",
+              "ordinal": -1,
+              "shift": "NONE",
+              "by": 0,
+              "access": "ANY",
+              "slice": ""
+            }
+          ],
+          "require": 0,
+          "allow": 0,
+          "group": ""
+        }
+      ]
+    }
+  ],
+  "extensions": []
+}

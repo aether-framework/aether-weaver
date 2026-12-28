@@ -1,0 +1,2 @@
+warning: AW1083 com.example.add.CheckoutDescription merges 'toString()' into its target, replacing behaviour the platform itself calls
+    remedy: make sure this is meant: collections, debuggers and logging all call these without the target's author being able to see it happen

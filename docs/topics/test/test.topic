@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="test" title="Test and diagnose">
+    <link-summary id="summary">Find the page for your next step: test a weave with JUnit, review its bytecode, or find out why it did not apply.</link-summary>
+    <web-summary rel="summary"/>
+    <section-starting-page>
+        <title>Test and diagnose</title>
+        <description>Prove that a weave does what you meant, and find the reason when it does not.</description>
+        <spotlight>
+            <a href="test-a-weave-with-junit.topic" type="start"
+               summary="Weave a class in a test and call the woven method.">Test a weave with JUnit</a>
+            <a href="read-a-diagnostic.topic" type="learn"
+               summary="What a code, a message, and a remedy tell you."/>
+        </spotlight>
+        <primary>
+            <title>Is the weave right?</title>
+            <a href="review-woven-bytecode-with-golden-files.topic" summary="Commit the woven bytes and review each change as a diff."/>
+            <a href="see-woven-code-in-intellij-idea.topic" summary="Handler code in the editor, and errors before the build."/>
+        </primary>
+        <secondary>
+            <title>Why did it not apply?</title>
+            <a href="find-out-why-a-weave-did-not-apply.topic" summary="The explain report, and a dump of the bytes."/>
+        </secondary>
+    </section-starting-page>
+</topic>

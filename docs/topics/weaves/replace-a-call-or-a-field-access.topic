@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="replace-a-call-or-a-field-access" title="Replace a call or a field access">
+    <link-summary id="summary">Replace a call, a field read, a field write, or a new inside a target method with @Redirect, so that the original never runs.</link-summary>
+    <web-summary rel="summary"/>
+    <p>Annotate a handler with <code>@Redirect</code> and point it at a call, a field access, or a <code>new</code>. The woven method
+        calls the handler in its place, and the original operation does not run.</p>
+    <p>This <code>Checkout</code> of the shop library asks a price list for every item:</p>
+    <code-block lang="java" src="regions/replace-a-call-or-a-field-access-checkout.java"/>
+    <p>The weave answers with a fixed price instead of the price list:</p>
+    <code-block lang="java" src="regions/replace-a-call-or-a-field-access-weave.java"/>
+    <p>The handler takes what the call would have received: first the object that the call goes to, the
+        <code>PriceList</code>, then the arguments of <code>priceOf</code>. It returns what the call would have returned, an
+        <code>int</code>.</p>
+
+    <chapter title="Check that the original never runs" id="check-that-the-original-never-runs">
+        <p>The program sets a discount of 100 and totals an apple and a bread:</p>
+        <code-block lang="java" src="regions/replace-a-call-or-a-field-access-main.java"/>
+        <p>Woven, the line <code>price list asked for</code> is gone, and each item costs 200:</p>
+        <compare type="top-bottom" first-title="Unwoven" second-title="Woven">
+            <code-block lang="plain text" src="samples/redirect/unwoven.txt"/>
+            <code-block lang="plain text" src="samples/redirect/woven.txt"/>
+        </compare>
+        <p>The handler runs each time the loop reaches the call. A handler that decides whether the original runs is a wrap:
+            <a href="wrap-a-call.topic">wrap a call with code before and after</a>.</p>
+    </chapter>
+
+    <chapter title="Replace field access or a new" id="replace-a-field-or-a-new">
+        <p>The same annotation takes <code>Point.FIELD</code> and <code>Point.NEW</code>. This weave reads the discount as 0,
+            drops every write of it, and creates the receipt itself:</p>
+        <code-block lang="java" src="regions/replace-a-call-or-a-field-access-others.java"/>
+        <p>Woven with this weave alone, the program prints:</p>
+        <code-block lang="plain text" src="samples/redirect/woven-others.txt"/>
+        <p>The discount is never written, and the total ignores it. The receipt carries the name in capitals, because
+            <code>receiptInCents</code> created it. The shape of a handler follows the operation that it replaces:</p>
+        <table>
+            <tr><td>Operation</td><td>Handler takes</td><td>Handler returns</td></tr>
+            <tr><td>call of an instance method</td><td>the object, then the arguments</td><td>the call's result</td></tr>
+            <tr><td>read of an instance field</td><td>the object</td><td>the field's type</td></tr>
+            <tr><td>write of an instance field</td><td>the object, then the value</td><td><code>void</code></td></tr>
+            <tr><td><code>new</code></td><td>the constructor's arguments</td><td>the created object</td></tr>
+        </table>
+    </chapter>
+
+    <chapter title="When the handler does not fit" id="when-the-handler-does-not-fit">
+        <p>A handler that leaves out the <code>PriceList</code> takes one value where the call supplies two. Weaving
+            <code>Checkout</code> refuses it with <a href="diagnostic-codes.topic" anchor="aw1040">AW1040</a> and prints both shapes:</p>
+        <code-block lang="plain text" src="samples/redirect/refused.txt"/>
+        <p>A target that matches no operation of the method fails with <code>AW1043</code>, as for an injected
+            handler: see <a href="inject-at-a-call-a-field-or-a-throw.topic" anchor="when-no-instruction-matches">when no instruction
+            matches</a>.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="tasks">
+            <a href="when-several-weaves-meet.topic"/>
+        </category>
+    </seealso>
+</topic>

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="see-woven-code-in-intellij-idea" title="See woven code in IntelliJ IDEA">
+    <link-summary id="summary">Build the IntelliJ plugin of Aether Weaver from source, install it from disk, and see in the editor which handlers run in a method.</link-summary>
+    <web-summary rel="summary"/>
+
+    <p>The IntelliJ plugin draws the code of each handler into the target where it runs, and checks a weave while
+        you type it. Build it from the source repository, and install the archive from disk.</p>
+
+    <chapter title="Build and install the plugin" id="build-and-install-the-plugin">
+        <p>The build needs JDK %java% and the source repository of Aether Weaver. The plugin needs IntelliJ IDEA 2026.2 or
+            later.</p>
+        <procedure title="Install the IntelliJ plugin" id="install-the-intellij-plugin">
+            <step>
+                <p>In the root of the repository, install the modules the plugin reads into your local Maven
+                    repository:</p>
+                <code-block lang="shell" prompt="$">mvn -B -pl aether-weaver-processor -am install -DskipTests</code-block>
+            </step>
+            <step>
+                <p>Build the plugin archive with the Gradle wrapper. The first run downloads an IntelliJ Platform
+                    distribution and takes a while:</p>
+                <code-block lang="shell" prompt="$">cd aether-weaver-ide/aether-weaver-idea
+./gradlew buildPlugin</code-block>
+            </step>
+            <step>
+                <p>In IntelliJ IDEA, open <ui-path>Settings | Plugins</ui-path>, click the gear icon, and choose
+                    <control>Install Plugin from Disk</control>. Select the archive in
+                    <path>build/distributions</path> and restart the IDE.</p>
+            </step>
+        </procedure>
+    </chapter>
+
+    <chapter title="Read the woven method in the editor" id="read-the-woven-method-in-the-editor">
+        <p>Open <code>Checkout</code> in a project with the audit weave. The editor shows what the build makes of
+            <code>total(Cart)</code>:</p>
+        <list>
+            <li>Over the line where a handler runs, a block shows the code of the handler.</li>
+            <li>At the end of the first line of an injection, a hint of the form <code>→ line</code> and a number names
+                the line it lands on.</li>
+            <li>In the gutter of <code>total</code>, a marker says <code>Woven by one handler</code>. With several, it
+                lists them in execution order.</li>
+            <li>In the gutter of the handler in the weave, a marker says <code>Weaves into one member</code> and leads to
+                it.</li>
+        </list>
+        <p><ui-path>View | Show Injected Code</ui-path> switches the blocks off and on for all projects. The action also
+            stands in the context menu of the editor.</p>
+        <p>The tool window <control>Weaves</control>, on the right, lists the weaves of the project. It reads them
+            again when you click <control>Refresh</control>.</p>
+        <note>
+            <p>Everything the plugin shows is the plan. Whether a point matched in the compiled bytes is decided by the
+                build, and the footer of the tool window says so.</p>
+        </note>
+    </chapter>
+
+    <chapter title="Catch a broken weave before the build" id="catch-a-broken-weave-before-the-build">
+        <p>Six inspections, all at the level error, mark a declaration that the build would refuse. They stand in
+            <ui-path>Settings | Editor | Inspections | Aether Weaver</ui-path>; among them are
+            <control>Selector does not bind to a target member</control> and
+            <control>Handler signature does not fit the target</control>. Several offer a quick fix.</p>
+        <p>Inside a weave, <ui-path>Code | Generate</ui-path> lists <control>Weave Handler...</control>, which writes an
+            <code>@Inject</code> handler for a method of the target.</p>
+    </chapter>
+
+    <chapter title="Check that the plugin sees your weaves" id="check-that-the-plugin-sees-your-weaves">
+        <p>Open the tool window <control>Weaves</control>. It lists <code>CheckoutAudit</code> with
+            <code>Checkout</code> as its target. Then change the selector of the handler to <code>total()</code>: the
+            string is marked as an error before you build.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="tasks">
+            <a href="find-out-why-a-weave-did-not-apply.topic"/>
+        </category>
+    </seealso>
+</topic>

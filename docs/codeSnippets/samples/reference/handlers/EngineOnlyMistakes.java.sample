@@ -1,0 +1,49 @@
+package com.example.reference.handlers;
+
+import de.splatgames.aether.weaver.api.At;
+import de.splatgames.aether.weaver.api.Inject;
+import de.splatgames.aether.weaver.api.Local;
+import de.splatgames.aether.weaver.api.Point;
+import de.splatgames.aether.weaver.api.Redirect;
+import de.splatgames.aether.weaver.api.Result;
+import de.splatgames.aether.weaver.api.Weave;
+import de.splatgames.aether.weaver.api.callback.Callback;
+
+public final class EngineOnlyMistakes {
+}
+
+@Weave(Checkout.class)
+final class RedirectWrongShape {
+    @Redirect(method = "total(Cart)", at = @At(value = Point.INVOKE, target = "PriceList.price"))
+    private static int redirectWrongShape(String item) {
+        return 0;
+    }
+}
+
+@Weave(Checkout.class)
+final class PlainCallbackOnValue {
+    @Inject(method = "total(Cart)", at = @At(Point.HEAD))
+    private void plainCallbackOnValue(Cart cart, Callback callback) {
+    }
+}
+
+@Weave(Checkout.class)
+final class ResultAtHead {
+    @Inject(method = "total(Cart)", at = @At(Point.HEAD))
+    private void resultAtHead(@Result Cart cart) {
+    }
+}
+
+@Weave(Checkout.class)
+final class CaptureBeforeArgument {
+    @Inject(method = "total(Cart)", at = @At(value = Point.NEW, target = "Receipt"))
+    private void captureBeforeArgument(@Local(name = "sum") int sum, Cart cart) {
+    }
+}
+
+@Weave(Checkout.class)
+final class InstanceHandlerOnStaticMethod {
+    @Inject(method = "currency()", at = @At(Point.HEAD))
+    private void instanceHandlerOnStaticMethod() {
+    }
+}

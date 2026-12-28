@@ -1,0 +1,4 @@
+retrying apple after: price list busy
+price list asked for apple
+price list asked for bread
+350

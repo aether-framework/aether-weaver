@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="run-code-when-a-method-starts-or-returns" title="Run code when a method starts or returns">
+    <link-summary id="summary">Call a handler at the start of a method, at every return, or at its last return, with @Inject and Point.HEAD, RETURN, or TAIL.</link-summary>
+    <web-summary rel="summary"/>
+    <p>Annotate a method of your weave with <code>@Inject</code>, the way a mixin injects, and name the place: the start, every
+        return, or the last return. <code>Checkout</code> belongs to a shop library that you cannot edit:</p>
+    <code-block lang="java" src="regions/run-code-when-a-method-starts-or-returns-checkout.java"/>
+    <p>Its <code>total</code> returns early for an empty cart. This weave logs the start of <code>total</code> with
+        <code>Point.HEAD</code>, and each way out of it with <code>Point.RETURN</code> and <code>Point.TAIL</code>:</p>
+    <code-block lang="java" src="regions/run-code-when-a-method-starts-or-returns-weave.java"/>
+    <p><code>@Weave(Checkout.class)</code> names the target, and <code>method = "total(Cart)"</code> is the
+        <tooltip term="selector">selector</tooltip> of the method inside it. Each annotated method is a
+        <tooltip term="handler">handler</tooltip>: the woven <code>total</code> calls it at the place that <code>at</code> names.</p>
+
+    <chapter title="Check what each point does" id="check-what-each-point-does">
+        <p>This program asks for the total of a full cart and of an empty one:</p>
+        <code-block lang="java" src="regions/run-code-when-a-method-starts-or-returns-main.java"/>
+        <p>Woven, it prints the lines of the handlers around the two totals:</p>
+        <compare type="top-bottom" first-title="Unwoven" second-title="Woven">
+            <code-block lang="plain text" src="samples/inject/unwoven.txt"/>
+            <code-block lang="plain text" src="samples/inject/woven.txt"/>
+        </compare>
+        <p><code>HEAD</code> runs once per call. <code>RETURN</code> runs before each <code>return</code> that the call reaches.
+            For Bob's empty cart, that is the early return. <code>TAIL</code> runs only before the last <code>return</code> in the method body,
+            which Bob's call never reaches.</p>
+        <p><code>returns</code> and <code>returnsAtTheEnd</code> stand at the same last return. The order of two handlers at one place
+            is fixed: see <a href="when-several-weaves-meet.topic">when several weaves change one method</a>.</p>
+    </chapter>
+
+    <chapter title="Take the arguments of the target" id="take-the-arguments">
+        <p>A handler takes the first arguments of the target method, in their order and with their exact types, or none of them.
+            <code>starts(Cart cart)</code> receives the cart that <code>total</code> was called with, and <code>returns()</code> takes nothing. A handler
+            returns <code>void</code>. To end the method early or to change what it returns, add a callback as the last parameter: see
+            <a href="return-early-or-change-the-result.topic">return early or change the result</a>.</p>
+        <p>A parameter that is not the target's first argument fails the compilation. This handler takes a
+            <code>String</code> where <code>total</code> has a <code>Cart</code>:</p>
+        <code-block lang="plain text" src="samples/inject/wrong-parameter.txt"/>
+        <p>A local variable of the method is not an argument. Read it with <code>@Local</code>, as
+            <a href="read-and-change-local-variables.topic">read and change local variables</a> shows.</p>
+    </chapter>
+
+    <chapter title="When the method or the place is missing" id="when-the-method-or-the-place-is-missing">
+        <p>The annotation processor checks the selector while <code>javac</code> runs. A selector that names no method of
+            <code>Checkout</code>, here <code>totals(Cart)</code>, fails the compilation with
+            <a href="diagnostic-codes.topic" anchor="aw1020">AW1020</a> and lists the methods that exist:</p>
+        <code-block lang="plain text" src="samples/inject/misspelled.txt"/>
+        <p>Name the method with its parameter types, as in <code>total(Cart)</code>. How to tell overloads apart, and what else a
+            selector can say, stands in <a href="select-the-method-to-change.topic">select the method to change</a>.</p>
+        <p>A method can also exist and still offer no such place. <code>refund</code> only throws, so it has no return.
+            A handler at <code>Point.RETURN</code> of <code>refund</code> compiles, and weaving <code>Checkout</code> then reports
+            <a href="diagnostic-codes.topic" anchor="aw1043">AW1043</a>:</p>
+        <code-block lang="plain text" src="samples/inject/no-return.txt"/>
+        <p>Without <code>require</code>, a declaration must match at least once, so <code>AW1043</code> is an error. With
+            <code>require = 0</code> the same declaration is optional, and weaving reports nothing.
+            <a href="fail-when-a-weave-matches-nothing.topic">Fail when a weave matches nothing</a> explains when to set which number.</p>
+        <p>A weave changes a class only when the class passes through a <tooltip term="driver">driver</tooltip>, such as the goal
+            <code>weave</code> of the Maven plugin. A <code>Checkout</code> that never loads is never woven, and nothing reports it.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="concepts">
+            <a href="how-a-weave-becomes-part-of-its-target.topic"/>
+        </category>
+        <category ref="tasks">
+            <a href="inject-at-a-call-a-field-or-a-throw.topic"/>
+        </category>
+    </seealso>
+</topic>

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE instance-profile SYSTEM "https://resources.jetbrains.com/writerside/1.0/product-profile.dtd">
+<instance-profile id="weaver" name="Aether Weaver" start-page="home.topic">
+    <toc-element topic="home.topic" toc-title="Get started">
+        <toc-element topic="what-aether-weaver-does.topic"/>
+        <toc-element topic="install.topic"/>
+        <toc-element topic="weave-your-first-class.topic"/>
+    </toc-element>
+    <toc-element topic="weaves.topic">
+        <toc-element toc-title="Basics">
+            <toc-element topic="how-a-weave-becomes-part-of-its-target.topic"/>
+            <toc-element topic="run-code-when-a-method-starts-or-returns.topic"/>
+            <toc-element topic="return-early-or-change-the-result.topic"/>
+            <toc-element topic="select-the-method-to-change.topic"/>
+        </toc-element>
+        <toc-element toc-title="Inside a method">
+            <toc-element topic="inject-at-a-call-a-field-or-a-throw.topic"/>
+            <toc-element topic="read-and-change-local-variables.topic"/>
+            <toc-element topic="replace-a-call-or-a-field-access.topic"/>
+            <toc-element topic="wrap-a-call.topic"/>
+        </toc-element>
+        <toc-element toc-title="Members">
+            <toc-element topic="use-private-members-of-the-target.topic"/>
+            <toc-element topic="add-fields-and-methods.topic"/>
+            <toc-element topic="weave-without-new-members.topic"/>
+            <toc-element topic="add-extension-methods.topic"/>
+        </toc-element>
+        <toc-element toc-title="Several weaves">
+            <toc-element topic="when-several-weaves-meet.topic"/>
+            <toc-element topic="fail-when-a-weave-matches-nothing.topic"/>
+            <toc-element topic="weave-declaration-problems.topic"/>
+        </toc-element>
+    </toc-element>
+    <toc-element topic="drivers.topic">
+        <toc-element topic="choose-when-to-weave.topic"/>
+        <toc-element toc-title="Build time">
+            <toc-element topic="weave-at-build-time-with-maven.topic"/>
+            <toc-element topic="weave-the-classes-of-a-dependency.topic"/>
+            <toc-element topic="check-which-classes-of-a-jar-are-woven.topic"/>
+        </toc-element>
+        <toc-element toc-title="Run time">
+            <toc-element topic="weave-at-load-time-with-the-agent.topic"/>
+            <toc-element topic="attach-the-agent-to-a-running-jvm.topic"/>
+            <toc-element topic="weave-in-a-class-loader-of-your-own.topic"/>
+            <toc-element topic="weave-bytes-from-your-own-code.topic"/>
+            <toc-element topic="configure-a-run.topic"/>
+            <toc-element topic="nothing-was-woven.topic"/>
+        </toc-element>
+    </toc-element>
+    <toc-element topic="test.topic">
+        <toc-element topic="test-a-weave-with-junit.topic"/>
+        <toc-element topic="review-woven-bytecode-with-golden-files.topic"/>
+        <toc-element topic="find-out-why-a-weave-did-not-apply.topic"/>
+        <toc-element topic="read-a-diagnostic.topic"/>
+        <toc-element topic="see-woven-code-in-intellij-idea.topic"/>
+    </toc-element>
+    <toc-element topic="extend.topic">
+        <toc-element topic="what-a-plugin-can-add.topic"/>
+        <toc-element topic="add-an-injection-point.topic"/>
+        <toc-element topic="add-an-injector.topic"/>
+        <toc-element topic="load-plugins-into-a-weaver.topic"/>
+    </toc-element>
+    <toc-element topic="security.topic">
+        <toc-element topic="who-can-change-your-classes.topic"/>
+        <toc-element topic="what-the-weave-policy-refuses.topic"/>
+        <toc-element topic="limits-of-weaving.topic"/>
+    </toc-element>
+    <toc-element topic="reference.topic">
+        <toc-element topic="annotations.topic"/>
+        <toc-element topic="handler-signatures.topic"/>
+        <toc-element topic="injection-points.topic"/>
+        <toc-element topic="selector-syntax.topic"/>
+        <toc-element topic="maven-goals-and-parameters.topic"/>
+        <toc-element topic="configuration-keys.topic"/>
+        <toc-element topic="testkit-assertions.topic"/>
+        <toc-element topic="weave-manifest.topic"/>
+        <toc-element topic="diagnostic-codes.topic"/>
+        <toc-element topic="modules-and-versions.topic"/>
+        <toc-element topic="packages-for-imports.topic"/>
+        <toc-element topic="glossary.topic"/>
+    </toc-element>
+</instance-profile>

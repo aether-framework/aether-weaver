@@ -1,0 +1,4 @@
+field  payments I
+method <init>()V
+method pay(I)Ljava/lang/String;
+method count(I)V

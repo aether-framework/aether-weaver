@@ -1012,6 +1012,7 @@
                     <xs:element ref="card-summary" maxOccurs="unbounded" minOccurs="0"/>
                     <xs:element ref="primary-label" minOccurs="0" maxOccurs="1"/>
                     <xs:element ref="secondary-label" minOccurs="0" maxOccurs="unbounded"/>
+                    <xs:element ref="search-keyword" minOccurs="0" maxOccurs="unbounded"/>
                     <xs:choice maxOccurs="unbounded" minOccurs="1">
                         <xs:element ref="link-summary" maxOccurs="1" minOccurs="0"/>
                         <xs:group ref="HighLevelElements" minOccurs="0" maxOccurs="unbounded"/>
@@ -3869,6 +3870,7 @@
                     <xs:element ref="help-id" maxOccurs="unbounded" minOccurs="0"/>
                     <xs:element ref="primary-label" minOccurs="0" maxOccurs="1"/>
                     <xs:element ref="secondary-label" minOccurs="0" maxOccurs="unbounded"/>
+                    <xs:element ref="search-keyword" minOccurs="0" maxOccurs="unbounded"/>
                 </xs:choice>
             </xs:sequence>
             <xs:attributeGroup ref="commons"/>
@@ -4405,6 +4407,7 @@
                 <xs:element ref="help-id" minOccurs="0" maxOccurs="unbounded"/>
                 <xs:element ref="primary-label" minOccurs="0" maxOccurs="1"/>
                 <xs:element ref="secondary-label" minOccurs="0" maxOccurs="unbounded"/>
+                <xs:element ref="search-keyword" minOccurs="0" maxOccurs="unbounded"/>
                 <xs:element ref="title" minOccurs="0" maxOccurs="unbounded"/>
                 <xs:element ref="video" minOccurs="0" maxOccurs="unbounded"/>
                 <xs:element ref="api-doc" minOccurs="0" maxOccurs="unbounded"/>
@@ -4624,6 +4627,17 @@
                     </xs:documentation>
                 </xs:annotation>
             </xs:attribute>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="search-keyword">
+        <xs:annotation>
+            <xs:documentation xml:lang="en">
+                <p>Add a keyword for search that is not present in the final topic content</p>
+            </xs:documentation>
+        </xs:annotation>
+        <xs:complexType mixed="true">
+            <xs:attributeGroup ref="commons"/>
         </xs:complexType>
     </xs:element>
 

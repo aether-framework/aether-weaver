@@ -1,0 +1,40 @@
+# Acronym, optionally followed by its spelled-out form.
+AW	the prefix of a diagnostic code
+API	application programming interface
+ASCII	American Standard Code for Information Interchange
+BOM	bill of materials
+CI	continuous integration
+CLI	command-line interface
+CPU	central processing unit
+HTTP	Hypertext Transfer Protocol
+I/O	input/output
+ID	identifier
+IDE	integrated development environment
+IDEA	the second word of the product name IntelliJ IDEA
+IO	input and output
+JAR	Java archive
+JDK	Java Development Kit
+JNI	Java Native Interface
+JSON	JavaScript Object Notation
+JVM	Java virtual machine
+OK	the common word
+PR	pull request
+RFC	request for comments
+SHA	Secure Hash Algorithm
+SPI	service provider interface
+UI	user interface
+URI	uniform resource identifier
+URL	uniform resource locator
+UTF	Unicode Transformation Format
+UUID	universally unique identifier
+XML	Extensible Markup Language
+YAML	YAML Ain't Markup Language
+AOT	ahead-of-time
+JFR	JDK Flight Recorder
+ASM	the name of a bytecode library
+JSR	Java Specification Request
+GPG	GNU Privacy Guard
+CDS	class data sharing
+JPMS	Java Platform Module System
+MIT	the name of a software license
+POM	Project Object Model

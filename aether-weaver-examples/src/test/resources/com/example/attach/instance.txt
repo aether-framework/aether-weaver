@@ -1,0 +1,8 @@
+12.50 EUR
+--- waiting for the agent ---
+Aether Weaver: AW2101 com.example.attach.CheckoutLog cannot be applied to com.example.attach.Checkout, which is already loaded: its handlers are merged into the target, which adds methods to it
+    the JVM forbids changing a loaded class's member set, so this is a limit of retransformation rather than of the weave
+    classes that have not been loaded yet are still woven in full, including this weave
+  remedy: weave at build time with the Maven plugin, or start the JVM with -javaagent so that the targets are woven as they load
+Aether Weaver 0.1.3 — 1 weave, 1 target, fingerprint <fingerprint>, enabled, verification=strict, onError=fail, phase=default (agentmain).
+12.50 EUR

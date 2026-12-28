@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The samples of the documentation site. Every code block on a page is a region of a test source
+  here, and the test beside it runs the sample and asserts what the page says it prints. Never
+  published.
+
+  The samples stand in the package com.example and below it, not under de.splatgames.aether.weaver:
+  the standard weave policy refuses to weave classes of Aether Weaver itself (AW3003), so a sample
+  target in that package could never be woven.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>de.splatgames.aether.weaver</groupId>
+        <artifactId>aether-weaver</artifactId>
+        <version>0.2.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>aether-weaver-examples</artifactId>
+    <packaging>jar</packaging>
+
+    <name>aether-weaver-examples</name>
+    <description>The compiled and tested samples of the documentation site. Not published.</description>
+
+    <properties>
+        <maven.deploy.skip>true</maven.deploy.skip>
+        <maven.install.skip>true</maven.install.skip>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>de.splatgames.aether.weaver</groupId>
+            <artifactId>aether-weaver-api</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>de.splatgames.aether.weaver</groupId>
+            <artifactId>aether-weaver-engine</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>de.splatgames.aether.weaver</groupId>
+            <artifactId>aether-weaver-runtime</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>de.splatgames.aether.weaver</groupId>
+            <artifactId>aether-weaver-agent</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!--
+          On the test classpath so that the samples are compiled the way a reader's build compiles
+          them: with the processor discovered from the classpath and proc=full below. A sample that
+          the processor rejects therefore fails this build, as it would fail the reader's.
+        -->
+        <dependency>
+            <groupId>de.splatgames.aether.weaver</groupId>
+            <artifactId>aether-weaver-processor</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>de.splatgames.aether.weaver</groupId>
+            <artifactId>aether-weaver-testkit</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- The build-time samples run the real goal, as the cross-driver test in aether-weaver-tests does. -->
+        <dependency>
+            <groupId>de.splatgames.aether.weaver</groupId>
+            <artifactId>aether-weaver-maven-plugin</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.maven</groupId>
+            <artifactId>maven-plugin-api</artifactId>
+            <version>${maven.api.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.maven</groupId>
+            <artifactId>maven-core</artifactId>
+            <version>${maven.api.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- Runs the JUnit tests that samples show to readers, so that a page can show what JUnit reports. -->
+        <dependency>
+            <groupId>org.junit.platform</groupId>
+            <artifactId>junit-platform-launcher</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.jetbrains</groupId>
+            <artifactId>annotations</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.maven.plugin-tools</groupId>
+            <artifactId>maven-plugin-annotations</artifactId>
+            <version>${maven-plugin-tools.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <proc>full</proc>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

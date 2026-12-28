@@ -1,0 +1,2 @@
+[INFO] BUILD FAILURE
+[ERROR] no artefact to audit at target/checkout-1.0.jar; name one with -Daether.weaver.artifact=<jar or directory>

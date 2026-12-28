@@ -1,0 +1,6 @@
+payment 1 of all checkouts
+paid 500 cents
+payment 2 of all checkouts
+paid 250 cents
+payment 3 of all checkouts
+paid 100 cents

@@ -1,0 +1,8 @@
+adding up 3 prices
+charging Ada 2000
+adding up 1 prices
+charging Bob 700
+adding up 0 prices
+charging Cleo 0
+adding up 0 prices
+0

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="selector-syntax" title="Selector syntax">
+    <show-structure for="chapter" depth="1"/>
+    <link-summary id="summary">Every form a selector can take, for methods, fields, constants, and descriptors, and the code each malformed one gets.</link-summary>
+    <web-summary rel="summary"/>
+
+    <p>A selector is the text in <code>method</code> and <code>@At(target)</code> that names a method, a field, or a constant. It is written in source form, or as a JVM descriptor after <code>desc:</code>. A selector that does not parse is refused with one of four codes.</p>
+
+    <chapter title="Where each form is read" id="where-each-form-is-read">
+        <p>The place of the text decides which grammar applies. The table lists each place:</p>
+        <table>
+            <tr><td>Place</td><td>Grammar</td><td>Bare name means</td></tr>
+            <tr><td><code>method</code> of an injector</td><td>method</td><td>a method of any signature</td></tr>
+            <tr><td><code>target</code> of <code>INVOKE</code>, <code>INVOKE_AFTER</code></td><td>method</td><td>a call of any signature</td></tr>
+            <tr><td><code>target</code> of <code>FIELD</code></td><td>field</td><td>a field of any type</td></tr>
+            <tr><td><code>target</code> of <code>CONSTANT</code></td><td>constant, then text</td><td>a constant printed as that text</td></tr>
+            <tr><td><code>target</code> of <code>NEW</code>, <code>THROW</code>, a plugin point</td><td>none, plain text</td><td>what the point decides</td></tr>
+        </table>
+        <p>In a target of <code>INVOKE</code> or <code>FIELD</code>, name the member by its name, with or without its owner. A call is <code>price</code>, <code>PriceList.price</code>, or <code>#price</code>, and a field is <code>discount</code> or <code>Checkout.discount</code>.</p>
+        <p>Constant forms are tried first everywhere a method or field is expected, so <code>null</code> and <code>int:42</code> never name a member. Put <code>src:</code> in front to turn that off: <code>src:null</code> names a method called <code>null</code>.</p>
+    </chapter>
+
+    <chapter title="Method selectors" id="method-selectors">
+        <p>A method selector has an optional owner, a name, an optional parameter list, and an optional return type. Each line shows one form:</p>
+        <table>
+            <tr><td>Selector</td><td>Matches</td></tr>
+            <tr><td><code>total</code></td><td>every method named <code>total</code>; two overloads give <a href="diagnostic-codes.topic" anchor="aw1021">AW1021</a></td></tr>
+            <tr><td><code>total()</code></td><td>only the overload without parameters</td></tr>
+            <tr><td><code>total(Cart)</code></td><td>one parameter of a type named <code>Cart</code> in any package</td></tr>
+            <tr><td><code>total(com.example.shop.Cart)</code></td><td>the same, with the type spelled out</td></tr>
+            <tr><td><code>total(Cart):int</code></td><td>also checks the return type</td></tr>
+            <tr><td><code>Checkout.total(Cart)</code></td><td>also checks that the owner is a class named <code>Checkout</code></td></tr>
+            <tr><td><code>#total</code></td><td>a name without an owner; mostly useful as an <code>INVOKE</code> target</td></tr>
+            <tr><td><code>src:total(Cart)</code></td><td>the same as <code>total(Cart)</code>, with constant forms turned off</td></tr>
+            <tr><td><code>addAll(java.util.List&lt;String&gt;)</code></td><td>type arguments are dropped: <code>addAll(java.util.List)</code></td></tr>
+            <tr><td><code>fill(String[], int)</code></td><td>arrays with <code>[]</code>; a space after the comma is allowed</td></tr>
+        </table>
+        <p>A short type name matches at a dot: <code>Cart</code> matches <code>com.example.shop.Cart</code> and <code>com.example.gift.Cart</code>, not <code>MiniCart</code>. Spell the full name, or use <code>desc:</code>, where two packages hold a class of that name.</p>
+    </chapter>
+
+    <chapter title="Field selectors" id="field-selectors">
+        <p>A field selector names a field for <code>Point.FIELD</code>, by its name and an optional owner:</p>
+        <table>
+            <tr><td>Selector</td><td>Matches</td></tr>
+            <tr><td><code>discount</code></td><td>the field <code>discount</code> of any type and owner</td></tr>
+            <tr><td><code>Checkout.discount</code></td><td>the same, on a class named <code>Checkout</code></td></tr>
+            <tr><td><code>#discount</code></td><td>a name without an owner, like <code>discount</code></td></tr>
+        </table>
+        <p>The kind of access, read or write, is chosen with <code>access</code> of <code>@At</code>, not in the selector.</p>
+    </chapter>
+
+    <chapter title="Constant selectors" id="constant-selectors">
+        <p>A constant selector names a value that the code loads, for <code>Point.CONSTANT</code>. Each type has a prefix:</p>
+        <table>
+            <tr><td>Selector</td><td>Matches a load of</td></tr>
+            <tr><td><code>int:42</code></td><td>the <code>int</code> 42, also when the compiler wrote <code>bipush</code></td></tr>
+            <tr><td><code>long:42</code></td><td>the <code>long</code> 42</td></tr>
+            <tr><td><code>float:1.5</code></td><td>the <code>float</code> 1.5</td></tr>
+            <tr><td><code>double:1.5</code></td><td>the <code>double</code> 1.5</td></tr>
+            <tr><td><code>string:total</code></td><td>the string <code>total</code></td></tr>
+        </table>
+        <p>A target of <code>CONSTANT</code> that is no constant selector is compared as text with the printed value of each constant. The part up to the first colon is removed first. That is how <code>string:total</code> matches the string <code>total</code>.</p>
+    </chapter>
+
+    <chapter title="Descriptor selectors" id="descriptor-selectors">
+        <p>In <code>method</code>, a selector can also be written as a JVM descriptor. After <code>desc:</code> comes the owner as an internal name, then the name and the descriptor. A descriptor selector matches exactly, with no suffix rule:</p>
+        <table>
+            <tr><td>Selector</td><td>Matches</td></tr>
+            <tr><td><code>desc:com/example/shop/Checkout.total(Lcom/example/shop/Cart;)I</code></td><td>one method of one class</td></tr>
+            <tr><td><code>desc:total(Lcom/example/shop/Cart;)I</code></td><td>that signature on any owner</td></tr>
+        </table>
+    </chapter>
+
+    <chapter title="Refused selectors" id="refused-selectors">
+        <p>The annotation processor and the engine report the same code for each malformed text. An empty text is <a href="diagnostic-codes.topic" anchor="aw1015">AW1015</a> as well:</p>
+        <table>
+            <tr><td>Text</td><td>Code</td><td>Why</td></tr>
+            <tr><td><code>get*</code></td><td><a href="diagnostic-codes.topic" anchor="aw1015">AW1015</a></td><td>the asterisk is no prefix</td></tr>
+            <tr><td><code>close( )</code></td><td><a href="diagnostic-codes.topic" anchor="aw1015">AW1015</a></td><td>a blank parameter</td></tr>
+            <tr><td><code>com/example/shop/Checkout.total()</code></td><td><a href="diagnostic-codes.topic" anchor="aw1015">AW1015</a></td><td>slashes belong to <code>desc:</code></td></tr>
+            <tr><td><code>total(int) : int</code></td><td><a href="diagnostic-codes.topic" anchor="aw1015">AW1015</a></td><td>spaces around the colon</td></tr>
+            <tr><td><code>int: 42</code></td><td><a href="diagnostic-codes.topic" anchor="aw1015">AW1015</a></td><td>a space after the prefix</td></tr>
+            <tr><td><code>total(Lcom/example/shop/Cart;)I</code></td><td><a href="diagnostic-codes.topic" anchor="aw1017">AW1017</a></td><td>a descriptor without <code>desc:</code>; the message suggests the fix</td></tr>
+            <tr><td><code>desc:total(Lcom/example/shop/Cart;</code></td><td><a href="diagnostic-codes.topic" anchor="aw1018">AW1018</a></td><td>the descriptor is cut off</td></tr>
+            <tr><td><code>desc:discount</code></td><td><a href="diagnostic-codes.topic" anchor="aw1018">AW1018</a></td><td>a field needs <code>:</code> and a type</td></tr>
+            <tr><td><code>desc:*(I)V</code></td><td><a href="diagnostic-codes.topic" anchor="aw1018">AW1018</a></td><td>no asterisk after <code>desc:</code></td></tr>
+            <tr><td><code>desc:total(Lcom/example/shop/Cart;)</code></td><td><a href="diagnostic-codes.topic" anchor="aw1019">AW1019</a></td><td>no return type</td></tr>
+        </table>
+        <p>A <code>method</code> selector with type arguments, such as <code>addAll(java.util.List&lt;String&gt;)</code>, gets the note <a href="diagnostic-codes.topic" anchor="aw1016">AW1016</a>. Nothing needs to change for it.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="reference">
+            <a href="injection-points.topic"/>
+            <a href="annotations.topic"/>
+        </category>
+    </seealso>
+</topic>

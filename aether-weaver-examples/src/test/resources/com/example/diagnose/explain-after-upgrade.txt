@@ -1,0 +1,32 @@
+[WARNING] Aether Weaver: 1 planned target were not found in main classes (0 of 1 woven)
+[INFO] Aether Weaver %version% — plan 8fd7c203880d5c9f
+[INFO]
+[INFO] Weaves (1):
+[INFO]
+[INFO]   com.example.diagnose.PriceLookupLog  [INSTANCE, priority 0, origin: the module's own classes (com.example.diagnose.PriceLookupLog)]
+[INFO]     → com.example.diagnose.Checkout
+[INFO]         INJECT   start(Cart)                       → total(Cart) @HEAD                     1 site  @1
+[INFO]         INJECT   lookup(Cart)                      → total(Cart) @INVOKE(#priceOf)         no site
+[INFO]
+[INFO] Execution order at com.example.diagnose.Checkout.total(Cart) @INVOKE(#priceOf):
+[INFO]   1. com.example.diagnose.PriceLookupLog#lookup (priority 0)
+[INFO]
+[INFO] Execution order at com.example.diagnose.Checkout.total(Cart) @HEAD:
+[INFO]   1. com.example.diagnose.PriceLookupLog#start (priority 0)
+[INFO]
+[INFO] Targets: 1   Injections: 2   Merges: 0   Warnings: 0   Errors: 2
+[INFO] plugins:
+[INFO]   Aether Weaver (%version%)
+[ERROR] AW1043 no invocation matched INVOKE target=#priceOf in total(Cart)
+    found 5 invocations in total(Cart):
+      com.example.diagnose.Cart.items()Ljava/util/List;
+      java.util.List.iterator()Ljava/util/Iterator;
+      java.util.Iterator.hasNext()Z
+      java.util.Iterator.next()Ljava/lang/Object;
+      com.example.diagnose.PriceList.lookUp(Ljava/lang/String;)I
+  remedy: check the target against the listing above; a name-only selector such as '#send' matches any owner, and a slice narrows where the search runs
+[ERROR] AW1043 com.example.diagnose.PriceLookupLog.lookup(Lcom/example/diagnose/Cart;)V matched 0 positions in total(Cart), and requires at least 1
+    injection: com.example.diagnose.PriceLookupLog.lookup(Lcom/example/diagnose/Cart;)V#inject
+    point: INVOKE target=#priceOf
+  remedy: the point's own diagnostic above lists what was found instead. If the target legitimately varies — two library versions, say — declare @Group(name = "…", min = 1) across the alternatives instead of requiring each one
+BUILD FAILURE: Aether Weaver: 2 errors while weaving main classes

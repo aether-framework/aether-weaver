@@ -1,0 +1,6 @@
+weaver:      0.1.3
+fingerprint: e58390cad553ebbe7cdcd7569d8dbf21062780e157b6891b96a7f925ae3d84d1
+detail:      SUMMARY
+flags:       0
+weaves:      com.example.trust.ReceiptAudit
+entries:     0

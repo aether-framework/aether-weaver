@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "generator": "aether-weaver-processor/0.1.0",
+  "weaves": [
+    {
+      "class": "com.example.manifest.CheckoutAudit",
+      "kind": "INSTANCE",
+      "priority": 10,
+      "require": "REQUIRED",
+      "phase": "DEFAULT",
+      "tags": ["audit"],
+      "targets": ["com.example.manifest.Checkout"],
+      "members": [
+        {
+          "disposition": "MERGE",
+          "kind": "FIELD",
+          "name": "totals",
+          "descriptor": "I",
+          "targetName": "totals",
+          "unique": true
+        }
+      ],
+      "injectors": [
+        {
+          "kind": "INJECT",
+          "id": "unnamed",
+          "handler": "countTotal()V",
+          "method": "total(String)",
+          "points": [
+            {
+              "point": "HEAD",
+              "target": "",
+              "ordinal": -1,
+              "shift": "NONE",
+              "by": 0,
+              "access": "ANY",
+              "slice": ""
+            }
+          ],
+          "require": 0,
+          "allow": 0,
+          "group": ""
+        },
+        {
+          "kind": "INJECT",
+          "id": "unnamed",
+          "handler": "afterTotal()V",
+          "method": "total(String)",
+          "points": [
+            {
+              "point": "RETURN",
+              "target": "",
+              "ordinal": -1,
+              "shift": "NONE",
+              "by": 0,
+              "access": "ANY",
+              "slice": ""
+            }
+          ],
+          "require": 1,
+          "allow": 0,
+          "group": ""
+        }
+      ]
+    }
+  ],
+  "extensions": []
+}

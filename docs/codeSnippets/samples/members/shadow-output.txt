@@ -1,0 +1,2 @@
+list price 20.00 EUR, discount 10 %
+18.00 EUR

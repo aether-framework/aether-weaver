@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="return-early-or-change-the-result" title="Return early or change the result">
+    <link-summary id="summary">End a target method from a handler with Callback.cancel, or return a value of your own with ReturnableCallback.cancel(value).</link-summary>
+    <web-summary rel="summary"/>
+    <p>Give the handler a <tooltip term="callback">callback</tooltip> and call <code>cancel</code>: the target method returns at
+        that place. For a method with a result, <code>cancel(value)</code> says what it returns. <code>Checkout</code> is the
+        class of the shop library:</p>
+    <code-block lang="java" src="regions/return-early-or-change-the-result-checkout.java"/>
+    <p><code>pay</code> returns nothing, and <code>total</code> returns an <code>int</code>. The weave refuses to charge an empty
+        cart. <code>pay</code> is <code>void</code>, so its handler takes a plain
+        <code>Callback</code>:</p>
+    <code-block lang="java" src="regions/return-early-or-change-the-result-weave.java"/>
+    <p>For <code>total</code>, the handlers take a <code>ReturnableCallback&lt;Integer&gt;</code>: the boxed type of what
+        <code>total</code> returns. At <code>HEAD</code>, an empty cart costs 0. At <code>RETURN</code>, a cart of three or more prices
+        gets 10 percent off:</p>
+    <code-block lang="java" src="regions/return-early-or-change-the-result-weave-value.java"/>
+
+    <chapter title="Check the result" id="check-the-result">
+        <p>This program charges three carts and asks for the total of an empty one:</p>
+        <code-block lang="java" src="regions/return-early-or-change-the-result-main.java"/>
+        <p>Woven, Cleo's cart is refused before <code>pay</code> runs, and the last total skips the body of <code>total</code>:</p>
+        <compare type="top-bottom" first-title="Unwoven" second-title="Woven">
+            <code-block lang="plain text" src="samples/callback/unwoven.txt"/>
+            <code-block lang="plain text" src="samples/callback/woven.txt"/>
+        </compare>
+        <p>Three things to notice:</p>
+        <list>
+            <li><p>Canceled at <code>HEAD</code>, the target runs none of its own code: Cleo's line and the line
+                <code>adding up 0 prices</code> are gone.</p></li>
+            <li><p>At <code>RETURN</code>, <code>callback.value()</code> holds the value that <code>total</code> was about to return. Ada pays 1800
+                instead of 2000.</p></li>
+            <li><p><code>cancel</code> sets a mark and returns. The rest of the handler still runs, and the target returns when the
+                handler is done: <code>refuseEmpty</code> prints its line after it cancels.</p></li>
+        </list>
+    </chapter>
+
+    <chapter title="Which callback fits which method" id="which-callback-fits">
+        <p>The callback must match what the target returns, and <code>value()</code> must have something to read:</p>
+        <table>
+            <tr><td>Target method</td><td>Handler takes</td><td>Read <code>value()</code></td></tr>
+            <tr><td>returns <code>void</code></td><td><code>Callback</code></td><td>not available</td></tr>
+            <tr><td>returns <code>int</code></td><td><code>ReturnableCallback&lt;Integer&gt;</code></td><td>at <code>RETURN</code> and <code>TAIL</code></td></tr>
+        </table>
+        <p>The callback stands after the arguments of the target that the handler takes. Each of these four handlers breaks one of
+            the rules. One is refused while <code>javac</code> runs, the other three when the class is woven:</p>
+        <code-block lang="plain text" src="samples/callback/refused.txt"/>
+        <p><code>(compile)</code> means that the annotation processor fails the compilation. <code>(weave)</code> means that the
+            <tooltip term="engine">engine</tooltip> refuses the weave when it weaves <code>Checkout</code>, for example in the goal
+            <code>weave</code> of the build. A Maven build fails in both cases.</p>
+    </chapter>
+
+    <chapter title="What cancelling does not undo" id="what-cancelling-does-not-undo">
+        <p>Code of the target that ran before the handler is not undone: Ada's line <code>adding up 3 prices</code> is printed although
+            the <code>RETURN</code> handler replaces the result. Cancel at <code>HEAD</code> when the target must not run at all.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="tasks">
+            <a href="replace-a-call-or-a-field-access.topic"/>
+            <a href="wrap-a-call.topic"/>
+        </category>
+    </seealso>
+</topic>

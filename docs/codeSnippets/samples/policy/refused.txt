@@ -1,0 +1,2 @@
+AW3001 java.* cannot be woven under any configuration. Its classes are loaded before any transformer can be installed, so an apparent success would be an accident of load ordering rather than a working weave
+    1 modification were planned for it

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="test-a-weave-with-junit" title="Test a weave with JUnit">
+    <link-summary id="summary">Weave a class in a JUnit test, check the woven bytes, and call the woven method, with no build step and no agent.</link-summary>
+    <web-summary rel="summary"/>
+
+    <p>A JUnit test can weave <code>Checkout</code> in memory, check the woven bytes, and call the woven method. It needs no
+        Maven plugin and no agent, only <code>%testkit%</code> on the test class path.</p>
+
+    <p><code>Checkout</code> is the class of the shop library, and the weave records every total in an audit trail:</p>
+    <code-block lang="java" src="regions/test-a-weave-weave.java"/>
+
+    <p>This test weaves <code>Checkout</code>, checks the result, and runs <code>total(Cart)</code> on the woven class. It
+        lives in <path>src/test/java</path>, in the package of the weave:</p>
+    <code-block lang="java" src="regions/test-a-weave-test.java"/>
+    <p>What to notice:</p>
+    <list>
+        <li><code>@Weaves</code> names the weaves that the test plans. It stands on the test method, its class, or an
+            enclosing class.</li>
+        <li><code>weave(Checkout.class)</code> reads the class file of <code>Checkout</code> and weaves a copy. The
+            <code>Checkout</code> that the test itself loads stays unwoven.</li>
+        <li><code>loadsAndRuns</code> defines the woven bytes in a class loader of their own, so the test calls
+            <code>total</code> by reflection. <code>Cart</code> comes from the test class path and is shared.</li>
+    </list>
+    <p>The imports stand in <a href="packages-for-imports.topic">Packages for imports</a>.</p>
+
+    <chapter title="Add the testkit" id="add-the-testkit">
+        <p>Add the testkit in the test scope. It compiles against the JUnit Jupiter API but does not bring it, so your
+            build must have JUnit already:</p>
+        <tabs group="build-tool">
+            <tab title="Maven" group-key="maven">
+                <code-block lang="xml" ignore-vars="false"><![CDATA[<dependency>
+    <groupId>%group%</groupId>
+    <artifactId>%testkit%</artifactId>
+    <version>%version%</version>
+    <scope>test</scope>
+</dependency>]]></code-block>
+            </tab>
+            <tab title="Gradle" group-key="gradle">
+                <code-block lang="kotlin" ignore-vars="false">testImplementation("%group%:%testkit%:%version%")</code-block>
+            </tab>
+        </tabs>
+        <p>The sample also uses AssertJ for <code>assertThat</code>; the testkit does not need it.</p>
+    </chapter>
+
+    <chapter title="Choose what the test checks" id="choose-what-the-test-checks">
+        <p>Each call checks one property of the woven class and fails with a message that names the class. These are the
+            ones the sample uses:</p>
+        <table>
+            <tr><td>Call</td><td>Fails when</td></tr>
+            <tr><td><code>wasWoven()</code></td><td>the class came back unchanged</td></tr>
+            <tr><td><code>reportsNothing(Severity.WARNING)</code></td><td>the engine reported a warning or an error</td></tr>
+            <tr><td><code>satisfiesEveryInvariant()</code></td><td>the bytes do not verify, the JVM refuses them, two runs
+                differ, or the class version or debug information changed</td></tr>
+            <tr><td><code>preservesUntargetedMethods("total")</code></td><td>a method other than <code>total</code> changed</td></tr>
+            <tr><td><code>loadsAndRuns(...)</code></td><td>the class does not load, or the code you pass throws</td></tr>
+        </table>
+        <p><a href="testkit-assertions.topic">Testkit assertions</a> lists the others, such as <code>reports(code)</code>
+            and <code>hasMethod</code>.</p>
+        <p>Outside a JUnit extension, <code>Weaving.of(CheckoutAudit.class)</code> returns the same kind of object. Use it in
+            a helper method or in a test framework other than JUnit.</p>
+    </chapter>
+
+    <chapter title="Read a failure" id="read-a-failure">
+        <p>A weave that does not reach the class fails at <code>wasWoven()</code>. This test wove <code>Cart</code>, which
+            no weave names:</p>
+        <code-block lang="plain text" src="samples/testing/was-not-woven.txt"/>
+        <p>The check comes first on purpose: every later assertion would describe the original class.</p>
+        <p>A <code>Weaving</code> parameter without any <code>@Weaves</code> fails before the test runs, because JUnit
+            cannot resolve the parameter:</p>
+        <code-block lang="plain text" src="samples/testing/no-weaves.txt"/>
+        <p>A weave with a mistake fails at <code>reportsNothing</code>, and the message lists every diagnostic.
+            <a href="read-a-diagnostic.topic">Read a diagnostic</a> shows such a message line by line.</p>
+    </chapter>
+
+    <chapter title="Check that the test protects the weave" id="check-that-the-test-protects-the-weave">
+        <p>Run the test with <code>mvn test</code> and see it pass. Then change the selector in the weave to
+            <code>total()</code> and run it again. The build stops at compilation with
+            <a href="diagnostic-codes.topic" anchor="aw1020">AW1020</a>, because the annotation processor checks the
+            selector before any test runs.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="tasks">
+            <a href="review-woven-bytecode-with-golden-files.topic"/>
+            <a href="find-out-why-a-weave-did-not-apply.topic"/>
+        </category>
+    </seealso>
+</topic>

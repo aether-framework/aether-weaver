@@ -1,0 +1,19 @@
+package com.example.members;
+
+import de.splatgames.aether.weaver.api.At;
+import de.splatgames.aether.weaver.api.Inject;
+import de.splatgames.aether.weaver.api.Point;
+import de.splatgames.aether.weaver.api.Shadow;
+import de.splatgames.aether.weaver.api.Weave;
+
+@Weave(Checkout.class)
+public final class LoyaltyReport {
+
+    @Shadow
+    private int points;
+
+    @Inject(method = "total(long)", at = @At(Point.HEAD))
+    void printPoints(long cents) {
+        System.out.println(points + " loyalty points");
+    }
+}

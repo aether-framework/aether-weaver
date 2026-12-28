@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="fail-when-a-weave-matches-nothing" title="Fail when a weave matches nothing">
+    <link-summary id="summary">Make the build fail when a weave matches fewer or more places than expected, with require, allow, and Group.</link-summary>
+    <web-summary rel="summary"/>
+
+    <p>Set <code>require</code> and <code>allow</code> on the declaration to the number of places it must match. A new
+        version of the library that has fewer places fails with <code>AW1043</code>, and one with more fails with
+        <code>AW1044</code>. <code>Checkout</code>, a class of the library, asks for two prices:</p>
+    <code-block lang="java" src="regions/fail-when-nothing-matches-checkout.java"/>
+
+    <p>The weave runs its handler before each price lookup and insists on exactly two:</p>
+    <code-block lang="java" src="regions/fail-when-nothing-matches-weave.java"/>
+    <p><code>require</code> is the fewest places that count as success, and <code>allow</code> the most.
+        <code>@Redirect</code> and <code>@Wrap</code> have the same two elements. Without <code>require</code>, a
+        declaration must match at least once. An <code>allow</code> of 0, the default, sets no upper limit.</p>
+
+    <chapter title="Check that both places match" id="check">
+        <p>The woven <code>total("tea", "cake")</code> prints the line of the handler twice, then the total:</p>
+        <code-block lang="plain text" src="samples/require/output.txt"/>
+    </chapter>
+
+    <chapter title="See the build fail when the library changes" id="when-it-changes">
+        <p>Suppose the library makes only two lookups but the weave requires three. <code>javac</code> with the
+            annotation processor counts the places and stops with
+            <a href="diagnostic-codes.topic" anchor="aw1043">AW1043</a>:</p>
+        <code-block lang="plain text" src="samples/require/too-few.txt"/>
+        <p>With <code>allow = 1</code> and two lookups, the compilation stops with
+            <a href="diagnostic-codes.topic" anchor="aw1044">AW1044</a>. Without the limit, the handler would run twice
+            per call, and nothing would say so:</p>
+        <code-block lang="plain text" src="samples/require/too-many.txt"/>
+        <p>The processor counts while <code>javac</code> runs, when it can read the class file of the target. When
+            it cannot, the same codes come from the goal <code>weave</code> or from the driver that weaves the class.
+            <a href="weave-declaration-problems.topic" anchor="aw1043">The goal's message for a call that is not
+            there</a> lists the calls that the method makes instead.</p>
+    </chapter>
+
+    <chapter title="Know what require = 0 does not do" id="require-zero">
+        <p><code>require = 0</code> lets a declaration at <code>RETURN</code> or <code>TAIL</code> find no place. A
+            handler at <code>RETURN</code> of a method that only throws then changes nothing, and nothing is
+            reported.</p>
+        <p>The points that search the body for an instruction report <code>AW1043</code> on their own when they find
+            nothing, whatever <code>require</code> says. These are <code>INVOKE</code>, <code>INVOKE_AFTER</code>,
+            <code>FIELD</code>, <code>NEW</code>, <code>CONSTANT</code>, and <code>THROW</code>. A declaration with
+            <code>target = "PriceList.lookup"</code> and <code>require = 0</code> fails the compilation with the
+            processor, and the testkit reports the same error when it weaves. A weave cannot be written to apply only
+            where a call happens to exist.</p>
+    </chapter>
+
+    <chapter title="Count several declarations together" id="group">
+        <p>A <code>@Group</code> on the weave class sets one limit for several declarations. Each declaration joins it
+            with <code>group = "..."</code>, and its own <code>require</code> and <code>allow</code> are not checked.
+            The sample writes <code>require = 0</code> on each, so that no declaration seems to need a place of its
+            own. Its weave puts a handler before each of the two lookups, but allows one place in total:</p>
+        <code-block lang="java" src="samples/require/Group.java.sample" collapsible="true"
+                    collapsed-title="PriceLookups.java with a group of two declarations"/>
+        <p>The processor does not count groups, so the compilation succeeds. The engine counts when it weaves the class.
+            A total outside <code>min</code> and <code>max</code> is <code>AW1043</code>, and the class is not
+            woven:</p>
+        <code-block lang="plain text" src="samples/require/group.txt"/>
+        <p>The message lists every declaration of the group with its own count, so you can see which one changed. A
+            <code>min</code> of 1 is the default; a <code>max</code> of 0 sets no upper limit. A declaration of a
+            group at <code>INVOKE</code> or another searching point still reports <code>AW1043</code> when it finds
+            nothing, as it does with <code>require = 0</code>.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="tasks">
+            <a href="select-the-method-to-change.topic"/>
+            <a href="find-out-why-a-weave-did-not-apply.topic"/>
+        </category>
+    </seealso>
+</topic>

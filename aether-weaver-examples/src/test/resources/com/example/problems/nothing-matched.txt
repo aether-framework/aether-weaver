@@ -1,0 +1,10 @@
+[warn] Aether Weaver: 1 planned target were not found in main classes (0 of 1 woven)
+[error] AW1043 no invocation matched INVOKE target=PriceList.lookup in total(String)
+    found 1 invocation in total(String):
+      com.example.problems.PriceList.price(Ljava/lang/String;)J
+    note: invokedynamic instructions were skipped — lambdas, method references and string concatenation are not INVOKE sites
+  remedy: check the target against the listing above; a name-only selector such as '#send' matches any owner, and a slice narrows where the search runs
+[error] AW1043 com.example.problems.CheckoutLog.beforeLookup(Ljava/lang/String;)V matched 0 positions in total(String), and requires at least 1
+    injection: com.example.problems.CheckoutLog.beforeLookup(Ljava/lang/String;)V#inject
+    point: INVOKE target=PriceList.lookup
+  remedy: the point's own diagnostic above lists what was found instead. If the target legitimately varies — two library versions, say — declare @Group(name = "…", min = 1) across the alternatives instead of requiring each one

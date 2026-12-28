@@ -1,0 +1,28 @@
+Aether Weaver %version% — plan 8fd7c203880d5c9f
+Configuration: enabled, verification=strict, onError=fail, phase=default, explain
+  enabled            ← default
+  verification       ← default
+  onError            ← default
+  phase              ← default
+  tags               ← default
+  dump               ← default
+  explain            ← agent arguments
+  policy.allowSigned ← default
+
+Weaves (1):
+
+  com.example.diagnose.PriceLookupLog  [INSTANCE, priority 0, origin: weave manifest (weaves.json)]
+    → com.example.diagnose.Checkout
+        INJECT   start(Cart)                       → total(Cart) @HEAD                     not woven yet
+        INJECT   lookup(Cart)                      → total(Cart) @INVOKE(#priceOf)         not woven yet
+
+Execution order at com.example.diagnose.Checkout.total(Cart) @INVOKE(#priceOf):
+  1. com.example.diagnose.PriceLookupLog#lookup (priority 0)
+
+Execution order at com.example.diagnose.Checkout.total(Cart) @HEAD:
+  1. com.example.diagnose.PriceLookupLog#start (priority 0)
+
+Targets: 1   Injections: 2   Merges: 0   Warnings: 0   Errors: 0
+plugins:
+  Aether Weaver (%version%)
+Aether Weaver %version% — 1 weave, 1 target, fingerprint 8fd7c203880d5c9fe459019ae874ae524e307997836939d9105e217a24d1d986, enabled, verification=strict, onError=fail, phase=default, explain (premain).

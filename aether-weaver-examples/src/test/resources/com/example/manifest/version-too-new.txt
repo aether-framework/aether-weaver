@@ -1,0 +1,3 @@
+AW2301 the manifest in b.jar is version 2, and this build reads version 1
+    an unknown schema version may give a familiar field a new meaning, so reading it would be guessing
+  remedy: upgrade aether-weaver, or rebuild b.jar against this version

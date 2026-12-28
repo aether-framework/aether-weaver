@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="what-the-weave-policy-refuses" title="What the weave policy refuses">
+    <link-summary id="summary">The classes the engine never weaves, the diagnostic code for each refusal, and the few that a setting or your own code can reopen.</link-summary>
+    <web-summary rel="summary"/>
+
+    <p>Before the engine changes a byte of a target, the <tooltip term="weave policy">weave policy</tooltip> can refuse the whole
+        class. A refused class stays as it was, and the refusal is an error with its own code. The rules apply in this order:</p>
+    <table>
+        <tr><td>Refused target</td><td>Code</td><td>Can it be allowed?</td></tr>
+        <tr><td>a class that is itself a weave</td><td><a href="diagnostic-codes.topic" anchor="aw1087">AW1087</a></td><td>no</td></tr>
+        <tr><td>a class of Aether Weaver, <code>de.splatgames.aether.weaver.*</code></td><td><a href="diagnostic-codes.topic" anchor="aw3003">AW3003</a></td><td>no</td></tr>
+        <tr><td>a class of <code>java.*</code></td><td><a href="diagnostic-codes.topic" anchor="aw3001">AW3001</a></td><td>no</td></tr>
+        <tr><td>a class file older than major version 50, Java 6</td><td><a href="diagnostic-codes.topic" anchor="aw2003">AW2003</a></td><td>no; recompile it</td></tr>
+        <tr><td>a class from a signed jar</td><td><a href="diagnostic-codes.topic" anchor="aw3002">AW3002</a></td><td>yes, with <code>allowSigned</code>; depends on the driver</td></tr>
+        <tr><td>a class of <code>javax.*</code>, <code>jdk.*</code>, <code>sun.*</code>, or <code>com.sun.*</code></td><td><code>AW3001</code></td><td>only in a <code>Weaver</code> that you build in code</td></tr>
+    </table>
+    <p>Every other class is allowed, including classes of your dependencies.</p>
+
+    <chapter title="A refusal from a run" id="a-refusal-from-a-run">
+        <p>The shop wants to log every addition of two amounts, so this weave targets <code>BigDecimal</code> itself:</p>
+        <code-block lang="java" src="samples/policy/AmountLog.java.sample"/>
+        <p>The annotation processor accepts it, because the processor does not apply the policy. A test with the testkit then weaves
+            <code>BigDecimal</code> and gets the class back unwoven, with this diagnostic:</p>
+        <code-block lang="plain text" src="samples/policy/refused.txt"/>
+        <p>The policy is asked only about classes that a weave names as a target, so this report never appears for an unrelated
+            class of <code>java.*</code>. To log the additions of the shop, weave the call in your own class instead:
+            <a href="inject-at-a-call-a-field-or-a-throw.topic">an injection at a call</a> changes <code>Checkout</code>, not
+            <code>BigDecimal</code>.</p>
+    </chapter>
+
+    <chapter title="Why these classes are refused" id="why-these-classes-are-refused">
+        <p>Each rule protects a guarantee that a woven class could break:</p>
+        <deflist type="medium">
+            <def title="A weave as target" id="weave-as-target">
+                <p>A weave is copied into its own targets and never loads as itself, so a change to it would change nothing that
+                    runs. The annotation processor reports this case already while <code>javac</code> runs. To change what another
+                    weave does, target the same class and order the two with <code>priority</code>.</p>
+            </def>
+            <def title="Aether Weaver itself" id="aether-weaver-itself">
+                <p>A weave that could change the policy, the verifier, or the record of woven classes would leave no guarantee
+                    standing. No setting reopens these classes.</p>
+            </def>
+            <def id="java-packages">
+                <title><code>java.*</code></title>
+                <p>Its classes load before any agent can watch, so a weave that seemed to work would work only by the accident of the
+                    loading order.</p>
+            </def>
+            <def title="Old class files" id="old-class-files">
+                <p>Class files before major version 50 have no stack map frames of their own, and the engine relies on them.</p>
+            </def>
+            <def title="Signed jars" id="signed">
+                <p>The woven bytes are not the bytes that the signer signed, while tools still show the jar as signed.</p>
+            </def>
+        </deflist>
+    </chapter>
+
+    <chapter title="Signed jars depend on the driver" id="signed-jars-depend-on-the-driver">
+        <p>Whether a class comes from a signed jar is known to the driver that reads the jar. These drivers refuse such a class:</p>
+        <table>
+            <tr><td>Driver</td><td>Refuses with <code>AW3002</code></td><td>Allow it with</td></tr>
+            <tr><td>Goal <code>weave</code></td><td>a signed dependency jar as a whole, with <code>weaveDependencies</code> on</td><td><code>allowSigned</code>, property <code>aether.weaver.allowSigned</code></td></tr>
+            <tr><td>Weaving class loader</td><td>every class it defines from a signed jar</td><td><code>aether.weaver.policy.allowSigned=true</code></td></tr>
+        </table>
+        <p>The goal refuses a signed jar even when no weave targets one of its classes, and with the default
+            <code>failOnError</code> that error fails the build. With <code>allowSigned</code>, the goal weaves the jar and warns with
+            <a href="diagnostic-codes.topic" anchor="aw3020">AW3020</a> for each signed jar. That warning is the only override warning
+            that any driver reports. The weaving class loader accepts the override without a diagnostic.</p>
+        <p>The Java agent does not refuse classes from signed jars, as the
+            <a href="https://github.com/aether-framework/aether-weaver/blob/develop/SECURITY.md">security policy of the repository</a>
+            states. Weave at build time wherever a signature has to keep describing what runs.</p>
+    </chapter>
+
+    <chapter title="Reopen one JDK package" id="reopen-one-jdk-package">
+        <p>The packages of <code>javax</code>, <code>jdk</code>, <code>sun</code>, and <code>com.sun</code> can be reopened only by a
+            policy that you build in code. Give it to a <code>Weaver</code> of your own:</p>
+        <code-block lang="java" src="regions/what-the-policy-refuses-reopen.java"/>
+        <p>The test of this policy decides these targets:</p>
+        <code-block lang="plain text" src="samples/policy/reopened.txt"/>
+        <p>The policy keeps the other rules:</p>
+        <list>
+            <li>A reopened package is matched exactly. <code>javax.swing</code> does not reopen <code>javax.swing.text</code>.</li>
+            <li>A wildcard such as <code>javax.*</code>, and any package of <code>java</code>, throw
+                <code>IllegalArgumentException</code> when you build the policy.</li>
+            <li>The rules for weaves, Aether Weaver, old class files, and signed jars apply unchanged.</li>
+        </list>
+        <p>The drivers use the standard policy, and the configuration key <code>aether.weaver.policy.allowPackage</code> has no
+            effect in them, as the security policy of the repository states. Building your own <code>Weaver</code> is the subject of
+            <a href="weave-bytes-from-your-own-code.topic">weaving bytes from your own code</a>.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="concepts">
+            <a href="who-can-change-your-classes.topic"/>
+            <a href="limits-of-weaving.topic"/>
+        </category>
+        <category ref="api">
+            <a href="%api%/de/splatgames/aether/weaver/api/spi/WeavePolicy.html">WeavePolicy</a>
+        </category>
+    </seealso>
+</topic>

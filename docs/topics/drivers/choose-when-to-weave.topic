@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="choose-when-to-weave" title="Choose when to weave">
+    <link-summary id="summary">Compare the Maven plugin, the Java agent, the weaving class loader, and the testkit: when each weaves, which classes it reaches, and what it cannot do.</link-summary>
+    <web-summary rel="summary"/>
+
+    <p>A weave changes <code>Checkout</code> only when a <tooltip term="driver">driver</tooltip> hands the bytes of
+        <code>Checkout</code> to the engine. The four drivers differ in when they weave, which classes they see, and what the
+        program needs when it runs:</p>
+    <table>
+        <tr><td>Driver</td><td>Weaves</td><td>Reaches</td><td>Needs at run time</td></tr>
+        <tr><td>Maven plugin</td><td>in the phase <code>process-classes</code></td>
+            <td>the class files in <path>target/classes</path>, and jars on request</td><td>nothing of Aether Weaver</td></tr>
+        <tr><td>Java agent</td><td>when the JVM loads a class</td><td>every class loaded after the agent started</td>
+            <td>the agent jar, <code>%runtime%</code>, <code>%engine%</code>, <code>%api-module%</code></td></tr>
+        <tr><td>Weaving class loader</td><td>when it defines a class</td><td>only the classes it defines from its own roots</td>
+            <td><code>%runtime%</code> and what it depends on</td></tr>
+        <tr><td>Testkit</td><td>when a test calls <code>weave</code></td><td>the class a test names</td>
+            <td>nothing; the woven bytes stay in the test</td></tr>
+    </table>
+    <p>Weave at build time unless you cannot. The woven class files are then the classes. The quickstart runs them with nothing
+        but <path>target/classes</path> on the class path, and the goal <code>audit</code> can list them later.</p>
+
+    <chapter title="What each driver needs to find the weaves" id="what-each-driver-needs">
+        <p>Every driver except the testkit reads the <tooltip term="manifest">manifest</tooltip> that the annotation processor writes
+            while <code>javac</code> runs. Without the processor there is no manifest, and the build stays green.</p>
+        <deflist type="medium">
+            <def title="Maven plugin" id="maven-plugin">
+                <p>The goal <code>weave</code> applies only the weaves of the manifest in the module's own
+                    <path>target/classes</path>. A weave in another module of the build does not apply here.</p>
+            </def>
+            <def title="Java agent" id="java-agent">
+                <p>The agent reads every manifest on the class path of the application. It finds nothing in a jar that only a class
+                    loader of the application opens later.</p>
+            </def>
+            <def title="Weaving class loader" id="weaving-class-loader">
+                <p>The loader reads the manifests that its roots and its parent can see, before it defines its first class.</p>
+            </def>
+            <def title="Testkit" id="testkit">
+                <p>A test names the weave classes itself: <code>Weaving.of(CheckoutLog.class)</code>. No manifest is read.</p>
+            </def>
+        </deflist>
+    </chapter>
+
+    <chapter title="What no driver can do" id="what-no-driver-can-do">
+        <p>A class that never passes through a driver is never woven. Three cases surprise readers:</p>
+        <list>
+            <li><p>The JVM loaded the class before the agent started. Under <code>-javaagent</code> these are the classes loaded before
+                <code>main</code>; when you attach the agent to a running JVM, they are most classes of the program.</p></li>
+            <li><p>The parent of a weaving class loader can see the class. The parent defines it first, unwoven, and the weaving
+                loader is never asked.</p></li>
+            <li><p>The class belongs to <code>java.*</code> or to Aether Weaver itself. The weave policy refuses both under every
+                configuration.</p></li>
+        </list>
+        <p>A class that is already loaded cannot gain members. An <tooltip term="instance weave">instance weave</tooltip> merges its
+            handlers into <code>Checkout</code>, so an agent attached late refuses it with
+            <a href="diagnostic-codes.topic" anchor="aw2101">AW2101</a> for a loaded <code>Checkout</code>. A
+            <tooltip term="static weave">static weave</tooltip> adds no member, so it reaches the loaded class. No driver lets a weave
+            add an interface to its target.</p>
+    </chapter>
+
+    <chapter title="Classes that were woven before" id="classes-that-were-woven-before">
+        <p>Each woven class carries a record of the plan that wove it. A driver that meets its own plan again leaves the class alone,
+            so a second build over woven classes rewrites nothing. A different plan is where the drivers part:</p>
+        <table>
+            <tr><td>Driver</td><td>Class woven by another plan</td></tr>
+            <tr><td>Maven plugin</td><td>refused with <a href="diagnostic-codes.topic" anchor="aw2201">AW2201</a></td></tr>
+            <tr><td>Java agent, weaving class loader</td>
+                <td>woven again, with the warning <a href="diagnostic-codes.topic" anchor="aw2202">AW2202</a></td></tr>
+        </table>
+        <p>Woven again means that both plans apply. A weave that both plans contain runs twice: its line is printed twice.</p>
+    </chapter>
+
+    <chapter title="Whether the drivers produce the same class" id="same-class">
+        <p>The engine is the same for every driver, and the drivers only decide which class reaches it. The test suite of Aether
+            Weaver applies one instance weave with a handler at <code>HEAD</code> three times. It uses the goal <code>weave</code>,
+            <code>-javaagent</code>, and the weaving class loader. The three class files are identical, byte for byte.</p>
+        <p>That comparison covers this one weave. Byte-identical output for other weaves, for the testkit, and for an agent attached
+            late is not tested. Compare behavior instead: the line the woven class prints.</p>
+    </chapter>
+
+    <chapter title="Which driver fits" id="which-driver-fits">
+        <p>Start from the class you want to change:</p>
+        <table>
+            <tr><td>The class is in</td><td>Use</td></tr>
+            <tr><td>your own module</td><td><a href="weave-at-build-time-with-maven.topic">the goal <code>weave</code></a></td></tr>
+            <tr><td>a jar you depend on</td>
+                <td><a href="weave-the-classes-of-a-dependency.topic">the goal <code>weave</code> with <code>weaveDependencies</code></a></td></tr>
+            <tr><td>an application you start but do not build</td>
+                <td><a href="weave-at-load-time-with-the-agent.topic"><code>-javaagent</code></a></td></tr>
+            <tr><td>a JVM that is already running</td>
+                <td><a href="attach-the-agent-to-a-running-jvm.topic">a dynamic attach</a>, static weaves only</td></tr>
+            <tr><td>plugins your program loads</td>
+                <td><a href="weave-in-a-class-loader-of-your-own.topic">a weaving class loader</a></td></tr>
+            <tr><td>a unit test</td><td><a href="test-a-weave-with-junit.topic">the testkit</a></td></tr>
+        </table>
+    </chapter>
+
+    <seealso>
+        <category ref="tasks">
+            <a href="configure-a-run.topic"/>
+            <a href="weave-bytes-from-your-own-code.topic"/>
+        </category>
+    </seealso>
+</topic>

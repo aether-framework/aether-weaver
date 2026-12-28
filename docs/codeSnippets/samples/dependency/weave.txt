@@ -1,0 +1,4 @@
+[WARNING] AW2501 1 class from dependencies were rewritten into target/aether-weaver/dependencies
+    com.example.dependency.shop.Checkout  (shop-1.0.jar)
+  remedy: the original artefacts were not touched, so deleting this directory undoes the whole operation. Nothing is on the classpath yet: put the directory ahead of the dependency jars where your build assembles classpaths — surefire's additionalClasspathElements, or shade's include order
+[INFO] Aether Weaver: 1 weave, 1 class rewritten (main).

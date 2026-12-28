@@ -1,0 +1,4 @@
+AW1020 com.example.inject.Checkout declares no method matching 'totals(Cart)'
+      declares: total(com.example.inject.Cart)
+      declares: refund(com.example.inject.Cart)
+    remedy: an inherited method is not a declared one; name the class that declares it, or add the parameter types to pick an overload

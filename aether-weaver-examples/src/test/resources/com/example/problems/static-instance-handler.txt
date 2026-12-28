@@ -1,0 +1,1 @@
+error: AW1005 handler com.example.problems.CheckoutTrace#beforeTotal is not static, but a static weave is never merged into its target, so there is no instance to call it on
