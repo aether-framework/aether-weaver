@@ -72,12 +72,12 @@
             <p>Pick a method from the listing, or target the class that declares the method. For <code>@Shadow</code> and <code>@Invoker</code>, match the erased parameter types exactly.</p>
         </chapter>
         <chapter title="AW1021: Selector is ambiguous (overloads listed)" id="aw1021">
-            <p>A <code>method</code> selector matches several methods of the target. At weave time the engine accepts exactly one method per declaration, so it reports this for a wildcard too, whatever <code>allow</code> says. Default severity error. Reported by the annotation processor and the engine.</p>
+            <p>A <code>method</code> selector matches several methods of the target, such as two overloads of one name. Default severity error. Reported by the annotation processor and the engine.</p>
             <p>Add the parameter types, as in <code>total(java.math.BigDecimal)</code>, or use the <code>desc:</code> form. The message lists the matching methods.</p>
         </chapter>
         <chapter title="AW1022: Wildcard selector matched many; allow not set" id="aw1022">
             <p>The annotation processor found that a wildcard <code>method</code> selector matches several methods of the target while <code>allow</code> is not set. Default severity error. Reported by the annotation processor.</p>
-            <p>Name one method. Setting <code>allow</code> to the number of matches silences the processor, but the engine at weave time still refuses the declaration with <code>AW1021</code>.</p>
+            <p>Replace the wildcard with the name of one method.</p>
         </chapter>
         <chapter title="AW1023: Target method is abstract" id="aw1023">
             <p>The target method has no body: it is <code>abstract</code>, or its class file carries no <code>Code</code> attribute. Default severity error. Reported by the annotation processor and the engine.</p>
@@ -180,7 +180,7 @@
             <p>Declare <code>ReturnableCallback&lt;T&gt;</code>, with <code>T</code> the boxed return type of the target.</p>
         </chapter>
         <chapter title="AW1071: ReturnableCallback&lt;T&gt; where T ≠ the target's return type" id="aw1071">
-            <p>A <code>ReturnableCallback</code> does not fit the target: the target returns <code>void</code>, or the type argument is not the boxed return type. The engine checks the first case, the annotation processor the second. Default severity error. Reported by the annotation processor and the API module.</p>
+            <p>A <code>ReturnableCallback</code> does not fit the target: the target returns <code>void</code>, or the type argument is not the boxed return type. Default severity error. Reported by the annotation processor and the API module.</p>
             <p>Declare <code>ReturnableCallback&lt;Integer&gt;</code> for a target that returns <code>int</code>, and a plain <code>Callback</code> for a <code>void</code> target.</p>
         </chapter>
         <chapter title="AW1072: ReturnableCallback.value() used at a point where no value exists" id="aw1072">
@@ -459,7 +459,7 @@
         <p>The weave policy refuses a class before any byte of it changes, or an override lifts a refusal. Codes AW3001 to AW3020.</p>
         <chapter title="AW3001: Target is in a denied JDK package" id="aw3001">
             <p>The target is in a JDK package. The default policy refuses <code>java.*</code> always, and <code>javax.*</code>, <code>jdk.*</code>, <code>sun.*</code>, and <code>com.sun.*</code> unless the exact package is reopened. Default severity error. Reported by the engine.</p>
-            <p>Weave your own code instead. Only a weaver you build yourself reopens a package, with <code>DefaultWeavePolicy.builder().allowPackage(...)</code>; the drivers do not pass <code>aether.weaver.policy.allowPackage</code> to the policy.</p>
+            <p>Weave your own code instead. Only a weaver you build yourself reopens a package, with <code>DefaultWeavePolicy.builder().allowPackage(...)</code>.</p>
         </chapter>
         <chapter title="AW3002: Target comes from a signed artefact" id="aw3002">
             <p>The target comes from a signed artifact. Weaving it voids the signature while tools still report the artifact as signed. The Maven plugin and the weaving class loader leave the class unwoven. Default severity error. Reported by the engine, the runtime configuration and discovery and the Maven plugin.</p>
