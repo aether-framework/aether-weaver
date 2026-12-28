@@ -1,0 +1,2 @@
+Note: AW1093 merged field 'SHOP' in com.example.add.CheckoutBanner has an initialiser; the field is copied into the target with the JVM's default value instead, because the initialiser belongs to a constructor and a weave has none to merge
+    remedy: write the value from an @Inject at the target constructor's HEAD, which is the only place that runs once per instance

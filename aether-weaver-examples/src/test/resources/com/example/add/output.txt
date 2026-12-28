@@ -1,0 +1,4 @@
+5 EUR
+5 EUR
+total() call 3 is over the limit of 2
+5 EUR

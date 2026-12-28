@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="add-fields-and-methods" title="Add fields and methods to a class">
+    <link-summary id="summary">Give the target a new field and a new method from a weave, rename them on a collision with Unique, and know which initializers are lost.</link-summary>
+    <web-summary rel="summary"/>
+
+    <p>Every field and method of an <tooltip term="instance weave">instance weave</tooltip> without an annotation is
+        copied into the target. <code>Checkout</code>, a class of the library, counts its calls in a private field
+        <code>count</code>:</p>
+    <code-block lang="java" src="regions/add-fields-checkout.java"/>
+
+    <p>The weave gives each checkout a counter of its own and a method that reports the third call:</p>
+    <code-block lang="java" src="regions/add-fields-weave.java"/>
+    <p>After weaving, <code>count</code> of the weave and <code>report()</code> are members of <code>Checkout</code>, and
+        the handler uses them like members of its own class. Each checkout object has its own counter.</p>
+
+    <chapter title="Check the added members" id="check-the-added-members">
+        <p>Three calls of <code>total(500)</code> on one woven checkout print this. The third call runs the added
+            method first:</p>
+        <code-block lang="plain text" src="samples/add/output.txt"/>
+        <p>The counter of the library is not touched: after the three calls it holds 3, the value that
+            <code>total</code> wrote into it itself.</p>
+    </chapter>
+
+    <chapter title="Rename a field that the target already has" id="unique">
+        <p><code>Checkout</code> already declares a field called <code>count</code>. <code>@Unique</code> lets the
+            engine rename the copy instead of refusing it, and the build prints
+            <a href="diagnostic-codes.topic" anchor="aw1094">AW1094</a> once:</p>
+        <code-block lang="plain text" src="samples/add/renamed.txt"/>
+        <p>The new name is the old one, <code>$aw$</code>, and eight hexadecimal digits of the SHA-256 digest of the
+            weave class name. It is the same in every build. Every use inside the weave is rewritten to it, and no other
+            code can name the field. Without a collision, nothing is renamed.</p>
+        <p>Without <code>@Unique</code>, the same collision fails the compilation with
+            <a href="diagnostic-codes.topic" anchor="aw1080">AW1080</a>. The annotation processor prints this:</p>
+        <code-block lang="plain text" src="samples/problems/collision.txt"/>
+    </chapter>
+
+    <chapter title="Start every added field at its default value" id="initializers">
+        <p>A field of a weave arrives in the target without its initializer. Write it without one, so that it starts
+            at 0, <code>false</code>, or <code>null</code>, as <code>count</code> does.</p>
+        <p>An instance field with an initializer, such as <code>private int limit = 3;</code>, passes
+            <code>javac</code> and the processor. But <code>javac</code> moves the value into a constructor of the weave,
+            and the engine refuses a weave with a constructor. The testkit reports
+            <a href="diagnostic-codes.topic" anchor="aw1081">AW1081</a>:</p>
+        <code-block lang="plain text" src="samples/problems/initializer.txt"/>
+        <p>A <code>static final</code> constant is a different case. <code>javac</code> copies its value into every
+            place that reads it, so the code of the weave still sees the value:</p>
+        <code-block lang="java" src="regions/add-fields-constant.java"/>
+        <p>The woven checkout prints <code>Corner Shop</code>, but the field <code>SHOP</code> of the woven class
+            holds <code>null</code>. Code that reads the field by reflection gets <code>null</code>. The processor says
+            so with <a href="diagnostic-codes.topic" anchor="aw1093">AW1093</a>, an information that does not stop
+            the build:</p>
+        <code-block lang="plain text" src="samples/add/constant-note.txt"/>
+    </chapter>
+
+    <chapter title="Replace toString and the other methods the JVM calls" id="object-methods">
+        <p>A weave that declares <code>toString</code>, <code>equals</code>, <code>hashCode</code>, or
+            <code>main</code> replaces the method of the target. Collections, debuggers, and logging call these methods
+            without your code in between, so the processor warns with
+            <a href="diagnostic-codes.topic" anchor="aw1083">AW1083</a>:</p>
+        <code-block lang="plain text" src="samples/add/to-string.txt"/>
+        <p>The warning does not stop the build. After weaving, <code>toString()</code> of every checkout returns the
+            text of the weave.</p>
+        <p>A <a href="weave-without-new-members.topic">static weave</a> copies nothing into its target, so it can add
+            no field and no method.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="tasks">
+            <a href="use-private-members-of-the-target.topic"/>
+        </category>
+        <category ref="concepts">
+            <a href="how-a-weave-becomes-part-of-its-target.topic"/>
+        </category>
+    </seealso>
+</topic>

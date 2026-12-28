@@ -1,0 +1,2 @@
+AW1094 com.example.add.CheckoutLimit renamed its @Unique member 'count' to 'count$aw$b1ac46b3' — Checkout already declares that name
+  remedy: nothing needs doing; declare @Unique(silent = true) to stop saying so. The name appears in stack traces and profiles of the woven class, which is why it is worth hearing once
