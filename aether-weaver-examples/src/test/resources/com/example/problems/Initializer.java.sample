@@ -1,0 +1,22 @@
+package com.example.problems;
+
+import de.splatgames.aether.weaver.api.At;
+import de.splatgames.aether.weaver.api.Inject;
+import de.splatgames.aether.weaver.api.Point;
+import de.splatgames.aether.weaver.api.Weave;
+
+@Weave(Checkout.class)
+public final class CheckoutLimit {
+
+    private int calls;
+
+    private int limit = 3;
+
+    @Inject(method = "total(String)", at = @At(Point.HEAD))
+    void beforeTotal(String item) {
+        calls++;
+        if (calls > limit) {
+            System.out.println("total() called " + calls + " times");
+        }
+    }
+}

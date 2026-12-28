@@ -1,0 +1,3 @@
+error: AW1041 an @Inject handler returns void; beforeTotal returns boolean
+      the injected call is a statement in the middle of the target's own code, so a returned value would have nowhere to go
+    remedy: to change what the target returns, take a ReturnableCallback and cancel with a value

@@ -1,0 +1,4 @@
+error: AW1021 'total' matches 2 methods on com.example.problems.Checkout
+      matches: total(java.lang.String)
+      matches: total(java.lang.String,int)
+    remedy: add the parameter types — run(java.lang.String) — so that exactly one overload is named
