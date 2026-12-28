@@ -6,9 +6,9 @@ maven dependency	install.html
 gradle	install.html
 javaagent	weave-at-load-time-with-the-agent.html
 nothing woven	nothing-was-woven.html
-proc full	nothing-was-woven.html
+proc full	weave-your-first-class.html
 mixin	weaves.html
-redirect	replace-a-call-or-a-field-access.html
+replace a call	replace-a-call-or-a-field-access.html
 wrap	wrap-a-call.html
 shadow private field	use-private-members-of-the-target.html
 accessor	use-private-members-of-the-target.html
@@ -22,7 +22,7 @@ golden file	review-woven-bytecode-with-golden-files.html
 explain	find-out-why-a-weave-did-not-apply.html
 configuration key	configuration-keys.html
 maven goal	maven-goals-and-parameters.html
-signed jar	what-the-weave-policy-refuses.html
+signed jar	weave-the-classes-of-a-dependency.html
 priority	when-several-weaves-meet.html
 weaves.json	weave-manifest.html
 plugin	what-a-plugin-can-add.html
