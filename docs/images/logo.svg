@@ -1,18 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 296 296" role="img" aria-label="Aether Weaver">
   <defs>
-    <linearGradient id="wvD" x1="0.2" y1="0.2" x2="0.8" y2="0.8"><stop offset="0" stop-color="#5b40d8"/><stop offset="1" stop-color="#4a2fc5"/></linearGradient>
-    <linearGradient id="wvL" x1="0.2" y1="0.2" x2="0.8" y2="0.8"><stop offset="0" stop-color="#b4a0ff"/><stop offset="1" stop-color="#a28bf5"/></linearGradient>
-    <linearGradient id="wvF" x1="0.2" y1="0.2" x2="0.8" y2="0.8"><stop offset="0" stop-color="#e2d9ff"/><stop offset="1" stop-color="#d0c3fd"/></linearGradient>
-    <linearGradient id="wvM" x1="0.2" y1="0.2" x2="0.8" y2="0.8"><stop offset="0" stop-color="#8d74ff"/><stop offset="1" stop-color="#7a5cff"/></linearGradient>
-    <linearGradient id="wvK" x1="0.2" y1="0.2" x2="0.8" y2="0.8"><stop offset="0" stop-color="#2f1b8b"/><stop offset="1" stop-color="#21117a"/></linearGradient>
-    <clipPath id="wvc1"><path d="M116 42A22 22 0 0 1 138 20L214 20A22 22 0 0 1 236 42L236 254A22 22 0 0 1 214 276L138 276A22 22 0 0 1 116 254Z"/></clipPath>
+    <linearGradient id="wcD" x1="0.2" y1="0.2" x2="0.8" y2="0.8"><stop offset="0" stop-color="#b62f46"/><stop offset="1" stop-color="#a31937"/></linearGradient>
+    <linearGradient id="wcL" x1="0.2" y1="0.2" x2="0.8" y2="0.8"><stop offset="0" stop-color="#ff7c84"/><stop offset="1" stop-color="#ec6b74"/></linearGradient>
+    <linearGradient id="wcF" x1="0.2" y1="0.2" x2="0.8" y2="0.8"><stop offset="0" stop-color="#ffb3b5"/><stop offset="1" stop-color="#f6a2a4"/></linearGradient>
+    <linearGradient id="wcK" x1="0.2" y1="0.2" x2="0.8" y2="0.8"><stop offset="0" stop-color="#6c1a2a"/><stop offset="1" stop-color="#5b061d"/></linearGradient>
+    <clipPath id="wcc1"><path d="M172 124L68 20L276 20Z"/></clipPath>
+    <clipPath id="wcc2"><path d="M20 128A24 24 0 0 1 44 104L168 104A24 24 0 0 1 192 128L192 252A24 24 0 0 1 168 276L44 276A24 24 0 0 1 20 252ZM58 150A8 8 0 0 1 66 142L146 142A8 8 0 0 1 154 150L154 230A8 8 0 0 1 146 238L66 238A8 8 0 0 1 58 230Z" clip-rule="evenodd"/></clipPath>
+    <clipPath id="wcc3" clip-path="url(#wcc2)"><path d="M0 0L296 0L0 296Z"/></clipPath>
   </defs>
-  <!-- The class file that the threads are woven through. -->
-  <path d="M116 42A22 22 0 0 1 138 20L214 20A22 22 0 0 1 236 42L236 254A22 22 0 0 1 214 276L138 276A22 22 0 0 1 116 254Z" fill="url(#wvD)"/>
-  <!-- The thread that passes under the class file. -->
-  <path d="M50 172L246 172A30 30 0 0 1 246 232L50 232A30 30 0 0 1 50 172Z" fill="url(#wvM)"/>
-  <path d="M50 172L246 172A30 30 0 0 1 246 232L50 232A30 30 0 0 1 50 172Z" fill="url(#wvK)" clip-path="url(#wvc1)"/>
-  <!-- The thread that passes over the class file. -->
-  <path d="M50 64L246 64A30 30 0 0 1 246 124L50 124A30 30 0 0 1 50 64Z" fill="url(#wvL)"/>
-  <path d="M50 64L246 64A30 30 0 0 1 246 124L50 124A30 30 0 0 1 50 64Z" fill="url(#wvF)" clip-path="url(#wvc1)"/>
+  <!-- Two frames that hold each other. -->
+  <path d="M20 128A24 24 0 0 1 44 104L168 104A24 24 0 0 1 192 128L192 252A24 24 0 0 1 168 276L44 276A24 24 0 0 1 20 252ZM58 150A8 8 0 0 1 66 142L146 142A8 8 0 0 1 154 150L154 230A8 8 0 0 1 146 238L66 238A8 8 0 0 1 58 230Z" fill="url(#wcD)" fill-rule="evenodd"/>
+  <path d="M157.9 34.1A20 20 0 0 1 186.1 34.1L261.9 109.9A20 20 0 0 1 261.9 138.1L186.1 213.9A20 20 0 0 1 157.9 213.9L82.1 138.1A20 20 0 0 1 82.1 109.9ZM166.3 79.4A8 8 0 0 1 177.7 79.4L216.6 118.3A8 8 0 0 1 216.6 129.7L177.7 168.6A8 8 0 0 1 166.3 168.6L127.4 129.7A8 8 0 0 1 127.4 118.3Z" fill="url(#wcL)" fill-rule="evenodd"/>
+  <path d="M157.9 34.1A20 20 0 0 1 186.1 34.1L261.9 109.9A20 20 0 0 1 261.9 138.1L186.1 213.9A20 20 0 0 1 157.9 213.9L82.1 138.1A20 20 0 0 1 82.1 109.9ZM166.3 79.4A8 8 0 0 1 177.7 79.4L216.6 118.3A8 8 0 0 1 216.6 129.7L177.7 168.6A8 8 0 0 1 166.3 168.6L127.4 129.7A8 8 0 0 1 127.4 118.3Z" fill="url(#wcF)" clip-path="url(#wcc1)" fill-rule="evenodd"/>
+  <!-- Here the bright one goes under, on the other side over. -->
+  <path d="M157.9 34.1A20 20 0 0 1 186.1 34.1L261.9 109.9A20 20 0 0 1 261.9 138.1L186.1 213.9A20 20 0 0 1 157.9 213.9L82.1 138.1A20 20 0 0 1 82.1 109.9ZM166.3 79.4A8 8 0 0 1 177.7 79.4L216.6 118.3A8 8 0 0 1 216.6 129.7L177.7 168.6A8 8 0 0 1 166.3 168.6L127.4 129.7A8 8 0 0 1 127.4 118.3Z" fill="url(#wcK)" clip-path="url(#wcc3)" fill-rule="evenodd"/>
 </svg>

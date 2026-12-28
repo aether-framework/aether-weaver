@@ -14,9 +14,9 @@
         <search-scopes-provider>weaver-search</search-scopes-provider>
         <header-logo>logo.svg</header-logo>
         <custom-favicons>favicon.svg</custom-favicons>
-        <primary-color>#5B3FD9</primary-color>
-        <link-color>#5B3FD9</link-color>
-        <link-color-dark>#A98CFF</link-color-dark>
+        <primary-color>#B01838</primary-color>
+        <link-color>#B01838</link-color>
+        <link-color-dark>#FF7C84</link-color-dark>
         <color-preset>contrast</color-preset>
         <download-page>https://central.sonatype.com/artifact/de.splatgames.aether.weaver/aether-weaver-api</download-page>
         <download-title>Get Aether Weaver</download-title>
