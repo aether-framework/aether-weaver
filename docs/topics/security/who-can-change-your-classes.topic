@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="who-can-change-your-classes" title="Who can change your classes">
+    <link-summary id="summary">Which jars can weave your classes under each driver, what their handlers may do, how to switch a weave off, and how to check a woven class.</link-summary>
+    <web-summary rel="summary"/>
+
+    <p>Under the Java agent, any jar on the class path with a <tooltip term="manifest">manifest</tooltip> can change your classes,
+        and its handlers run with your rights. The goal <code>weave</code> applies only your module's weaves. Here
+        <path>receipt-audit.jar</path> sits on the class path of a shop application and holds this weave:</p>
+    <code-block lang="java" src="regions/who-can-change-receipt-audit.java"/>
+    <p>The application has its own <code>Checkout</code> and no weave. Started without the agent, it prints <code>12.50 EUR</code>.
+        Started with <code>-javaagent</code> and the same class path, it prints this:</p>
+    <code-block lang="plain text" src="samples/trust/agent-output.txt"/>
+    <p>Nobody configured the jar. The agent found it because it was on the class path, and the class of the application changed.</p>
+
+    <chapter title="How a weave finds its way in" id="how-a-weave-finds-its-way-in">
+        <p>The agent and the weaving class loader ask their class loader for every resource named
+            <path>META-INF/aether/weaves.json</path>. Each one that they find names weave classes, and the bytes of each class are
+            read from the same jar or directory as its manifest. There is no list of allowed jars and no check of who built
+            them.</p>
+        <p>The drivers differ in which manifests they read:</p>
+        <table>
+            <tr><td>Driver</td><td>Weaves it applies</td></tr>
+            <tr><td>Goal <code>weave</code> of the Maven plugin</td><td>those of the module's own manifest in <path>target/classes</path></td></tr>
+            <tr><td>Java agent</td><td>those of every manifest that the system class loader sees, so the whole class path</td></tr>
+            <tr><td>Weaving class loader</td><td>those of every manifest in its roots and in its parent loader</td></tr>
+            <tr><td>Testkit</td><td>only the weave classes that the test names</td></tr>
+        </table>
+        <p>The goal <code>weave</code> also reads the manifests of the compile class path, but only for their extension methods.
+            If a jar there declares weaves and is not a direct dependency of the module, the goal warns with
+            <a href="diagnostic-codes.topic" anchor="aw3010">AW3010</a>. It does not apply those weaves. The warning tells you that
+            the jar changes classes once it is on the class path of an agent.</p>
+        <p>Two jars that declare a weave class of the same name both stay in the plan, and discovery warns with
+            <a href="diagnostic-codes.topic" anchor="aw2303">AW2303</a>. Which of the two classes loads is the decision of the class
+            path. A manifest entry whose class is missing from its jar is skipped with
+            <a href="diagnostic-codes.topic" anchor="aw2300">AW2300</a>.</p>
+    </chapter>
+
+    <chapter title="What a weave can do once it is in" id="what-a-weave-can-do">
+        <p>An instance weave is copied into its target. Its handlers become methods of <code>Checkout</code>, and the woven class keeps
+            the code source of the original. A handler can therefore do anything that <code>Checkout</code> can do: read its private
+            fields, open files, or call the network. The engine does not sandbox a weave.</p>
+        <p>The <tooltip term="weave policy">weave policy</tooltip> limits only the targets: it never weaves <code>java.*</code> or
+            Aether Weaver itself. It does not look at what a handler does. Treat a dependency that brings weaves like one that brings a
+            Maven plugin, because both run code in your build or your process.</p>
+    </chapter>
+
+    <chapter title="Control what gets woven" id="control-what-gets-woven">
+        <p>At build time, the module's own manifest decides, and that manifest comes from the sources you compile. At load time,
+            two settings of the configuration remove a discovered weave before the plan is built:</p>
+        <deflist type="medium">
+            <def id="weave-enabled">
+                <title><code>aether.weaver.weave[com.example.trust.ReceiptAudit].enabled=false</code></title>
+                <p>Removes one weave class by its binary name. A misspelt name matches nothing and reports nothing.</p>
+            </def>
+            <def id="tags-exclude">
+                <title><code>aether.weaver.tags.exclude=audit</code></title>
+                <p>Removes every weave whose <code>tags</code> contain one of the listed tags.</p>
+            </def>
+        </deflist>
+        <p>The <a href="configuration-keys.topic">configuration keys</a> list how the agent reads them. A weave that a setting removes is
+            still parsed, so a mistake in it is reported even while it is switched off.</p>
+        <p>The most reliable control is to weave at build time and run without the agent. The woven class files are then part of
+            the artifact you test and ship, and no jar that arrives later changes them.</p>
+    </chapter>
+
+    <chapter title="Signed jars" id="signed-jars">
+        <p>A signature covers the bytes that the signer saw. Weaving a class of a signed jar produces bytes that the signature does not
+            describe, while tools still report the jar as signed. The drivers treat such a class differently:</p>
+        <table>
+            <tr><td>Driver</td><td>A target from a signed jar</td></tr>
+            <tr><td>Goal <code>weave</code> with <code>weaveDependencies</code></td><td>refused with <a href="diagnostic-codes.topic" anchor="aw3002">AW3002</a>; with <code>allowSigned</code>, woven with the warning <code>AW3020</code></td></tr>
+            <tr><td>Weaving class loader</td><td>defined unwoven with <code>AW3002</code>, or woven with <code>aether.weaver.policy.allowSigned=true</code></td></tr>
+            <tr><td>Java agent</td><td>woven, without a diagnostic</td></tr>
+        </table>
+        <p>The goal refuses a signed jar as a whole, whether or not a weave targets one of its classes. The weaving class loader reports
+            <code>AW3002</code> for every class it defines from a signed jar. The agent never reads the signature of the jar that a
+            class comes from.</p>
+        <p>Discovery does not check whether the jar that carries a weave is signed. Signing your weave jar proves its origin to
+            a person who verifies the jar, not to Aether Weaver.</p>
+    </chapter>
+
+    <chapter title="Tell afterwards which weaves changed a class" id="tell-afterwards">
+        <p>Every class that a driver weaves carries a record of it. Reflection reads it as the annotation <code>@Woven</code>, and the
+            goal <code>audit</code> reads the same record from a class file attribute. This program reads the annotation of the class
+            woven at build time:</p>
+        <code-block lang="java" src="regions/who-can-change-inspect.java"/>
+        <p>It prints:</p>
+        <code-block lang="plain text" src="samples/trust/woven.txt"/>
+        <p>Three things in the record matter for a review:</p>
+        <list>
+            <li>The fingerprint is the same as the one the agent printed: it identifies the set of weaves, not the driver or the run.</li>
+            <li>The record holds the release of Aether Weaver, the fingerprint, the names of the weaves, and flags. It holds no path, no
+                time, no user, and no machine name, so two builds of the same sources produce the same bytes.</li>
+            <li>The drivers write the summary form, so <code>entries</code> is empty. The goal <code>audit</code> lists each
+                handler and target from the attribute.</li>
+        </list>
+        <p>The record does not say that <code>allowSigned</code> was set. That decision appears only in the build log, as
+            <a href="diagnostic-codes.topic" anchor="aw3020">AW3020</a>.</p>
+        <p>A record is evidence, not protection. Anyone who can write a class file can write a record into it, and a class changed by
+            another tool carries none.</p>
+    </chapter>
+
+    <chapter title="Report a weakness" id="report-a-weakness">
+        <p>The <a href="https://github.com/aether-framework/aether-weaver/blob/develop/SECURITY.md">security policy of the
+            repository</a> says what the project answers for and what is on you, and where to send a report. Never describe a
+            weakness in a public issue.</p>
+    </chapter>
+
+    <seealso>
+        <category ref="concepts">
+            <a href="what-the-weave-policy-refuses.topic"/>
+            <a href="choose-when-to-weave.topic"/>
+        </category>
+        <category ref="tasks">
+            <a href="check-which-classes-of-a-jar-are-woven.topic"/>
+        </category>
+    </seealso>
+</topic>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">
+<topic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://resources.jetbrains.com/writerside/1.0/topic.v2.xsd"
+       id="security" title="Security and limits">
+    <link-summary id="summary">See who can weave your classes, which classes the engine refuses to change, and what a weave cannot do at all.</link-summary>
+    <web-summary rel="summary"/>
+    <section-starting-page>
+        <title>Security and limits</title>
+        <description>Decide what may change your classes before a weave changes them, and know where weaving stops.</description>
+        <spotlight>
+            <a href="who-can-change-your-classes.topic" type="key"
+               summary="Find out which jars can weave your classes at load time, and how to tell afterwards.">Who can change your classes</a>
+            <a href="what-the-weave-policy-refuses.topic" type="check-list"
+               summary="Every package and class that stays unwoven, with its code and the switch that reopens it.">What the weave policy refuses</a>
+        </spotlight>
+        <primary>
+            <title>Before you write a weave</title>
+            <a href="limits-of-weaving.topic"
+               summary="Interfaces, constructors, loaded classes, and lambdas: what fails and what you see instead."/>
+        </primary>
+    </section-starting-page>
+</topic>
