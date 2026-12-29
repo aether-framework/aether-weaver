@@ -145,13 +145,14 @@ The `Release` workflow runs four jobs:
 1. **Verify** — checks the version against those four files, stamps it into the poms, and runs the
    full gate.
 2. **Publish** — builds sources, javadoc and signatures, and uploads to Central with
-   `autoPublish` and `waitUntil=published`. The job fails if Central rejects the deployment,
-   rather than leaving it sitting in `VALIDATED` for somebody to notice.
+   `waitUntil=validated` and without `autoPublish`. The job fails if Central rejects the
+   deployment. A valid deployment waits in the portal as `VALIDATED`.
 3. **SBOM** — a CycloneDX bill of materials. Allowed to fail; it must not hold up a release.
 4. **GitHub Release** — created from this version's section of `CHANGELOG.md`.
 
-Artefacts usually appear on `search.maven.org` within a few minutes and on `repo1.maven.org`
-shortly after.
+Then open <https://central.sonatype.com/publishing/deployments>, check the deployment named
+`Aether Weaver <version>`, and press **Publish**. Nothing is public before that. Artefacts usually
+appear on `repo1.maven.org` within half an hour of publishing, on `search.maven.org` later.
 
 ### Step 5 — afterwards
 
@@ -216,8 +217,7 @@ says how to build the site and the API documentation for upload.
 | The verify job fails on a version mismatch | One of the four files was not updated. Fix it, delete the tag, tag again |
 | Central rejects the deployment | Read the job log; it carries Central's own validation messages. Nothing was published |
 | Signing fails, or the job hangs | The passphrase secret or the key secret is wrong. The key must be armoured, whole, including its BEGIN and END lines |
-| The deployment sits in `VALIDATED` | `autoPublish` did not take effect. Publish it by hand in the portal, and fix the configuration before the next release |
-| The publish job fails but the portal says `PUBLISHING` | The plugin stopped waiting; Central did not stop publishing. Nothing was lost and nothing may be re-uploaded. Wait for `PUBLISHED`, then create the GitHub Release by hand — the `github-release` job cannot be re-run alone, because it needs `publish`, and re-running failed jobs would deploy a second time |
+| The deployment sits in `VALIDATED` | Expected: it waits for a maintainer. Publish it in the portal, or drop it there if something is wrong; a dropped deployment was never public |
 | The deployment sits in `PUBLISHING` for over an hour | Sonatype's side. Check <https://status.maven.org>, then open a support ticket with the deployment id. Do not delete the tag and do not deploy again |
 | The release published, the GitHub Release did not | Re-run only the `github-release` job. Central is already done and cannot be redone |
 
