@@ -1,9 +1,9 @@
 # ---------------------------------------------------------------------------------------------
 # Release.
 #
-# Triggered by a tag: `v0.1.0` publishes 0.1.0 to Maven Central through the Sonatype Central
-# Portal and opens a GitHub Release for it. Nothing else in this repository can publish, and
-# nothing is published that has not passed `mvn clean verify` at the release version.
+# Triggered by a tag: `v0.1.0` uploads 0.1.0 to the Sonatype Central Portal, where a
+# maintainer publishes it to Maven Central, and opens a GitHub Release for it. Nothing else in
+# this repository can publish, and nothing is uploaded that has not passed `mvn clean verify` at the release version.
 #
 # That gate is narrower than the one a pull request passes: build.yml runs the reactor on three
 # operating systems, checks reproducibility, runs the suite under a foreign locale and builds the
@@ -16,8 +16,9 @@
 # Three things about Maven Central are worth knowing before running this:
 #   * a publication is immutable. There is no delete, no overwrite and no re-publish of a botched
 #     release — only a new version;
-#   * `autoPublish` with `waitUntil=published` means this job fails when Central rejects the
-#     deployment, instead of leaving it in VALIDATED for somebody to notice next week;
+#   * nothing goes public by itself: the deployment waits in the Central Portal until a
+#     maintainer publishes it there. `waitUntil=validated` still fails this job when Central
+#     rejects the deployment;
 #   * everything is signed. The signing key and its passphrase are repository secrets and appear
 #     in no file here.
 #
