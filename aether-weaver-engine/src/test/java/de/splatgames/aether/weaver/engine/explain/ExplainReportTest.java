@@ -40,8 +40,8 @@ class ExplainReportTest {
             final Weaver weaver = explaining(audit());
 
             assertThat(weaver.explain().lines().findFirst().orElseThrow())
-                    .startsWith("Aether Weaver 0.1.3 — plan ")
-                    .hasSizeGreaterThan("Aether Weaver 0.1.3 — plan ".length());
+                    .startsWith("Aether Weaver 0.1.4 — plan ")
+                    .hasSizeGreaterThan("Aether Weaver 0.1.4 — plan ".length());
         }
 
         @Test

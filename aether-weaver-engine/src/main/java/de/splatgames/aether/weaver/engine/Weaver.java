@@ -240,7 +240,7 @@ public final class Weaver {
     }
 
     /** The weaver version, written into every weave record and printed by the explain report. */
-    static final String VERSION = "0.1.3";
+    static final String VERSION = "0.1.4";
 
     /** The descriptor of {@link Woven}, which tells the stamp's own annotation from the class's. */
     private static final String WOVEN_DESCRIPTOR = Woven.class.descriptorString();

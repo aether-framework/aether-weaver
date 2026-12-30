@@ -13,6 +13,38 @@ reads it out of this file, so there is one copy of it and it cannot drift.
 
 Nothing yet.
 
+## [0.1.4] - 2026-12-30
+
+### Fixed
+
+- **A declaration changes only the method it selects.** Resolved declarations were grouped by
+  method name, and their positions — element indices of the selected body — were replayed in
+  every method of that name. A handler meant for one overload ran in the others, an injection
+  into one constructor ran in all of them, and a capturing handler, a `@Redirect` or a `@Wrap` on
+  an overloaded method made a correct weave fail verification (`AW4001`, `AW4004`). A method with
+  a compiler bridge — anything that implements a generic interface, such as `Comparable` or
+  `Function` — was woven into its bridge as well, and the class passed the engine's own
+  verification but was refused by the JVM with `VerifyError`. Declarations are now grouped by
+  name and descriptor, and only that method is rewritten.
+- **`HEAD` runs once when a method body starts with a loop.** The call was placed in front of the
+  first instruction but behind the label before it, which is where the back edge of a loop at the
+  start of the body jumps to. The handler then ran on every iteration and saw the current value of
+  the argument rather than the argument. It is now placed ahead of every label of the body.
+  Constructors were not affected.
+- **A woven class keeps its own class annotations.** The `@Woven` stamp was written as a
+  `RuntimeVisibleAnnotations` attribute of its own, which replaced the attribute the class already
+  had, so every runtime-visible class annotation — `@Deprecated`, a framework's `@Entity` or
+  `@Component` — was lost under the default detail level of every driver. The stamp now adds
+  `@Woven` to the class's own annotations and replaces a `@Woven` already there.
+
+### Security
+
+- **The Maven plugin writes classes only below its configured output directories.** The `weave`
+  goal with `weaveDependencies` writes each woven dependency class only below
+  `dependencyOutputDirectory`, and the `stubs` goal writes each stub only below its stub tree. A
+  class the goal is to write whose name would place it anywhere else fails the goal, with a message
+  naming the class name, where it came from and the directory.
+
 ## [0.1.3] - 2026-12-09
 
 ### Fixed
@@ -201,7 +233,8 @@ Stated here because a first release that hides its edges is worse than one that 
 - **There is no Gradle plugin.** A Gradle build can declare and compile-check weaves; applying them
   means the agent or the runtime driver.
 
-[Unreleased]: https://github.com/aether-framework/aether-weaver/compare/v0.1.3...HEAD
+[Unreleased]: https://github.com/aether-framework/aether-weaver/compare/v0.1.4...HEAD
+[0.1.4]: https://github.com/aether-framework/aether-weaver/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/aether-framework/aether-weaver/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/aether-framework/aether-weaver/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/aether-framework/aether-weaver/compare/v0.1.0...v0.1.1
