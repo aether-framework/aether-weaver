@@ -11,7 +11,6 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.URL;
 import java.net.URLClassLoader;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -148,7 +147,7 @@ final class DependencyWeaver {
                 jar.forEachClass((internalName, bytes) -> {
                     final byte[] woven = weaveOrReport(internalName, bytes, resolver);
                     if (woven != null) {
-                        write(internalName, woven);
+                        write(internalName, jar.name(), woven);
                         this.modified.add(internalName.replace('/', '.') + "  (" + jar.name() + ')');
                         written[0]++;
                     }
@@ -225,15 +224,22 @@ final class DependencyWeaver {
     /**
      * Writes one woven class below the output directory.
      *
+     * <p>The name is the archive entry's, and an archive can name an entry anything, so it is
+     * checked before it becomes a path: a name that is not a plain class name, or that would land
+     * outside the output directory, stops the run rather than being written or skipped.
+     *
      * @param internalName the class's internal name, which decides the path
+     * @param artefact     the artefact the class came from, for the message of a refusal
      * @param woven        the bytes to write
-     * @throws UncheckedIOException if the directories or the file cannot be created
+     * @throws OutputPaths.OutsideOutputException if the name does not name a class file below the
+     *                                            output directory
+     * @throws UncheckedIOException               if the directories or the file cannot be created
      */
-    private void write(@NotNull final String internalName, final byte[] woven) {
-        final Path file = this.output.resolve(internalName + ".class");
+    private void write(@NotNull final String internalName,
+                       @NotNull final String artefact,
+                       final byte[] woven) {
         try {
-            Files.createDirectories(file.getParent());
-            Files.write(file, woven);
+            OutputPaths.write(this.output, internalName, artefact, woven);
         } catch (final IOException failed) {
             throw new UncheckedIOException(failed);
         }

@@ -148,7 +148,9 @@ public class StubsMojo extends AbstractMojo {
      *
      * @throws MojoExecutionException if the compile classpath has not been resolved, if a receiver
      *                                that a required extension names is on neither the classpath
-     *                                nor the runtime image, or if a stub cannot be written
+     *                                nor the runtime image, if a receiver's name does not name a
+     *                                class file below the output directory, or if a stub cannot be
+     *                                written
      */
     @Override
     public void execute() throws MojoExecutionException {
@@ -190,6 +192,14 @@ public class StubsMojo extends AbstractMojo {
 
         try {
             for (final String receiver : index.receivers()) {
+                // The receiver is a name out of a manifest on the classpath. It is checked before it
+                // is looked up or becomes a path, and a name that is not a plain class name stops
+                // the goal rather than being reported as a receiver that is missing.
+                final String source = "the extension "
+                        + index.contributedTo(receiver).getFirst().className();
+                if (!OutputPaths.isPlain(receiver)) {
+                    throw new OutputPaths.OutsideOutputException(root, receiver, source);
+                }
                 final Optional<byte[]> original = receivers.find(receiver);
                 if (original.isEmpty()) {
                     // Not on the compile classpath and not in the runtime image. javac will refuse
@@ -216,9 +226,7 @@ public class StubsMojo extends AbstractMojo {
                     patched.put(module, directory);
                 }
 
-                final Path file = directory.resolve(receiver + ".class");
-                Files.createDirectories(file.getParent());
-                Files.write(file, stub);
+                OutputPaths.write(directory, receiver, source, stub);
                 written++;
             }
 
@@ -228,6 +236,8 @@ public class StubsMojo extends AbstractMojo {
             for (final Path directory : patched.values()) {
                 Files.createDirectories(directory);
             }
+        } catch (final OutputPaths.OutsideOutputException outside) {
+            throw new MojoExecutionException(outside.getMessage(), outside);
         } catch (final IOException | UncheckedIOException failed) {
             throw new MojoExecutionException("a compile-time stub could not be written to " + root,
                     failed);

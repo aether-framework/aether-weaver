@@ -185,12 +185,22 @@ public class WeaveMojo extends AbstractWeaveMojo {
     /**
      * Runs the weave over the project's output directory.
      *
-     * @throws MojoExecutionException if the classpath has not been resolved, or if a diagnostic of
-     *                                error severity was collected and {@code failOnError} is set
+     * <p>A dependency class whose archive entry does not name a class file below
+     * {@code dependencyOutputDirectory} fails the goal with a message naming the entry and the
+     * artefact, whatever {@code failOnError} says: it is never written, and never skipped quietly.
+     *
+     * @throws MojoExecutionException if the classpath has not been resolved, if a diagnostic of
+     *                                error severity was collected and {@code failOnError} is set, or
+     *                                if a dependency class would be written outside
+     *                                {@code dependencyOutputDirectory}
      */
     @Override
     public void execute() throws MojoExecutionException {
-        weaveDirectory();
+        try {
+            weaveDirectory();
+        } catch (final OutputPaths.OutsideOutputException outside) {
+            throw new MojoExecutionException(outside.getMessage(), outside);
+        }
     }
 
     /**

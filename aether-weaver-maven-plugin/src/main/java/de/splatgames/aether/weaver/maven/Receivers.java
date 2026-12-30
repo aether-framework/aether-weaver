@@ -106,6 +106,11 @@ final class Receivers implements ClassSource {
     @NotNull
     public Optional<byte[]> find(@NotNull final String internalName) {
         Objects.requireNonNull(internalName, "internalName");
+        if (!OutputPaths.isPlain(internalName)) {
+            // A name out of a manifest. One that is not a plain class name could only be found
+            // outside the entry it is resolved against, so it is not a class this source holds.
+            return Optional.empty();
+        }
         final String relative = internalName + ".class";
 
         for (final Path entry : this.classpath) {
