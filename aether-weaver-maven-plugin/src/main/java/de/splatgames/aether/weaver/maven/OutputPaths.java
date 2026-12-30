@@ -24,8 +24,9 @@ import java.nio.file.StandardOpenOption;
  * one, so an existing link cannot carry the write somewhere else. The output directory itself is
  * the user's configuration and may be a link.
  *
- * <p>The same check as the engine's class dump applies to its own directory, carried over to the
- * plugin's output directories.
+ * <p>The engine's class dump guards its own directory with a normalise-and-compare check; this
+ * class uses that approach and adds the name, link and file checks above, so it refuses more than
+ * the dump does.
  *
  * @author Erik Pförtner
  * @since 0.1.4
