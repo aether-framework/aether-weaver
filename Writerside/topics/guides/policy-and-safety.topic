@@ -16,6 +16,8 @@
         hands the class back unchanged, under every driver. Under the agent and
         <code>WeavingClassLoader</code>, the JVM goes on with those bytes. Under Maven, an
         error-severity refusal stops the build unless <code>failOnError</code> is cleared.
+        Rewriting a call to an <a href="extension-methods.topic">extension</a> is not a plan
+        match: the Maven plugin does it without asking the gate.
     </p>
 
     <code-block lang="mermaid">

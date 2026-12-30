@@ -25,10 +25,17 @@ A weave is code you wrote, compiled and put on a classpath, and the engine execu
 instructions it carries. It is not a sandbox and does not try to be one. What follows is the exact
 shape of the gate, because a security guarantee stated loosely is worse than none.
 
-**Every driver runs the same policy, and it refuses three things** before any byte is written: a
-class of Aether Weaver itself, `java.*` and every other JDK prefix that has not been explicitly
-reopened, and a class file below major version 50. A refusal hands the original bytes back
-unchanged, under every driver.
+**Every driver runs the same policy over the classes a weave plan names, and it refuses three
+things** before any of their bytes are written: a class of Aether Weaver itself, `java.*` and every
+other JDK prefix that has not been explicitly reopened, and a class file below major version 50. A
+refusal hands the original bytes back unchanged, under every driver.
+
+**Rewriting calls to extension methods is not governed by that policy.** Under the Maven plugin, a
+call compiled against an extension is rewritten in whichever class it sits, and the policy is not
+asked. That is the documented behaviour of 0.1.x; bringing it under the policy is planned work.
+
+**The Maven plugin writes only below its configured output directories**, whatever names a jar or a
+manifest on the class path contains. A class whose name would place it anywhere else fails the goal.
 
 **Signed jars are handled per driver, not by that policy.** The policy has a rule for them, but the
 engine builds the class it shows the policy from the parsed class file alone and cannot know
@@ -55,6 +62,9 @@ says so, and writing it gets the class refused again.
 
 - **A weave is trusted code.** Treat a dependency that contributes weaves the way you treat a
   dependency that contributes a Maven plugin — it executes in your build.
+- **Jars on the build class path are trusted as code.** Their extension declarations apply to calls
+  compiled against them without an opt-in, and under the documented install (`<proc>full</proc>`)
+  they already run code inside `javac`.
 - **Weaving at load time widens the blast radius**, because the transformation happens in the
   running JVM rather than in an artefact you can inspect afterwards. Prefer build-time weaving
   where you have the choice; the woven class file is then a reviewable, diffable artefact.
@@ -181,8 +191,9 @@ These are documented behaviour rather than vulnerabilities:
 - The agent weaving a class from a signed jar. It reads no `ProtectionDomain`; the table above says
   so, and build-time weaving is the answer where a signature has to keep describing what runs.
 
-A way to make the engine ignore its own policy, to weave a refused class without reopening it, or
-to escape the guard that contains a misbehaving plugin **is** in scope.
+A way to make the engine ignore its own policy for a class a weave plan names, to weave a refused
+class without reopening it, or to escape the guard that contains a misbehaving plugin **is** in
+scope. So is a way to make the Maven plugin write outside its configured output directories.
 
 ---
 
