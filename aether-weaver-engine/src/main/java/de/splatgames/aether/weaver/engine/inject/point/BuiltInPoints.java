@@ -26,6 +26,7 @@ import java.lang.constant.ClassDesc;
 import java.lang.constant.MethodTypeDesc;
 import java.lang.constant.DirectMethodHandleDesc;
 import java.lang.classfile.instruction.InvokeInstruction;
+import java.lang.classfile.instruction.LabelTarget;
 import java.lang.classfile.instruction.NewObjectInstruction;
 import java.lang.classfile.instruction.ReturnInstruction;
 import java.lang.classfile.instruction.ThrowInstruction;
@@ -200,7 +201,7 @@ public final class BuiltInPoints {
                               @NotNull final Reporter reporter) {
             final int entry = method.isConstructor()
                     ? afterInitialiserCall(code)
-                    : firstInstruction(code);
+                    : bodyStart(code);
             return List.of(new Site(entry, Site.Kind.METHOD_ENTRY, null));
         }
 
@@ -214,7 +215,7 @@ public final class BuiltInPoints {
          * does by pairing each {@code <init>} with a preceding {@code new}; the one at depth zero
          * is the delegation.
          *
-         * <p>Falls back to the first instruction for a constructor with no delegating call —
+         * <p>Falls back to the start of the body for a constructor with no delegating call —
          * {@code java.lang.Object}'s own, whose body is a single {@code return}.
          *
          * @param code the constructor's body; must not be {@code null}
@@ -237,24 +238,30 @@ public final class BuiltInPoints {
                     depth--;
                 }
             }
-            return firstInstruction(code);
+            return bodyStart(code);
         }
 
         /**
-         * Returns the index of the body's first instruction.
+         * Returns the index of the body's first label or instruction, whichever comes first.
          *
-         * <p>Not index zero. A parsed body's element list holds pseudo-elements as well as
-         * instructions, and measured on JDK 25 a body compiled with debug information begins with
-         * its {@code LocalVariable} entries, a label and a line number.
+         * <p>Code emitted before that element lies ahead of every label the body binds, so no branch
+         * can reach it: when the body starts with a loop, the back edge jumps to the label in front
+         * of the first instruction, and code placed between the two ran on every iteration.
+         *
+         * <p>Not index zero, so that the label which opens the scope of the parameters in the local
+         * variable table is the element at this index, and a capture by name sees the parameters as
+         * live here. A parsed body's element list holds pseudo-elements as well as instructions, and
+         * measured on JDK 25 a body compiled with debug information begins with its
+         * {@code LocalVariable} entries, a label and a line number.
          *
          * @param code the body; must not be {@code null}
-         * @return the index of the first instruction, or {@code 0} for a body with none
+         * @return the index of the first label or instruction, or {@code 0} for a body with neither
          */
         @Contract(pure = true)
-        private static int firstInstruction(@NotNull final CodeView code) {
+        private static int bodyStart(@NotNull final CodeView code) {
             final List<CodeElement> elements = code.elements();
             for (int i = 0; i < elements.size(); i++) {
-                if (elements.get(i) instanceof Instruction) {
+                if (elements.get(i) instanceof Instruction || elements.get(i) instanceof LabelTarget) {
                     return i;
                 }
             }
