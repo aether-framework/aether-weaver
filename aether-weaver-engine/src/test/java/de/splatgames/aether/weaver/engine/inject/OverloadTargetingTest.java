@@ -7,6 +7,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import overloadfixture.Basket;
 import overloadfixture.BasketRedirectWeave;
+import overloadfixture.BasketWrapWeave;
 import overloadfixture.Calls;
 import overloadfixture.IntConstructorWeave;
 import overloadfixture.IntPriceWeave;
@@ -109,6 +110,20 @@ class OverloadTargetingTest {
 
         assertThat(woven.reported()).isEmpty();
         assertThat(single).isEqualTo(101);
+        assertThat(pair).isEqualTo(5);
+    }
+
+    @Test
+    @DisplayName("a wrap in total(String) wraps the call there and not in total(String,String)")
+    void wrapReachesOnlyTheSelectedOverload() throws Exception {
+        final WovenFixture woven = WovenFixture.weave(Basket.class, BasketWrapWeave.class);
+        final Object basket = woven.define().getConstructor().newInstance();
+
+        final Object single = call(basket, "total", new Class<?>[]{String.class}, "ab");
+        final Object pair = call(basket, "total", new Class<?>[]{String.class, String.class}, "ab", "cde");
+
+        assertThat(woven.reported()).isEmpty();
+        assertThat(single).isEqualTo(21);
         assertThat(pair).isEqualTo(5);
     }
 
