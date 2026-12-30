@@ -180,6 +180,24 @@ class OutputContainmentTest {
     }
 
     @Nested
+    @DisplayName("the message of a refusal")
+    class RefusalMessage {
+
+        @Test
+        @DisplayName("control characters of the name and its source are escaped, so the message stays one line")
+        void controlCharactersAreEscaped() {
+            final Path root = Path.of("out");
+
+            assertThatThrownBy(() -> OutputPaths.classFile(root,
+                    "../x\n[INFO] BUILD SUCCESS\n\u001b[2Ky\u0085\u202e\u007f", "the extension a\rb"))
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessage("Aether Weaver writes only below its output directories: the class name "
+                            + "'../x\\u000a[INFO] BUILD SUCCESS\\u000a\\u001b[2Ky\\u0085\\u202e\\u007f' "
+                            + "from the extension a\\u000db does not name a class file below out");
+        }
+    }
+
+    @Nested
     @DisplayName("receiver lookup on the class path")
     class ReceiverLookup {
 

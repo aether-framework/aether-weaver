@@ -150,8 +150,49 @@ final class OutputPaths {
                                @NotNull final String internalName,
                                @NotNull final String source) {
             super("Aether Weaver writes only below its output directories: the class name '"
-                    + internalName + "' from " + source + " does not name a class file below "
-                    + root);
+                    + printable(internalName) + "' from " + printable(source)
+                    + " does not name a class file below " + root);
+        }
+
+        /**
+         * Writes control characters as escapes: a backslash, {@code u} and four hexadecimal digits.
+         *
+         * <p>The name and its source come from a jar or a manifest and end up in the build log, so a
+         * C0 or C1 control character, DEL or a bidirectional control is escaped rather than written:
+         * the message stays one line and reads as what it is.
+         *
+         * @param text the text to make printable; must not be {@code null}
+         * @return the text, with every such character escaped
+         */
+        @Contract(pure = true)
+        @NotNull
+        private static String printable(@NotNull final String text) {
+            final StringBuilder out = new StringBuilder(text.length());
+            for (int i = 0; i < text.length(); i++) {
+                final char c = text.charAt(i);
+                if (isControl(c)) {
+                    out.append(String.format(java.util.Locale.ROOT, "\\u%04x", (int) c));
+                } else {
+                    out.append(c);
+                }
+            }
+            return out.toString();
+        }
+
+        /**
+         * Reports whether a character is a C0 or C1 control, DEL, or a bidirectional control.
+         *
+         * @param c the character
+         * @return {@code true} when it must not reach the log as it is
+         */
+        @Contract(pure = true)
+        private static boolean isControl(final char c) {
+            return c < 0x20
+                    || (c >= 0x7f && c <= 0x9f)
+                    || c == 0x061c
+                    || c == 0x200e || c == 0x200f
+                    || (c >= 0x202a && c <= 0x202e)
+                    || (c >= 0x2066 && c <= 0x2069);
         }
     }
 }
