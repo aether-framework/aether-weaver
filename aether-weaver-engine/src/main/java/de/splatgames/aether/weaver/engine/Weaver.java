@@ -35,11 +35,13 @@ import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.lang.classfile.Annotation;
 import java.lang.classfile.Attributes;
 import java.lang.classfile.ClassFile;
 import java.lang.classfile.ClassModel;
 import java.lang.classfile.ClassTransform;
 import java.lang.classfile.attribute.RuntimeVisibleAnnotationsAttribute;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -239,6 +241,9 @@ public final class Weaver {
 
     /** The weaver version, written into every weave record and printed by the explain report. */
     static final String VERSION = "0.1.3";
+
+    /** The descriptor of {@link Woven}, which tells the stamp's own annotation from the class's. */
+    private static final String WOVEN_DESCRIPTOR = Woven.class.descriptorString();
 
     /**
      * Every kind this release declares, in one place.
@@ -602,6 +607,10 @@ public final class Weaver {
      * <p>Parsed and rebuilt with the attribute mapper installed, so an attribute already on the
      * class survives being read and written rather than being dropped as unknown.
      *
+     * <p>The class's own runtime-visible annotations are kept: {@code @Woven} is added to them
+     * rather than written as an attribute of its own, which would replace them. A {@code @Woven}
+     * the class already carries is replaced by the new one.
+     *
      * <p>The record names the injections that were applied; a structural merge applied in the same
      * pass is not among them, and the policy-override and structural flags are both written as
      * {@code false}.
@@ -615,14 +624,32 @@ public final class Weaver {
         final WeaveRecord record = WeaveRecord.of(VERSION, this.plan.fingerprint(),
                 entries, this.plugins.plugins(), this.plugins.metadata(), false, false);
 
-        return WeaveAttribute.classFileWithMapper().transformClass(
-                WeaveAttribute.classFileWithMapper().parse(woven),
-                ClassTransform.endHandler(builder -> {
-                    WeaveAttributeWriter.stamp(builder, record);
-                    WovenAnnotationWriter.annotation(record, this.detail)
-                            .ifPresent(annotation -> builder.with(
-                                    RuntimeVisibleAnnotationsAttribute.of(annotation)));
-                }));
+        final ClassModel model = WeaveAttribute.classFileWithMapper().parse(woven);
+        final Optional<Annotation> annotation = WovenAnnotationWriter.annotation(record, this.detail);
+        if (annotation.isEmpty()) {
+            return WeaveAttribute.classFileWithMapper().transformClass(model,
+                    ClassTransform.endHandler(builder -> WeaveAttributeWriter.stamp(builder, record)));
+        }
+
+        // A class holds one RuntimeVisibleAnnotations attribute, and the builder replaces the one it
+        // already has when a second is added. Written on its own, @Woven deleted every annotation
+        // the class carried, so the attribute is rebuilt from the class's own annotations and the
+        // new @Woven. An older @Woven is dropped: the annotation type is not repeatable.
+        final List<Annotation> annotations = new ArrayList<>();
+        model.findAttribute(Attributes.runtimeVisibleAnnotations()).ifPresent(own -> {
+            for (final Annotation existing : own.annotations()) {
+                if (!WOVEN_DESCRIPTOR.equals(existing.className().stringValue())) {
+                    annotations.add(existing);
+                }
+            }
+        });
+        annotations.add(annotation.get());
+        return WeaveAttribute.classFileWithMapper().transformClass(model,
+                ClassTransform.dropping(element -> element instanceof RuntimeVisibleAnnotationsAttribute)
+                        .andThen(ClassTransform.endHandler(builder -> {
+                            WeaveAttributeWriter.stamp(builder, record);
+                            builder.with(RuntimeVisibleAnnotationsAttribute.of(annotations));
+                        })));
     }
 
     /**

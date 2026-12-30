@@ -1,5 +1,6 @@
 package de.splatgames.aether.weaver.engine;
 
+import de.splatgames.aether.weaver.api.Woven;
 import de.splatgames.aether.weaver.api.diagnostic.Diagnostic;
 import de.splatgames.aether.weaver.api.model.Origin;
 import de.splatgames.aether.weaver.api.spi.ClassSource;
@@ -38,7 +39,8 @@ public final class WovenFixture {
     /** The target's binary name. */
     private final String targetName;
 
-    private WovenFixture(@NotNull final Class<?> target, @NotNull final Class<?> weave) {
+    private WovenFixture(@NotNull final Class<?> target, final byte @NotNull [] targetBytes,
+                         @NotNull final Class<?> weave, @NotNull final Woven.Detail detail) {
         this.targetName = target.getName();
         final byte[] weaveBytes = bytesOf(weave);
         final WeaveClass parsed = new WeaveClassParser(this.reported::add)
@@ -49,8 +51,9 @@ public final class WovenFixture {
                 .classSource(ClassSource.ofMap(Map.of(internalName(weave), weaveBytes)))
                 .verification(VerificationPolicy.STRICT)
                 .diagnostics(this.reported::add)
+                .wovenDetail(detail)
                 .build();
-        this.woven = weaver.weave(internalName(target), bytesOf(target));
+        this.woven = weaver.weave(internalName(target), targetBytes);
     }
 
     /**
@@ -62,7 +65,23 @@ public final class WovenFixture {
      */
     @NotNull
     public static WovenFixture weave(@NotNull final Class<?> target, @NotNull final Class<?> weave) {
-        return new WovenFixture(target, weave);
+        return new WovenFixture(target, bytesOf(target), weave, Woven.Detail.SUMMARY);
+    }
+
+    /**
+     * Weaves given bytes of a target with one weave class, writing the {@code @Woven} annotation at
+     * the given detail level.
+     *
+     * @param target      the class the bytes describe
+     * @param targetBytes the class file to weave, which may already be woven
+     * @param weave       the weave class
+     * @param detail      how much the {@code @Woven} annotation carries
+     * @return the outcome
+     */
+    @NotNull
+    public static WovenFixture weave(@NotNull final Class<?> target, final byte @NotNull [] targetBytes,
+                                     @NotNull final Class<?> weave, @NotNull final Woven.Detail detail) {
+        return new WovenFixture(target, targetBytes, weave, detail);
     }
 
     /**
