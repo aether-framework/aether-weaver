@@ -38,6 +38,7 @@ import java.lang.classfile.CodeElement;
 import java.lang.classfile.CodeTransform;
 import java.lang.constant.ConstantDescs;
 import java.lang.classfile.instruction.ExceptionCatch;
+import java.lang.classfile.instruction.LineNumber;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -291,12 +292,15 @@ public final class WeavingPipeline {
             final MethodKey key = group.getKey();
             final List<Emission> emissions = emissionsFor(group.getValue(), reporter);
             final ProtectedRanges ranges = rangesFor(group.getValue(), internalName, reporter);
+            final int firstLine = firstLine(group.getValue().getFirst().method());
+            final Set<Integer> sites = new LinkedHashSet<>();
+            group.getValue().forEach(resolved -> sites.addAll(resolved.sites()));
             transform = transform.andThen(ClassTransform.transformingMethodBodies(
                     m -> key.name().equals(m.methodName().stringValue())
                             && key.descriptor().equals(m.methodType().stringValue()),
                     // ofStateful, always: each transform counts elements, and that count belongs
                     // to one method.
-                    CodeTransform.ofStateful(() -> compose(emissions, ranges))));
+                    CodeTransform.ofStateful(() -> compose(emissions, ranges, firstLine, sites))));
         }
         try {
             return FrameSupport.forLoadTime(loader).transformClass(model, transform);
@@ -308,6 +312,22 @@ public final class WeavingPipeline {
             reporter.report(oversize(internalName, refused));
             return null;
         }
+    }
+
+    /**
+     * Returns the line of a method's first line-number entry.
+     *
+     * @param method the method; must not be {@code null}
+     * @return the line, or {@code -1} when the body carries no line numbers
+     */
+    @Contract(pure = true)
+    private static int firstLine(@NotNull final MethodView method) {
+        for (final CodeElement element : method.code().orElseThrow().elements()) {
+            if (element instanceof final LineNumber line) {
+                return line.line();
+            }
+        }
+        return -1;
     }
 
     /**
@@ -646,11 +666,16 @@ public final class WeavingPipeline {
      * @param emissions the declarations on this method, each with its context; must not be
      *                  {@code null}
      * @param ranges    how the method's protected ranges have to be cut; must not be {@code null}
+     * @param firstLine the line of the method's first line-number entry, or {@code -1} for none
+     * @param sites     every position a declaration matched in this method; must not be
+     *                  {@code null}
      * @return the transform
      */
     @NotNull
     private static CodeTransform compose(@NotNull final List<Emission> emissions,
-                                         @NotNull final ProtectedRanges ranges) {
+                                         @NotNull final ProtectedRanges ranges,
+                                         final int firstLine,
+                                         @NotNull final Set<Integer> sites) {
         final List<Injector.Emitter> emitters = emissions.stream()
                 // Through the SPI, exactly as a contributed injector is reached. Calling the
                 // built-in through a wider concrete method is how the SPI's missing pieces stayed
@@ -662,6 +687,9 @@ public final class WeavingPipeline {
 
             /** How many elements have been offered, which is the coordinate the emitters use. */
             private int index;
+
+            /** Whether a line-number entry has been written yet, the body's own or one added here. */
+            private boolean lined;
 
             /**
              * The exception-table entries held back while ranges are being cut, in the order the
@@ -709,6 +737,16 @@ public final class WeavingPipeline {
                 final boolean splitting = ranges.splitAt().contains(at);
                 if (splitting) {
                     this.pause.put(at, builder.newBoundLabel());
+                }
+                if (!this.lined && firstLine >= 0 && sites.contains(at)) {
+                    // Code at HEAD lies ahead of every label, and so ahead of the body's first
+                    // line-number entry. Without an entry of its own, a stack trace through a HEAD
+                    // handler would name no line in the target's frame; it gets the first line.
+                    builder.lineNumber(firstLine);
+                    this.lined = true;
+                }
+                if (element instanceof LineNumber) {
+                    this.lined = true;
                 }
                 boolean keep = true;
                 for (final Injector.Emitter emitter : emitters) {
