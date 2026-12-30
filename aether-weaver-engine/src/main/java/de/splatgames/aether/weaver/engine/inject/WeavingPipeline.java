@@ -169,7 +169,7 @@ public final class WeavingPipeline {
 
         final TargetView target = ModelViews.of(model);
         final String internalName = model.thisClass().asInternalName();
-        final Map<String, List<Resolved>> byMethod = new LinkedHashMap<>();
+        final Map<MethodKey, List<Resolved>> byMethod = new LinkedHashMap<>();
         final Map<InjectorSpec, Integer> counts = new LinkedHashMap<>();
         // Which constructors each weave attached to, so a delegation chain can be spotted across
         // injections that never see each other.
@@ -237,7 +237,10 @@ public final class WeavingPipeline {
             if (bindings == null) {
                 continue;
             }
-            byMethod.computeIfAbsent(method.name(), key -> new ArrayList<>())
+            // Keyed by name AND descriptor. The sites are element indices of this one body, and
+            // replayed in an overload, another constructor or a compiler bridge of the same name
+            // they land on unrelated instructions.
+            byMethod.computeIfAbsent(MethodKey.of(method), key -> new ArrayList<>())
                     .add(new Resolved(injector, entry, target, method, List.copyOf(sites),
                             bindings));
         }
@@ -262,16 +265,16 @@ public final class WeavingPipeline {
     /**
      * Rewrites the class once, with every surviving declaration applied.
      *
-     * <p>One body transform per target method name, composed into a single class transform: the
+     * <p>One body transform per target method, composed into a single class transform: the
      * predicate handed to
      * {@link ClassTransform#transformingMethodBodies(java.util.function.Predicate, CodeTransform)}
-     * selects by method name rather than descriptor, so a class with overloads sharing that name has
-     * the transform applied to each of them. Each transform counts elements as it walks, and that
-     * count belongs to one method, which is why it is built per method rather than shared.
+     * selects by name and descriptor, so an overload, another constructor or a compiler bridge that
+     * shares the name is left as it is. Each transform counts elements as it walks, and that count
+     * belongs to one method, which is why it is built per method rather than shared.
      *
      * @param model        the class to rewrite; must not be {@code null}
      * @param internalName its internal name, for a diagnostic; must not be {@code null}
-     * @param byMethod     the declarations to apply, grouped by target method name; must not be
+     * @param byMethod     the declarations to apply, grouped by target method; must not be
      *                     {@code null}
      * @param reporter     where to report; must not be {@code null}
      * @param loader       the loader that defines the target, whose resources describe the hierarchy,
@@ -280,16 +283,17 @@ public final class WeavingPipeline {
      */
     private byte @Nullable [] emit(@NotNull final ClassModel model,
                                    @NotNull final String internalName,
-                                   @NotNull final Map<String, List<Resolved>> byMethod,
+                                   @NotNull final Map<MethodKey, List<Resolved>> byMethod,
                                    @NotNull final Reporter reporter,
                                    @Nullable final ClassLoader loader) {
         ClassTransform transform = ClassTransform.ACCEPT_ALL;
-        for (final Map.Entry<String, List<Resolved>> group : byMethod.entrySet()) {
-            final String methodName = group.getKey();
+        for (final Map.Entry<MethodKey, List<Resolved>> group : byMethod.entrySet()) {
+            final MethodKey key = group.getKey();
             final List<Emission> emissions = emissionsFor(group.getValue(), reporter);
             final ProtectedRanges ranges = rangesFor(group.getValue(), internalName, reporter);
             transform = transform.andThen(ClassTransform.transformingMethodBodies(
-                    m -> methodName.equals(m.methodName().stringValue()),
+                    m -> key.name().equals(m.methodName().stringValue())
+                            && key.descriptor().equals(m.methodType().stringValue()),
                     // ofStateful, always: each transform counts elements, and that count belongs
                     // to one method.
                     CodeTransform.ofStateful(() -> compose(emissions, ranges))));
@@ -312,14 +316,14 @@ public final class WeavingPipeline {
      * <p>An empty answer is the signal to emit without isolation at all, which keeps a class woven
      * only by built-in kinds out of a containment that has nothing to contain.
      *
-     * @param byMethod the declarations to apply, grouped by target method name; must not be
+     * @param byMethod the declarations to apply, grouped by target method; must not be
      *                 {@code null}
      * @return the namespaced kind identifiers, comma-separated, or an empty string where every kind
      *         is built in
      */
     @Contract(pure = true)
     @NotNull
-    private static String contributedKinds(@NotNull final Map<String, List<Resolved>> byMethod) {
+    private static String contributedKinds(@NotNull final Map<MethodKey, List<Resolved>> byMethod) {
         final Set<String> kinds = new LinkedHashSet<>();
         for (final List<Resolved> group : byMethod.values()) {
             for (final Resolved resolved : group) {
@@ -889,14 +893,12 @@ public final class WeavingPipeline {
     }
 
     /**
-     * Works out how the protected ranges of one target-method-name group have to be cut, and
-     * reports it when they are.
+     * Works out how the protected ranges of one target method have to be cut, and reports it when
+     * they are.
      *
-     * <p>{@code resolved} is grouped by target method name, not by descriptor (see {@link #emit}):
-     * {@link #methodFor} can resolve declarations sharing that name to different overloads, and all
-     * of them land in the same group. The cut is nonetheless computed against a single body —
-     * {@code resolved.getFirst().method()} — so any declaration in the group whose own
-     * {@code method()} is not identical to that one is resolved against the wrong body.
+     * <p>{@code resolved} is grouped by name and descriptor (see {@link #emit}), so every
+     * declaration in it resolved to the same method, and the body of the first one is the body of
+     * all of them.
      *
      * <p>Only positions of the {@code inject} kind count as insertions. A kind that replaces an
      * operation needs no cut, since whatever stands in for the operation belongs inside the target's
@@ -907,7 +909,7 @@ public final class WeavingPipeline {
      * changes is which exceptions the target observes, which the author has to know to decide
      * whether the weave should catch its own failures.
      *
-     * @param resolved     the declarations grouped under one target method name; must not be empty
+     * @param resolved     the declarations grouped under one target method; must not be empty
      *                     when any of them injects, and must not be {@code null}
      * @param internalName the class being woven, for the message; must not be {@code null}
      * @param reporter     where to report; must not be {@code null}
@@ -1002,6 +1004,30 @@ public final class WeavingPipeline {
     }
 
     /**
+     * Names one method of the target by name and descriptor, which is what tells overloads,
+     * constructors and compiler bridges apart.
+     *
+     * @param name       the method's name
+     * @param descriptor its descriptor, as the class file spells it
+     * @author Erik Pförtner
+     * @since 0.1.4
+     */
+    private record MethodKey(@NotNull String name, @NotNull String descriptor) {
+
+        /**
+         * Returns the key of a resolved method.
+         *
+         * @param method the method; must not be {@code null}
+         * @return its key
+         */
+        @Contract(pure = true)
+        @NotNull
+        static MethodKey of(@NotNull final MethodView method) {
+            return new MethodKey(method.name(), method.type().descriptorString());
+        }
+    }
+
+    /**
      * An injector paired with the context it is to be asked for an emitter with.
      *
      * @param injector the injector
@@ -1015,9 +1041,8 @@ public final class WeavingPipeline {
     /**
      * What one declaration is told while it emits into one method.
      *
-     * <p>Everything here is settled before the rewrite begins and is shared unchanged across the
-     * overloads the transform is applied to, so a context describes the method the declaration
-     * resolved to rather than the method currently being walked.
+     * <p>Everything here is settled before the rewrite begins, and the transform it belongs to is
+     * applied to the one method the declaration resolved to, never to another method of that name.
      *
      * @param entry       the declaration being emitted
      * @param target      the class being woven
